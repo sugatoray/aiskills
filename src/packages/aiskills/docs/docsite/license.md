@@ -10,7 +10,7 @@ The `@sugatoray-ai/aiskills` npm package is licensed under Apache-2.0. Each skil
 
 ## Bundled skills
 
-20 skills, sorted by name.
+21 skills, sorted by name.
 
 | Skill | Group | License | Declared in |
 | --- | --- | --- | --- |
@@ -34,6 +34,7 @@ The `@sugatoray-ai/aiskills` npm package is licensed under Apache-2.0. Each skil
 | [`scrolls-unhide`](skills/scrolls-unhide.md) | scrolls | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/scrolls/scrolls-unhide/SKILL.md) |
 | [`scrolls-update`](skills/scrolls-update.md) | scrolls | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/scrolls/scrolls-update/SKILL.md) |
 | [`stata-recipes`](skills/stata-recipes.md) | stata | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/stata/stata-recipes/SKILL.md) |
+| [`style-platos-key`](skills/style-platos-key.md) | design | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/web/design/style-platos-key/SKILL.md) |
 
 The skills come from the [sugatoray/aiskills](https://github.com/sugatoray/aiskills) repo, whose own `LICENSE` covers them too.
 

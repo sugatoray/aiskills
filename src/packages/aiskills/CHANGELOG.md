@@ -18,6 +18,12 @@ they are listed under **Changed** or **Removed** with a note.
 This file covers the package and its `aiskills` CLI. Each bundled skill keeps
 its own `CHANGELOG.md` inside its folder under `skills/`.
 
+## [Unreleased]
+
+### Added
+
+- Add the `design` group with `/style-platos-key` for standalone editorial research pages.
+
 ## [1.6.0] - 2026-11-22
 
 ### Added

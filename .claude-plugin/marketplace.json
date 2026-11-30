@@ -26,7 +26,7 @@
     {
       "name": "stata-skills",
       "source": "./stata",
-      "description": "Stata skills: turns a plain-language data/statistics task into correct, runnable Stata code, with good-vs-bad command guidance, Python↔Stata interop, and a growing recipe library (ARDL, time-series and panel regression, unit-root tests).",
+      "description": "Stata skills: turns a plain-language data/statistics task into correct, runnable Stata code, with good-vs-bad command guidance, Python\u2194Stata interop, and a growing recipe library (ARDL, time-series and panel regression, unit-root tests).",
       "category": "data-science",
       "keywords": [
         "stata",
@@ -145,6 +145,18 @@
         "image-generation",
         "image-editing",
         "visual-effects"
+      ]
+    },
+    {
+      "name": "design-skills",
+      "source": "./web/design",
+      "description": "Web design skills: /style-platos-key creates self-contained research articles inspired by the editorial design of Plato's Key.",
+      "category": "productivity",
+      "keywords": [
+        "web-design",
+        "html",
+        "editorial",
+        "research"
       ]
     }
   ]
