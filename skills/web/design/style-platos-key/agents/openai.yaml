@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plato's Key Style"
+  short_description: "Create standalone research articles inspired by Plato's Key."
+  default_prompt: "Create a standalone HTML explainer in the Plato's Key editorial style."

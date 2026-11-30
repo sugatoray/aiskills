@@ -107,6 +107,10 @@ use skill: /scrolls-update
 
 ---
 
+### Web design
+
+[`/style-platos-key`](skills/web/design/style-platos-key/) creates a standalone HTML research explainer inspired by the editorial style of Plato's Key. It belongs to the [`web/design`](skills/web/design/) subgroup; install its Claude Code plugin as `design-skills@sugatoray` or use `npx skills add sugatoray/aiskills`.
+
 ### 🛠️ Development
 
 Skills for software-development workflows that aren't specific to any

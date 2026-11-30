@@ -20,6 +20,7 @@ Entries whose `source` isn't a local folder (a git URL, say) are skipped, becaus
 <!-- groups:start -->
 | Group | Alias | Skills |
 | --- | --- | --- |
+| `design-skills` | `design` | style-platos-key |
 | `diagrams-skills` | `diagrams` | network-flow |
 | `docs-skills` | `docs` | create-lib-docs |
 | `image-styles-skills` | `image-styles` | artwallbg, commentdrop |
@@ -30,7 +31,7 @@ Entries whose `source` isn't a local folder (a git URL, say) are skipped, becaus
 | `scrolls-skills` | `scrolls` | scrolls-compact, scrolls-explainer, scrolls-help, scrolls-hide, scrolls-remove, scrolls-restore, scrolls-setup, scrolls-unhide, scrolls-update |
 | `stata-skills` | `stata` | stata-recipes |
 | `video-related-skills` | `video-related` | dynamic-promo-video |
-| `all` (built in) | | all <!-- count:skills -->20<!-- /count --> skills |
+| `all` (built in) | | all <!-- count:skills -->21<!-- /count --> skills |
 <!-- groups:end -->
 
 Every bundled skill is in a group. A skill in no group would be listed as ungrouped and installed with `-s <name>` or `-G all`. `aiskills groups` always shows the list for the version you have.

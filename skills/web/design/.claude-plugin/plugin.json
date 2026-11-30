@@ -1,0 +1,21 @@
+{
+  "name": "design-skills",
+  "version": "1.1.0",
+  "description": "Web design skills: /style-platos-key creates self-contained research articles inspired by the editorial design of Plato's Key.",
+  "author": {
+    "name": "Sugato Ray",
+    "url": "https://github.com/sugatoray"
+  },
+  "homepage": "https://github.com/sugatoray/aiskills",
+  "repository": "https://github.com/sugatoray/aiskills",
+  "license": "MIT",
+  "keywords": [
+    "web-design",
+    "html",
+    "editorial",
+    "research"
+  ],
+  "skills": [
+    "./style-platos-key"
+  ]
+}

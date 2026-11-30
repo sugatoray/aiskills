@@ -3,3 +3,4 @@
 # Syntax: src/packages/aiskills/docs/docsite/reference/skillsignore.md
 /*/meta/
 /development/*/meta/
+/web/*/meta/
