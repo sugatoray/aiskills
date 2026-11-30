@@ -5,7 +5,7 @@ Create a self-contained single-page HTML research article or explainer inspired 
 | Property | Value |
 | --- | --- |
 | Group | `design-skills` (alias `design`) |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Starts | When you type `/style-platos-key`, or your agent uses it when a task fits its description |
 | Needs | Creates standalone HTML; a browser is useful for verification. |
 | License | MIT |
@@ -50,7 +50,9 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/styl
 - `agents/openai.yaml`
 - `assets/example.html`
 - `meta/MAINTAINERS.md`
+- `references/ANIMATION.md`
 - `references/STYLE.md`
+- `tests/test_animation.cjs`
 - `tests/test_style.py`
 
 See also: [All skills](README.md) · [README](https://github.com/sugatoray/aiskills/blob/master/skills/web/design/style-platos-key/README.md) · [CHANGELOG](https://github.com/sugatoray/aiskills/blob/master/skills/web/design/style-platos-key/CHANGELOG.md) · [Skill groups](../concepts/skill-groups.md)

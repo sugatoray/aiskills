@@ -100,7 +100,7 @@ Alias `design`. Install the group with `aiskills install -G design`.
 
 | Skill | Version | What it does |
 | --- | --- | --- |
-| [`style-platos-key`](style-platos-key.md) | 1.0.0 | Create a self-contained single-page HTML research article or explainer inspired by the editorial design and interactive scientific figures of Hazy… |
+| [`style-platos-key`](style-platos-key.md) | 1.1.0 | Create a self-contained single-page HTML research article or explainer inspired by the editorial design and interactive scientific figures of Hazy… |
 
 This section is generated from the skills' own `SKILL.md` files by `npm run docs:skills`.
 
