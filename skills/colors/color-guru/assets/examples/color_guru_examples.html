@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Color Guru | Reference gallery</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font-family: system-ui, sans-serif;
+    background: #101217;
+    color: #f4f5fa;
+    --quiet: #b5bac8;
+    --line: #363b48;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { max-width: 78rem; margin: 0 auto; padding: clamp(1rem, 4vw, 3.5rem); }
+  h1, h2, p { margin: 0; }
+  h1, h2 { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.04em; }
+  h1 { font-size: clamp(2.3rem, 6vw, 5.4rem); overflow-wrap: anywhere; }
+  h2 { font-size: clamp(1.9rem, 5vw, 3.5rem); }
+  .masthead { padding-block: .7rem 1.5rem; border-bottom: 1px solid var(--line); }
+  .wordmark { color: var(--quiet); text-transform: uppercase; letter-spacing: .24em; font-size: .78rem; }
+  .workspace { display: grid; grid-template-columns: minmax(11rem, .28fr) minmax(0, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
+  nav { display: flex; flex-direction: column; gap: .35rem; }
+  nav a, button {
+    color: inherit;
+    font: inherit;
+    border: 1px solid var(--line);
+    background: #1a1e28;
+    border-radius: .6rem;
+    padding: .58rem .8rem;
+    text-decoration: none;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  nav a { display: flex; align-items: center; white-space: nowrap; }
+  nav a:hover, button:hover { background: #292f3d; }
+  nav [aria-selected="true"] { background: #f4f5fa; color: #15171c; border-color: #f4f5fa; }
+  a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1rem; }
+  .panel {
+    --accent: #b5bac8;
+    border: 1px solid var(--line);
+    border-top-color: var(--accent);
+    border-radius: 1.2rem;
+    padding: clamp(.8rem, 3vw, 2rem);
+    margin-bottom: 1rem;
+    background: #171a22;
+    background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--accent) 20%, #171a22), #171a22 65%);
+  }
+  .panel header { margin-block: .12rem 1.25rem; }
+  .panel header p { color: var(--quiet); margin-top: .32rem; }
+  .swatches { display: grid; list-style: none; padding: 0; margin: 0; gap: .4rem; }
+  .swatches li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: .45rem;
+    border-radius: .62rem;
+    padding: .55rem .78rem;
+    min-height: 4.3rem;
+    background: var(--swatch);
+    color: var(--label);
+    border: 1px solid #ffffff44;
+  }
+  .swatches code { font-size: 1.15rem; font-weight: 650; }
+  .swatches small { grid-column: 1; font-size: .78rem; }
+  .seed { grid-column: 2; grid-row: 2; font-size: .76rem; }
+  .swatches button {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: .8rem;
+    background: transparent;
+    border-color: currentColor;
+    padding: .1rem .66rem;
+    min-width: 4rem;
+  }
+  .swatches button:hover { text-decoration: underline; }
+  output { display: block; min-height: 1.4rem; color: var(--quiet); font-size: .84rem; }
+  footer { color: var(--quiet); margin-top: 1rem; }
+  footer a { color: inherit; }
+  @media (max-width: 650px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+    nav[role="tablist"] { flex-direction: row; overflow-x: auto; padding: .25rem; }
+    nav:not([role="tablist"]) { flex-direction: row; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <p class="wordmark">Color Guru</p>
+  <h1>Reference gallery</h1>
+</header>
+<div class="workspace">
+  <nav aria-label="Palettes"><a href="#midnight-emerald">Midnight Emerald</a><a href="#blood-moon">Blood Moon</a><a href="#cyber-abyss">Cyber Abyss</a><a href="#toxic-fallout">Toxic Fallout</a><a href="#void-purple">Void Purple</a><a href="#solar-flare">Solar Flare</a><a href="#neon-requiem">Neon Requiem</a><a href="#chrome-storm">Chrome Storm</a><a href="#crimson-eclipse">Crimson Eclipse</a><a href="#abyssal-teal">Abyssal Teal</a></nav>
+  <main>
+    <div class="actions" hidden>
+      <button type="button" id="view" aria-pressed="false">Show all palettes</button>
+      <button type="button" id="download">Download JSON</button>
+    </div>
+    <section class="panel" id="midnight-emerald" style="--accent:#5EBE97"><header><h2 id="heading-midnight-emerald">Midnight Emerald</h2><p>Green tonal palette.</p></header><ol class="swatches"><li style="--swatch:#071D16;--label:#FFFFFF"><code>#071D16</code><small>17.55:1 label contrast</small><button type="button" data-copy="#071D16" aria-label="Copy #071D16" hidden>Copy</button></li><li style="--swatch:#0E3B2E;--label:#FFFFFF"><code>#0E3B2E</code><small>12.47:1 label contrast</small><button type="button" data-copy="#0E3B2E" aria-label="Copy #0E3B2E" hidden>Copy</button></li><li style="--swatch:#174D38;--label:#FFFFFF"><code>#174D38</code><small>9.74:1 label contrast</small><button type="button" data-copy="#174D38" aria-label="Copy #174D38" hidden>Copy</button></li><li style="--swatch:#2E7D5B;--label:#FFFFFF"><code>#2E7D5B</code><small>5.00:1 label contrast</small><button type="button" data-copy="#2E7D5B" aria-label="Copy #2E7D5B" hidden>Copy</button></li><li style="--swatch:#5EBE97;--label:#000000"><code>#5EBE97</code><small>9.29:1 label contrast</small><button type="button" data-copy="#5EBE97" aria-label="Copy #5EBE97" hidden>Copy</button></li><li style="--swatch:#D6F7E8;--label:#000000"><code>#D6F7E8</code><small>18.33:1 label contrast</small><button type="button" data-copy="#D6F7E8" aria-label="Copy #D6F7E8" hidden>Copy</button></li></ol></section><section class="panel" id="blood-moon" style="--accent:#E87991"><header><h2 id="heading-blood-moon">Blood Moon</h2><p>Red tonal palette.</p></header><ol class="swatches"><li style="--swatch:#240A12;--label:#FFFFFF"><code>#240A12</code><small>18.63:1 label contrast</small><button type="button" data-copy="#240A12" aria-label="Copy #240A12" hidden>Copy</button></li><li style="--swatch:#4A1020;--label:#FFFFFF"><code>#4A1020</code><small>15.15:1 label contrast</small><button type="button" data-copy="#4A1020" aria-label="Copy #4A1020" hidden>Copy</button></li><li style="--swatch:#7A1F3D;--label:#FFFFFF"><code>#7A1F3D</code><small>10.04:1 label contrast</small><button type="button" data-copy="#7A1F3D" aria-label="Copy #7A1F3D" hidden>Copy</button></li><li style="--swatch:#B52D50;--label:#FFFFFF"><code>#B52D50</code><small>6.08:1 label contrast</small><button type="button" data-copy="#B52D50" aria-label="Copy #B52D50" hidden>Copy</button></li><li style="--swatch:#E87991;--label:#000000"><code>#E87991</code><small>7.58:1 label contrast</small><button type="button" data-copy="#E87991" aria-label="Copy #E87991" hidden>Copy</button></li><li style="--swatch:#F9D5DE;--label:#000000"><code>#F9D5DE</code><small>15.60:1 label contrast</small><button type="button" data-copy="#F9D5DE" aria-label="Copy #F9D5DE" hidden>Copy</button></li></ol></section><section class="panel" id="cyber-abyss" style="--accent:#72B9F5"><header><h2 id="heading-cyber-abyss">Cyber Abyss</h2><p>Blue tonal palette.</p></header><ol class="swatches"><li style="--swatch:#080F24;--label:#FFFFFF"><code>#080F24</code><small>19.02:1 label contrast</small><button type="button" data-copy="#080F24" aria-label="Copy #080F24" hidden>Copy</button></li><li style="--swatch:#102B55;--label:#FFFFFF"><code>#102B55</code><small>14.01:1 label contrast</small><button type="button" data-copy="#102B55" aria-label="Copy #102B55" hidden>Copy</button></li><li style="--swatch:#164B9A;--label:#FFFFFF"><code>#164B9A</code><small>8.38:1 label contrast</small><button type="button" data-copy="#164B9A" aria-label="Copy #164B9A" hidden>Copy</button></li><li style="--swatch:#2879D0;--label:#000000"><code>#2879D0</code><small>4.74:1 label contrast</small><button type="button" data-copy="#2879D0" aria-label="Copy #2879D0" hidden>Copy</button></li><li style="--swatch:#72B9F5;--label:#000000"><code>#72B9F5</code><small>9.97:1 label contrast</small><button type="button" data-copy="#72B9F5" aria-label="Copy #72B9F5" hidden>Copy</button></li><li style="--swatch:#D9EEFF;--label:#000000"><code>#D9EEFF</code><small>17.62:1 label contrast</small><button type="button" data-copy="#D9EEFF" aria-label="Copy #D9EEFF" hidden>Copy</button></li></ol></section><section class="panel" id="toxic-fallout" style="--accent:#C5E66B"><header><h2 id="heading-toxic-fallout">Toxic Fallout</h2><p>Lime tonal palette.</p></header><ol class="swatches"><li style="--swatch:#0F1F17;--label:#FFFFFF"><code>#0F1F17</code><small>17.09:1 label contrast</small><button type="button" data-copy="#0F1F17" aria-label="Copy #0F1F17" hidden>Copy</button></li><li style="--swatch:#263D20;--label:#FFFFFF"><code>#263D20</code><small>11.86:1 label contrast</small><button type="button" data-copy="#263D20" aria-label="Copy #263D20" hidden>Copy</button></li><li style="--swatch:#4B681F;--label:#FFFFFF"><code>#4B681F</code><small>6.37:1 label contrast</small><button type="button" data-copy="#4B681F" aria-label="Copy #4B681F" hidden>Copy</button></li><li style="--swatch:#83A82D;--label:#000000"><code>#83A82D</code><small>7.60:1 label contrast</small><button type="button" data-copy="#83A82D" aria-label="Copy #83A82D" hidden>Copy</button></li><li style="--swatch:#C5E66B;--label:#000000"><code>#C5E66B</code><small>14.91:1 label contrast</small><button type="button" data-copy="#C5E66B" aria-label="Copy #C5E66B" hidden>Copy</button></li><li style="--swatch:#F1FFD5;--label:#000000"><code>#F1FFD5</code><small>20.00:1 label contrast</small><button type="button" data-copy="#F1FFD5" aria-label="Copy #F1FFD5" hidden>Copy</button></li></ol></section><section class="panel" id="void-purple" style="--accent:#B88BE8"><header><h2 id="heading-void-purple">Void Purple</h2><p>Purple tonal palette.</p></header><ol class="swatches"><li style="--swatch:#160D24;--label:#FFFFFF"><code>#160D24</code><small>18.80:1 label contrast</small><button type="button" data-copy="#160D24" aria-label="Copy #160D24" hidden>Copy</button></li><li style="--swatch:#30164D;--label:#FFFFFF"><code>#30164D</code><small>15.58:1 label contrast</small><button type="button" data-copy="#30164D" aria-label="Copy #30164D" hidden>Copy</button></li><li style="--swatch:#54258A;--label:#FFFFFF"><code>#54258A</code><small>10.46:1 label contrast</small><button type="button" data-copy="#54258A" aria-label="Copy #54258A" hidden>Copy</button></li><li style="--swatch:#8246C6;--label:#FFFFFF"><code>#8246C6</code><small>5.77:1 label contrast</small><button type="button" data-copy="#8246C6" aria-label="Copy #8246C6" hidden>Copy</button></li><li style="--swatch:#B88BE8;--label:#000000"><code>#B88BE8</code><small>7.90:1 label contrast</small><button type="button" data-copy="#B88BE8" aria-label="Copy #B88BE8" hidden>Copy</button></li><li style="--swatch:#EBDDFA;--label:#000000"><code>#EBDDFA</code><small>16.26:1 label contrast</small><button type="button" data-copy="#EBDDFA" aria-label="Copy #EBDDFA" hidden>Copy</button></li></ol></section><section class="panel" id="solar-flare" style="--accent:#FFB13B"><header><h2 id="heading-solar-flare">Solar Flare</h2><p>Orange tonal palette.</p></header><ol class="swatches"><li style="--swatch:#241000;--label:#FFFFFF"><code>#241000</code><small>18.27:1 label contrast</small><button type="button" data-copy="#241000" aria-label="Copy #241000" hidden>Copy</button></li><li style="--swatch:#542300;--label:#FFFFFF"><code>#542300</code><small>12.98:1 label contrast</small><button type="button" data-copy="#542300" aria-label="Copy #542300" hidden>Copy</button></li><li style="--swatch:#914000;--label:#FFFFFF"><code>#914000</code><small>7.15:1 label contrast</small><button type="button" data-copy="#914000" aria-label="Copy #914000" hidden>Copy</button></li><li style="--swatch:#D16A08;--label:#000000"><code>#D16A08</code><small>5.78:1 label contrast</small><button type="button" data-copy="#D16A08" aria-label="Copy #D16A08" hidden>Copy</button></li><li style="--swatch:#FFB13B;--label:#000000"><code>#FFB13B</code><small>11.60:1 label contrast</small><button type="button" data-copy="#FFB13B" aria-label="Copy #FFB13B" hidden>Copy</button></li><li style="--swatch:#FFE7AE;--label:#000000"><code>#FFE7AE</code><small>17.29:1 label contrast</small><button type="button" data-copy="#FFE7AE" aria-label="Copy #FFE7AE" hidden>Copy</button></li></ol></section><section class="panel" id="neon-requiem" style="--accent:#F18BCB"><header><h2 id="heading-neon-requiem">Neon Requiem</h2><p>Pink tonal palette.</p></header><ol class="swatches"><li style="--swatch:#21091D;--label:#FFFFFF"><code>#21091D</code><small>18.73:1 label contrast</small><button type="button" data-copy="#21091D" aria-label="Copy #21091D" hidden>Copy</button></li><li style="--swatch:#50113E;--label:#FFFFFF"><code>#50113E</code><small>14.09:1 label contrast</small><button type="button" data-copy="#50113E" aria-label="Copy #50113E" hidden>Copy</button></li><li style="--swatch:#8D1E68;--label:#FFFFFF"><code>#8D1E68</code><small>8.34:1 label contrast</small><button type="button" data-copy="#8D1E68" aria-label="Copy #8D1E68" hidden>Copy</button></li><li style="--swatch:#D63B9B;--label:#000000"><code>#D63B9B</code><small>4.96:1 label contrast</small><button type="button" data-copy="#D63B9B" aria-label="Copy #D63B9B" hidden>Copy</button></li><li style="--swatch:#F18BCB;--label:#000000"><code>#F18BCB</code><small>9.30:1 label contrast</small><button type="button" data-copy="#F18BCB" aria-label="Copy #F18BCB" hidden>Copy</button></li><li style="--swatch:#FBE0F1;--label:#000000"><code>#FBE0F1</code><small>17.03:1 label contrast</small><button type="button" data-copy="#FBE0F1" aria-label="Copy #FBE0F1" hidden>Copy</button></li></ol></section><section class="panel" id="chrome-storm" style="--accent:#C1CAD2"><header><h2 id="heading-chrome-storm">Chrome Storm</h2><p>Grey tonal palette.</p></header><ol class="swatches"><li style="--swatch:#101316;--label:#FFFFFF"><code>#101316</code><small>18.64:1 label contrast</small><button type="button" data-copy="#101316" aria-label="Copy #101316" hidden>Copy</button></li><li style="--swatch:#282D32;--label:#FFFFFF"><code>#282D32</code><small>13.89:1 label contrast</small><button type="button" data-copy="#282D32" aria-label="Copy #282D32" hidden>Copy</button></li><li style="--swatch:#505961;--label:#FFFFFF"><code>#505961</code><small>7.14:1 label contrast</small><button type="button" data-copy="#505961" aria-label="Copy #505961" hidden>Copy</button></li><li style="--swatch:#858F99;--label:#000000"><code>#858F99</code><small>6.39:1 label contrast</small><button type="button" data-copy="#858F99" aria-label="Copy #858F99" hidden>Copy</button></li><li style="--swatch:#C1CAD2;--label:#000000"><code>#C1CAD2</code><small>12.65:1 label contrast</small><button type="button" data-copy="#C1CAD2" aria-label="Copy #C1CAD2" hidden>Copy</button></li><li style="--swatch:#F1F4F6;--label:#000000"><code>#F1F4F6</code><small>19.01:1 label contrast</small><button type="button" data-copy="#F1F4F6" aria-label="Copy #F1F4F6" hidden>Copy</button></li></ol></section><section class="panel" id="crimson-eclipse" style="--accent:#D9687D"><header><h2 id="heading-crimson-eclipse">Crimson Eclipse</h2><p>Red tonal palette.</p></header><ol class="swatches"><li style="--swatch:#1C080D;--label:#FFFFFF"><code>#1C080D</code><small>19.27:1 label contrast</small><button type="button" data-copy="#1C080D" aria-label="Copy #1C080D" hidden>Copy</button></li><li style="--swatch:#400D18;--label:#FFFFFF"><code>#400D18</code><small>16.29:1 label contrast</small><button type="button" data-copy="#400D18" aria-label="Copy #400D18" hidden>Copy</button></li><li style="--swatch:#70152B;--label:#FFFFFF"><code>#70152B</code><small>11.47:1 label contrast</small><button type="button" data-copy="#70152B" aria-label="Copy #70152B" hidden>Copy</button></li><li style="--swatch:#A92743;--label:#FFFFFF"><code>#A92743</code><small>6.87:1 label contrast</small><button type="button" data-copy="#A92743" aria-label="Copy #A92743" hidden>Copy</button></li><li style="--swatch:#D9687D;--label:#000000"><code>#D9687D</code><small>6.23:1 label contrast</small><button type="button" data-copy="#D9687D" aria-label="Copy #D9687D" hidden>Copy</button></li><li style="--swatch:#F2C5CD;--label:#000000"><code>#F2C5CD</code><small>13.64:1 label contrast</small><button type="button" data-copy="#F2C5CD" aria-label="Copy #F2C5CD" hidden>Copy</button></li></ol></section><section class="panel" id="abyssal-teal" style="--accent:#65C6CE"><header><h2 id="heading-abyssal-teal">Abyssal Teal</h2><p>Teal tonal palette.</p></header><ol class="swatches"><li style="--swatch:#061B20;--label:#FFFFFF"><code>#061B20</code><small>17.72:1 label contrast</small><button type="button" data-copy="#061B20" aria-label="Copy #061B20" hidden>Copy</button></li><li style="--swatch:#0A3540;--label:#FFFFFF"><code>#0A3540</code><small>13.16:1 label contrast</small><button type="button" data-copy="#0A3540" aria-label="Copy #0A3540" hidden>Copy</button></li><li style="--swatch:#116071;--label:#FFFFFF"><code>#116071</code><small>7.15:1 label contrast</small><button type="button" data-copy="#116071" aria-label="Copy #116071" hidden>Copy</button></li><li style="--swatch:#168D9D;--label:#000000"><code>#168D9D</code><small>5.33:1 label contrast</small><button type="button" data-copy="#168D9D" aria-label="Copy #168D9D" hidden>Copy</button></li><li style="--swatch:#65C6CE;--label:#000000"><code>#65C6CE</code><small>10.52:1 label contrast</small><button type="button" data-copy="#65C6CE" aria-label="Copy #65C6CE" hidden>Copy</button></li><li style="--swatch:#D5F4F2;--label:#000000"><code>#D5F4F2</code><small>18.05:1 label contrast</small><button type="button" data-copy="#D5F4F2" aria-label="Copy #D5F4F2" hidden>Copy</button></li></ol></section>
+    <output aria-live="polite"></output>
+    <footer>Original palettes by <a href="https://www.instagram.com/p/DgczdayGCt4/">@uiuxaadi</a>.</footer>
+  </main>
+</div>
+<script type="application/json" id="palette-data">{"schemaVersion": "1.0.0", "mode": "examples", "palettes": [{"id": "midnight-emerald", "name": "Midnight Emerald", "description": "Green tonal palette.", "swatches": [{"hex": "#071D16", "labelColor": "#FFFFFF", "contrastRatio": 17.5532}, {"hex": "#0E3B2E", "labelColor": "#FFFFFF", "contrastRatio": 12.4725}, {"hex": "#174D38", "labelColor": "#FFFFFF", "contrastRatio": 9.7444}, {"hex": "#2E7D5B", "labelColor": "#FFFFFF", "contrastRatio": 4.9992}, {"hex": "#5EBE97", "labelColor": "#000000", "contrastRatio": 9.2882}, {"hex": "#D6F7E8", "labelColor": "#000000", "contrastRatio": 18.3288}]}, {"id": "blood-moon", "name": "Blood Moon", "description": "Red tonal palette.", "swatches": [{"hex": "#240A12", "labelColor": "#FFFFFF", "contrastRatio": 18.6308}, {"hex": "#4A1020", "labelColor": "#FFFFFF", "contrastRatio": 15.15}, {"hex": "#7A1F3D", "labelColor": "#FFFFFF", "contrastRatio": 10.0436}, {"hex": "#B52D50", "labelColor": "#FFFFFF", "contrastRatio": 6.0765}, {"hex": "#E87991", "labelColor": "#000000", "contrastRatio": 7.575}, {"hex": "#F9D5DE", "labelColor": "#000000", "contrastRatio": 15.6004}]}, {"id": "cyber-abyss", "name": "Cyber Abyss", "description": "Blue tonal palette.", "swatches": [{"hex": "#080F24", "labelColor": "#FFFFFF", "contrastRatio": 19.0195}, {"hex": "#102B55", "labelColor": "#FFFFFF", "contrastRatio": 14.0116}, {"hex": "#164B9A", "labelColor": "#FFFFFF", "contrastRatio": 8.376}, {"hex": "#2879D0", "labelColor": "#000000", "contrastRatio": 4.736}, {"hex": "#72B9F5", "labelColor": "#000000", "contrastRatio": 9.9736}, {"hex": "#D9EEFF", "labelColor": "#000000", "contrastRatio": 17.6242}]}, {"id": "toxic-fallout", "name": "Toxic Fallout", "description": "Lime tonal palette.", "swatches": [{"hex": "#0F1F17", "labelColor": "#FFFFFF", "contrastRatio": 17.0915}, {"hex": "#263D20", "labelColor": "#FFFFFF", "contrastRatio": 11.8593}, {"hex": "#4B681F", "labelColor": "#FFFFFF", "contrastRatio": 6.3654}, {"hex": "#83A82D", "labelColor": "#000000", "contrastRatio": 7.604}, {"hex": "#C5E66B", "labelColor": "#000000", "contrastRatio": 14.9051}, {"hex": "#F1FFD5", "labelColor": "#000000", "contrastRatio": 20.005}]}, {"id": "void-purple", "name": "Void Purple", "description": "Purple tonal palette.", "swatches": [{"hex": "#160D24", "labelColor": "#FFFFFF", "contrastRatio": 18.7977}, {"hex": "#30164D", "labelColor": "#FFFFFF", "contrastRatio": 15.5832}, {"hex": "#54258A", "labelColor": "#FFFFFF", "contrastRatio": 10.4551}, {"hex": "#8246C6", "labelColor": "#FFFFFF", "contrastRatio": 5.7682}, {"hex": "#B88BE8", "labelColor": "#000000", "contrastRatio": 7.8964}, {"hex": "#EBDDFA", "labelColor": "#000000", "contrastRatio": 16.2554}]}, {"id": "solar-flare", "name": "Solar Flare", "description": "Orange tonal palette.", "swatches": [{"hex": "#241000", "labelColor": "#FFFFFF", "contrastRatio": 18.2747}, {"hex": "#542300", "labelColor": "#FFFFFF", "contrastRatio": 12.984}, {"hex": "#914000", "labelColor": "#FFFFFF", "contrastRatio": 7.1494}, {"hex": "#D16A08", "labelColor": "#000000", "contrastRatio": 5.7762}, {"hex": "#FFB13B", "labelColor": "#000000", "contrastRatio": 11.604}, {"hex": "#FFE7AE", "labelColor": "#000000", "contrastRatio": 17.2936}]}, {"id": "neon-requiem", "name": "Neon Requiem", "description": "Pink tonal palette.", "swatches": [{"hex": "#21091D", "labelColor": "#FFFFFF", "contrastRatio": 18.7252}, {"hex": "#50113E", "labelColor": "#FFFFFF", "contrastRatio": 14.0861}, {"hex": "#8D1E68", "labelColor": "#FFFFFF", "contrastRatio": 8.3395}, {"hex": "#D63B9B", "labelColor": "#000000", "contrastRatio": 4.9581}, {"hex": "#F18BCB", "labelColor": "#000000", "contrastRatio": 9.2956}, {"hex": "#FBE0F1", "labelColor": "#000000", "contrastRatio": 17.0343}]}, {"id": "chrome-storm", "name": "Chrome Storm", "description": "Grey tonal palette.", "swatches": [{"hex": "#101316", "labelColor": "#FFFFFF", "contrastRatio": 18.6374}, {"hex": "#282D32", "labelColor": "#FFFFFF", "contrastRatio": 13.8922}, {"hex": "#505961", "labelColor": "#FFFFFF", "contrastRatio": 7.1364}, {"hex": "#858F99", "labelColor": "#000000", "contrastRatio": 6.3863}, {"hex": "#C1CAD2", "labelColor": "#000000", "contrastRatio": 12.6463}, {"hex": "#F1F4F6", "labelColor": "#000000", "contrastRatio": 19.0112}]}, {"id": "crimson-eclipse", "name": "Crimson Eclipse", "description": "Red tonal palette.", "swatches": [{"hex": "#1C080D", "labelColor": "#FFFFFF", "contrastRatio": 19.2675}, {"hex": "#400D18", "labelColor": "#FFFFFF", "contrastRatio": 16.2948}, {"hex": "#70152B", "labelColor": "#FFFFFF", "contrastRatio": 11.4685}, {"hex": "#A92743", "labelColor": "#FFFFFF", "contrastRatio": 6.8666}, {"hex": "#D9687D", "labelColor": "#000000", "contrastRatio": 6.2266}, {"hex": "#F2C5CD", "labelColor": "#000000", "contrastRatio": 13.6435}]}, {"id": "abyssal-teal", "name": "Abyssal Teal", "description": "Teal tonal palette.", "swatches": [{"hex": "#061B20", "labelColor": "#FFFFFF", "contrastRatio": 17.7159}, {"hex": "#0A3540", "labelColor": "#FFFFFF", "contrastRatio": 13.1564}, {"hex": "#116071", "labelColor": "#FFFFFF", "contrastRatio": 7.154}, {"hex": "#168D9D", "labelColor": "#000000", "contrastRatio": 5.3309}, {"hex": "#65C6CE", "labelColor": "#000000", "contrastRatio": 10.5222}, {"hex": "#D5F4F2", "labelColor": "#000000", "contrastRatio": 18.0517}]}], "source": {"creator": "@uiuxaadi", "url": "https://www.instagram.com/p/DgczdayGCt4/"}}</script>
+<script>
+  const nav = document.querySelector('nav');
+  const tabs = Array.from(nav.querySelectorAll('a'));
+  const panels = tabs.map(tab => document.querySelector(tab.getAttribute('href')));
+  const view = document.querySelector('#view');
+  const statusLine = document.querySelector('output');
+  const linkedIndex = tabs.findIndex(tab => tab.getAttribute('href') === location.hash);
+  let active = Math.max(0, linkedIndex);
+  let showAll = false;
+  const horizontal = window.matchMedia('(max-width: 650px)');
+  horizontal.addEventListener('change', setMode);
+
+  function setMode() {
+    if (showAll) {
+      nav.removeAttribute('role');
+      nav.removeAttribute('aria-orientation');
+    } else {
+      nav.setAttribute('role', 'tablist');
+      nav.setAttribute('aria-orientation', horizontal.matches ? 'horizontal' : 'vertical');
+    }
+    view.setAttribute('aria-pressed', String(showAll));
+    view.textContent = showAll ? 'Show tabs' : 'Show all palettes';
+    tabs.forEach((tab, index) => {
+      const panel = panels[index];
+      panel.hidden = !showAll && index !== active;
+      if (showAll) {
+        ['role', 'aria-selected', 'aria-controls', 'tabindex'].forEach(attr => tab.removeAttribute(attr));
+        ['role', 'aria-labelledby'].forEach(attr => panel.removeAttribute(attr));
+      } else {
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-controls', panel.id);
+        tab.setAttribute('aria-selected', String(index === active));
+        tab.tabIndex = index === active ? 0 : -1;
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', panel.querySelector('h2').id);
+      }
+    });
+  }
+
+  function select(index, focus = false) {
+    active = index;
+    setMode();
+    if (focus) tabs[index].focus();
+    tabs[index].scrollIntoView({block: 'nearest', inline: 'nearest'});
+    statusLine.textContent = '';
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', event => {
+      if (showAll) {
+        active = index;
+        return;
+      }
+      event.preventDefault();
+      select(index);
+    });
+    tab.addEventListener('keydown', event => {
+      if (showAll) return;
+      const next = {
+        ArrowRight: (index + 1) % tabs.length,
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowDown: horizontal.matches ? undefined : (index + 1) % tabs.length,
+        ArrowUp: horizontal.matches ? undefined : (index + tabs.length - 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+        ' ': index,
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(next, true);
+    });
+  });
+
+  view.addEventListener('click', () => {
+    showAll = !showAll;
+    setMode();
+    if (!showAll) select(active);
+  });
+
+  document.querySelectorAll('[data-copy]').forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const hex = button.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(hex);
+        statusLine.textContent = 'Copied ' + hex;
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(button.parentElement.querySelector('code'));
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        statusLine.textContent = 'Selected ' + hex + ' for manual copy.';
+      }
+    });
+  });
+
+  document.querySelector('#download').addEventListener('click', () => {
+    const data = JSON.parse(document.querySelector('#palette-data').textContent);
+    const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = data.referenceColor
+      ? 'color-guru-' + data.referenceColor.slice(1).toLowerCase() + '.json'
+      : 'color-guru-examples.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  document.querySelector('.actions').hidden = false;
+  setMode();
+  if (linkedIndex >= 0) panels[linkedIndex].scrollIntoView();
+</script>
+</body>
+</html>

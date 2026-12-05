@@ -146,6 +146,18 @@
         "image-editing",
         "visual-effects"
       ]
+    },
+    {
+      "name": "colors-skills",
+      "source": "./colors",
+      "description": "Color Guru builds tonal palettes from a reference hex, with an offline gallery and JSON export.",
+      "category": "productivity",
+      "keywords": [
+        "color",
+        "palette",
+        "design",
+        "oklab"
+      ]
     }
   ]
 }

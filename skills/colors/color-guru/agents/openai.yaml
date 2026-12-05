@@ -1,0 +1,6 @@
+interface:
+  display_name: "Color Guru"
+  short_description: "Tonal color palettes from a reference hex"
+  default_prompt: "Use $color-guru --create --refcolor=2879D0 to create a palette gallery."
+policy:
+  allow_implicit_invocation: false

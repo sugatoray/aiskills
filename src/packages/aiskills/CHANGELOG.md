@@ -18,6 +18,13 @@ they are listed under **Changed** or **Removed** with a note.
 This file covers the package and its `aiskills` CLI. Each bundled skill keeps
 its own `CHANGELOG.md` inside its folder under `skills/`.
 
+## [Unreleased]
+
+### Added
+
+- Bundle the `colors` group with Color Guru, which generates tonal palettes,
+  shows a standalone HTML gallery, and exports versioned JSON.
+
 ## [1.6.0] - 2026-11-22
 
 ### Added

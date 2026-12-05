@@ -52,6 +52,10 @@ image-styles-skills  (alias: image-styles)
   Skills for generating images in a variety of styles and applying visual styles or effects to existing image...
   skills: artwallbg, commentdrop
 
+colors-skills  (alias: colors)
+  Color Guru builds tonal palettes from a reference hex, with an offline gallery and JSON export.
+  skills: color-guru
+
 Install a group:  aiskills install --group <name|alias> --global --agent <agent>
 ```
 

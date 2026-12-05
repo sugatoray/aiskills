@@ -1,0 +1,14 @@
+{
+  "name": "colors-skills",
+  "version": "1.0.0",
+  "description": "Color palette generation and reference galleries for designers and developers.",
+  "author": {
+    "name": "Sugato Ray",
+    "url": "https://github.com/sugatoray"
+  },
+  "homepage": "https://github.com/sugatoray/aiskills",
+  "repository": "https://github.com/sugatoray/aiskills",
+  "license": "MIT",
+  "keywords": ["color", "palette", "design", "oklab"],
+  "skills": ["./color-guru"]
+}

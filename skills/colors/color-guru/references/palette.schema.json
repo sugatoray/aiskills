@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Color Guru palette document v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "mode", "palettes"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "mode": { "enum": ["generated", "examples"] },
+    "referenceColor": { "$ref": "#/$defs/hex" },
+    "source": { "$ref": "#/$defs/source" },
+    "palettes": { "type": "array", "items": { "$ref": "#/$defs/palette" } }
+  },
+  "if": { "properties": { "mode": { "const": "generated" } } },
+  "then": {
+    "required": ["referenceColor"],
+    "not": { "required": ["source"] },
+    "properties": {
+      "palettes": {
+        "minItems": 1,
+        "maxItems": 3,
+        "items": { "properties": { "id": { "enum": ["signature", "muted", "vivid"] } } }
+      }
+    }
+  },
+  "else": {
+    "required": ["source"],
+    "not": { "required": ["referenceColor"] },
+    "properties": {
+      "palettes": {
+        "minItems": 10,
+        "maxItems": 10,
+        "items": { "properties": { "swatches": { "minItems": 6, "maxItems": 6 } } }
+      }
+    }
+  },
+  "$defs": {
+    "hex": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9A-F]{6}$" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["creator", "url"],
+      "properties": {
+        "creator": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://", "format": "uri" }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description", "swatches"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "swatches": {
+          "type": "array", "minItems": 3, "maxItems": 12, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/swatch" }
+        }
+      }
+    },
+    "swatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hex", "labelColor", "contrastRatio"],
+      "properties": {
+        "hex": { "$ref": "#/$defs/hex" },
+        "labelColor": { "enum": ["#000000", "#FFFFFF"] },
+        "contrastRatio": { "type": "number", "minimum": 4.5, "maximum": 21 }
+      }
+    }
+  }
+}
