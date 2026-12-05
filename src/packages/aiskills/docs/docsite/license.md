@@ -10,12 +10,13 @@ The `@sugatoray-ai/aiskills` npm package is licensed under Apache-2.0. Each skil
 
 ## Bundled skills
 
-20 skills, sorted by name.
+21 skills, sorted by name.
 
 | Skill | Group | License | Declared in |
 | --- | --- | --- | --- |
 | [`agent-sessions-insight`](skills/agent-sessions-insight.md) | productivity | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/productivity/agent-sessions-insight/SKILL.md) |
 | [`artwallbg`](skills/artwallbg.md) | image-styles | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/image-styles/artwallbg/SKILL.md) |
+| [`color-guru`](skills/color-guru.md) | colors | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/colors/color-guru/SKILL.md) |
 | [`commentdrop`](skills/commentdrop.md) | image-styles | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/image-styles/commentdrop/SKILL.md) |
 | [`create-issues-update-pr`](skills/create-issues-update-pr.md) | repo-related | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/development/repo-related/create-issues-update-pr/SKILL.md) |
 | [`create-lib-docs`](skills/create-lib-docs.md) | docs | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/docs/create-lib-docs/SKILL.md) |

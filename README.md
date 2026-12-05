@@ -375,6 +375,12 @@ npx skills add sugatoray/aiskills --skill commentdrop
 
 For Claude Code, use `/plugin marketplace add sugatoray/aiskills` and `/plugin install image-styles-skills@sugatoray`. Choose one installation route.
 
+### Colors
+
+Use `/color-guru --create --refcolor=#2879D0` to build tonal palettes or
+`/color-guru --examples` to browse ten reference palettes. See the
+[Colors guide](skills/colors/README.md) for installation and JSON export.
+
 ## Working on this repository
 
 The skills in `skills/` can be linked into `.agents/skills/` and `.claude/skills/`, so agents working in this repository use the source directly: an edit to a skill takes effect without reinstalling it. The scrolls family and `create-issues-update-pr` are linked. To link more, or check the links:

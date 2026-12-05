@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Color Guru | @@TITLE@@</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font-family: system-ui, sans-serif;
+    background: #101217;
+    color: #f4f5fa;
+    --quiet: #b5bac8;
+    --line: #363b48;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { max-width: 78rem; margin: 0 auto; padding: clamp(1rem, 4vw, 3.5rem); }
+  h1, h2, p { margin: 0; }
+  h1, h2 { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.04em; }
+  h1 { font-size: clamp(2.3rem, 6vw, 5.4rem); overflow-wrap: anywhere; }
+  h2 { font-size: clamp(1.9rem, 5vw, 3.5rem); }
+  .masthead { padding-block: .7rem 1.5rem; border-bottom: 1px solid var(--line); }
+  .wordmark { color: var(--quiet); text-transform: uppercase; letter-spacing: .24em; font-size: .78rem; }
+  .workspace { display: grid; grid-template-columns: minmax(11rem, .28fr) minmax(0, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
+  nav { display: flex; flex-direction: column; gap: .35rem; }
+  nav a, button {
+    color: inherit;
+    font: inherit;
+    border: 1px solid var(--line);
+    background: #1a1e28;
+    border-radius: .6rem;
+    padding: .58rem .8rem;
+    text-decoration: none;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  nav a { display: flex; align-items: center; white-space: nowrap; }
+  nav a:hover, button:hover { background: #292f3d; }
+  nav [aria-selected="true"] { background: #f4f5fa; color: #15171c; border-color: #f4f5fa; }
+  a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1rem; }
+  .panel {
+    --accent: #b5bac8;
+    border: 1px solid var(--line);
+    border-top-color: var(--accent);
+    border-radius: 1.2rem;
+    padding: clamp(.8rem, 3vw, 2rem);
+    margin-bottom: 1rem;
+    background: #171a22;
+    background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--accent) 20%, #171a22), #171a22 65%);
+  }
+  .panel header { margin-block: .12rem 1.25rem; }
+  .panel header p { color: var(--quiet); margin-top: .32rem; }
+  .swatches { display: grid; list-style: none; padding: 0; margin: 0; gap: .4rem; }
+  .swatches li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: .45rem;
+    border-radius: .62rem;
+    padding: .55rem .78rem;
+    min-height: 4.3rem;
+    background: var(--swatch);
+    color: var(--label);
+    border: 1px solid #ffffff44;
+  }
+  .swatches code { font-size: 1.15rem; font-weight: 650; }
+  .swatches small { grid-column: 1; font-size: .78rem; }
+  .seed { grid-column: 2; grid-row: 2; font-size: .76rem; }
+  .swatches button {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: .8rem;
+    background: transparent;
+    border-color: currentColor;
+    padding: .1rem .66rem;
+    min-width: 4rem;
+  }
+  .swatches button:hover { text-decoration: underline; }
+  output { display: block; min-height: 1.4rem; color: var(--quiet); font-size: .84rem; }
+  footer { color: var(--quiet); margin-top: 1rem; }
+  footer a { color: inherit; }
+  @media (max-width: 650px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+    nav[role="tablist"] { flex-direction: row; overflow-x: auto; padding: .25rem; }
+    nav:not([role="tablist"]) { flex-direction: row; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <p class="wordmark">Color Guru</p>
+  <h1>@@TITLE@@</h1>
+</header>
+<div class="workspace">
+  <nav aria-label="Palettes">@@LINKS@@</nav>
+  <main>
+    <div class="actions" hidden>
+      <button type="button" id="view" aria-pressed="false">Show all palettes</button>
+      <button type="button" id="download">Download JSON</button>
+    </div>
+    @@PANELS@@
+    <output aria-live="polite"></output>
+    @@CREDIT@@
+  </main>
+</div>
+<script type="application/json" id="palette-data">@@DATA@@</script>
+<script>
+  const nav = document.querySelector('nav');
+  const tabs = Array.from(nav.querySelectorAll('a'));
+  const panels = tabs.map(tab => document.querySelector(tab.getAttribute('href')));
+  const view = document.querySelector('#view');
+  const statusLine = document.querySelector('output');
+  const linkedIndex = tabs.findIndex(tab => tab.getAttribute('href') === location.hash);
+  let active = Math.max(0, linkedIndex);
+  let showAll = false;
+  const horizontal = window.matchMedia('(max-width: 650px)');
+  horizontal.addEventListener('change', setMode);
+
+  function setMode() {
+    if (showAll) {
+      nav.removeAttribute('role');
+      nav.removeAttribute('aria-orientation');
+    } else {
+      nav.setAttribute('role', 'tablist');
+      nav.setAttribute('aria-orientation', horizontal.matches ? 'horizontal' : 'vertical');
+    }
+    view.setAttribute('aria-pressed', String(showAll));
+    view.textContent = showAll ? 'Show tabs' : 'Show all palettes';
+    tabs.forEach((tab, index) => {
+      const panel = panels[index];
+      panel.hidden = !showAll && index !== active;
+      if (showAll) {
+        ['role', 'aria-selected', 'aria-controls', 'tabindex'].forEach(attr => tab.removeAttribute(attr));
+        ['role', 'aria-labelledby'].forEach(attr => panel.removeAttribute(attr));
+      } else {
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-controls', panel.id);
+        tab.setAttribute('aria-selected', String(index === active));
+        tab.tabIndex = index === active ? 0 : -1;
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', panel.querySelector('h2').id);
+      }
+    });
+  }
+
+  function select(index, focus = false) {
+    active = index;
+    setMode();
+    if (focus) tabs[index].focus();
+    tabs[index].scrollIntoView({block: 'nearest', inline: 'nearest'});
+    statusLine.textContent = '';
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', event => {
+      if (showAll) {
+        active = index;
+        return;
+      }
+      event.preventDefault();
+      select(index);
+    });
+    tab.addEventListener('keydown', event => {
+      if (showAll) return;
+      const next = {
+        ArrowRight: (index + 1) % tabs.length,
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowDown: horizontal.matches ? undefined : (index + 1) % tabs.length,
+        ArrowUp: horizontal.matches ? undefined : (index + tabs.length - 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+        ' ': index,
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(next, true);
+    });
+  });
+
+  view.addEventListener('click', () => {
+    showAll = !showAll;
+    setMode();
+    if (!showAll) select(active);
+  });
+
+  document.querySelectorAll('[data-copy]').forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const hex = button.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(hex);
+        statusLine.textContent = 'Copied ' + hex;
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(button.parentElement.querySelector('code'));
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        statusLine.textContent = 'Selected ' + hex + ' for manual copy.';
+      }
+    });
+  });
+
+  document.querySelector('#download').addEventListener('click', () => {
+    const data = JSON.parse(document.querySelector('#palette-data').textContent);
+    const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = data.referenceColor
+      ? 'color-guru-' + data.referenceColor.slice(1).toLowerCase() + '.json'
+      : 'color-guru-examples.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  document.querySelector('.actions').hidden = false;
+  setMode();
+  if (linkedIndex >= 0) panels[linkedIndex].scrollIntoView();
+</script>
+</body>
+</html>

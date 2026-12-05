@@ -12,3 +12,5 @@ The docs site build now adds Open Graph and X/Twitter social cards using the lat
 - Social-card site and workflow tests: 19 passed; the built root page has absolute social metadata and the published image matches the current release banner.
 - The docs checker reported 55 pages and no problems; the package dry run listed 421 files. The banner is rendered at 2560 × 1280 and its source fingerprint passes.
 - After merge, follow `docs/meta/MAINTAINERS.md` → Releasing: publish from clean, up-to-date `master` and tag npm's recorded `gitHead`.
+
+- `codex/add_skill_color_guru` adds the `colors` group to the next bundle and refreshes the catalog, examples, and banner.
