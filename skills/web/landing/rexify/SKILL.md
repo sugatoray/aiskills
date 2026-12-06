@@ -8,7 +8,7 @@ metadata:
   type: skill
   author: sugatoray
   version: "0.1.0"
-  source_url: "https://github.com/sugatoray/aiskills/tree/master/skills/web/rexify"
+  source_url: "https://github.com/sugatoray/aiskills/tree/master/skills/web/landing/rexify"
 ---
 
 # rexify

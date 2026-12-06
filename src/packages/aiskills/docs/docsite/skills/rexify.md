@@ -4,12 +4,12 @@ Build a polished, single-page product landing page for a software project from i
 
 | Property | Value |
 | --- | --- |
-| Group | `web-skills` (alias `web`) |
+| Group | `landing-skills` (alias `landing`) |
 | Version | 0.1.0 |
 | Starts | When you type `/rexify`, or your agent uses it when a task fits its description |
 | Needs | Python 3.11+ (stdlib only) for analysis and page building; Node.js 18+ with Playwright and its Chromium for rendering, twin checks and review; ffmpeg for looping videos; Sandom with a WebGPU adapter is optional |
 | License | MIT |
-| Source | [skills/web/rexify](https://github.com/sugatoray/aiskills/tree/master/skills/web/rexify) |
+| Source | [skills/web/landing/rexify](https://github.com/sugatoray/aiskills/tree/master/skills/web/landing/rexify) |
 
 ## Install
 
@@ -27,10 +27,10 @@ aiskills install -s rexify -a claude-code
 [aiskills] adding this install to the skills.sh count in the background (turn off: --no-stats)
 ```
 
-Or the whole `web-skills` group:
+Or the whole `landing-skills` group:
 
 ```bash
-aiskills install -G web -a claude-code
+aiskills install -G landing -a claude-code
 ```
 
 Into the current project instead: add `-p`. To remove it:
@@ -84,4 +84,4 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `scripts/review.js`
 - `tests/test_scripts.py`
 
-See also: [All skills](README.md) · [README](https://github.com/sugatoray/aiskills/blob/master/skills/web/rexify/README.md) · [CHANGELOG](https://github.com/sugatoray/aiskills/blob/master/skills/web/rexify/CHANGELOG.md) · [Skill groups](../concepts/skill-groups.md)
+See also: [All skills](README.md) · [README](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/README.md) · [CHANGELOG](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/CHANGELOG.md) · [Skill groups](../concepts/skill-groups.md)

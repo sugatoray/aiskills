@@ -44,7 +44,7 @@ npx skills add sugatoray/aiskills --skill rexify --global
 ```
 
 To install from a branch, append `#<branch>` to the repository. For Claude Code, register
-`/plugin marketplace add sugatoray/aiskills`, then `/plugin install web-skills@sugatoray`.
+`/plugin marketplace add sugatoray/aiskills`, then `/plugin install landing-skills@sugatoray`.
 
 ## Layout
 
@@ -55,4 +55,4 @@ To install from a branch, append `#<branch>` to the repository. For Claude Code,
   capsule and wallpaper.
 - `assets/examples/copy.example.json`: a complete, fictional example.
 - `references/`: sections, copy format, facts schema, rendering, visual language.
-- `tests/`: `python3 -m unittest discover -s skills/web/rexify/tests -p 'test_*.py'`.
+- `tests/`: `python3 -m unittest discover -s skills/web/landing/rexify/tests -p 'test_*.py'`.

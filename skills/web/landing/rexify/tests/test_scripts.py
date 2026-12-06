@@ -1,7 +1,7 @@
 """Tests for the rexify skill: its scripts, template, mockups and layout.
 
 Run from the repository root:
-    python3 -m unittest discover -s skills/web/rexify/tests -p 'test_*.py'
+    python3 -m unittest discover -s skills/web/landing/rexify/tests -p 'test_*.py'
 
 Tests that need Node or Playwright are skipped when those are missing. The
 render and review tests start headless Chromium (a few seconds each). No test

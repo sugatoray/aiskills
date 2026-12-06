@@ -377,13 +377,13 @@ For Claude Code, use `/plugin marketplace add sugatoray/aiskills` and `/plugin i
 
 ### 🌐 Web
 
-Skills for building web pages from a project's own material. `rexify` turns a repository into a launch-style landing page: cited copy, original mockups rendered with headless Chromium, optional looping videos, and one static page. See the [web guide](skills/web/README.md).
+Skills for building web pages from a project's own material. `rexify` turns a repository into a launch-style landing page: cited copy, original mockups rendered with headless Chromium, optional looping videos, and one static page. See the [landing pages guide](skills/web/landing/README.md).
 
 ```sh
 npx skills add sugatoray/aiskills --skill rexify
 ```
 
-For Claude Code, use `/plugin marketplace add sugatoray/aiskills` and `/plugin install web-skills@sugatoray`. Choose one installation route.
+For Claude Code, use `/plugin marketplace add sugatoray/aiskills` and `/plugin install landing-skills@sugatoray`. Choose one installation route.
 
 ## Working on this repository
 

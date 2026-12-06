@@ -23,6 +23,7 @@ Entries whose `source` isn't a local folder (a git URL, say) are skipped, becaus
 | `diagrams-skills` | `diagrams` | network-flow |
 | `docs-skills` | `docs` | create-lib-docs |
 | `image-styles-skills` | `image-styles` | artwallbg, commentdrop |
+| `landing-skills` | `landing` | rexify |
 | `personas-skills` | `personas` | prodigy |
 | `productivity-skills` | `productivity` | agent-sessions-insight, meeting-agenda |
 | `repo-related-skills` | `repo-related` | create-issues-update-pr |
@@ -30,7 +31,6 @@ Entries whose `source` isn't a local folder (a git URL, say) are skipped, becaus
 | `scrolls-skills` | `scrolls` | scrolls-compact, scrolls-explainer, scrolls-help, scrolls-hide, scrolls-remove, scrolls-restore, scrolls-setup, scrolls-unhide, scrolls-update |
 | `stata-skills` | `stata` | stata-recipes |
 | `video-related-skills` | `video-related` | dynamic-promo-video |
-| `web-skills` | `web` | rexify |
 | `all` (built in) | | all <!-- count:skills -->21<!-- /count --> skills |
 <!-- groups:end -->
 

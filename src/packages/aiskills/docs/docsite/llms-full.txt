@@ -416,9 +416,9 @@ Alias `image-styles`. Install the group with `aiskills install -G image-styles`.
 | [`artwallbg`](artwallbg.md) | 1.0.1 | Create a vivid illustrated image of a subject in front of a huge spray-painted wall. |
 | [`commentdrop`](commentdrop.md) | 1.0.1 | Add simulated social-media comment overlays to a still image in the floating comment-drop style used in video editing. |
 
-## web-skills
+## landing-skills
 
-Alias `web`. Install the group with `aiskills install -G web`.
+Alias `landing`. Install the group with `aiskills install -G landing`.
 
 | Skill | Version | What it does |
 | --- | --- | --- |
@@ -1002,12 +1002,12 @@ Build a polished, single-page product landing page for a software project from i
 
 | Property | Value |
 | --- | --- |
-| Group | `web-skills` (alias `web`) |
+| Group | `landing-skills` (alias `landing`) |
 | Version | 0.1.0 |
 | Starts | When you type `/rexify`, or your agent uses it when a task fits its description |
 | Needs | Python 3.11+ (stdlib only) for analysis and page building; Node.js 18+ with Playwright and its Chromium for rendering, twin checks and review; ffmpeg for looping videos; Sandom with a WebGPU adapter is optional |
 | License | MIT |
-| Source | [skills/web/rexify](https://github.com/sugatoray/aiskills/tree/master/skills/web/rexify) |
+| Source | [skills/web/landing/rexify](https://github.com/sugatoray/aiskills/tree/master/skills/web/landing/rexify) |
 
 ## Install
 
@@ -1025,10 +1025,10 @@ aiskills install -s rexify -a claude-code
 [aiskills] adding this install to the skills.sh count in the background (turn off: --no-stats)
 ```
 
-Or the whole `web-skills` group:
+Or the whole `landing-skills` group:
 
 ```bash
-aiskills install -G web -a claude-code
+aiskills install -G landing -a claude-code
 ```
 
 Into the current project instead: add `-p`. To remove it:
@@ -1082,7 +1082,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `scripts/review.js`
 - `tests/test_scripts.py`
 
-See also: [All skills](README.md) · [README](https://github.com/sugatoray/aiskills/blob/master/skills/web/rexify/README.md) · [CHANGELOG](https://github.com/sugatoray/aiskills/blob/master/skills/web/rexify/CHANGELOG.md) · [Skill groups](../concepts/skill-groups.md)
+See also: [All skills](README.md) · [README](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/README.md) · [CHANGELOG](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/CHANGELOG.md) · [Skill groups](../concepts/skill-groups.md)
 
 <!-- source: skills/run-code-review.md -->
 # run-code-review
@@ -1996,8 +1996,8 @@ image-styles-skills  (alias: image-styles)
   Skills for generating images in a variety of styles and applying visual styles or effects to existing image...
   skills: artwallbg, commentdrop
 
-web-skills  (alias: web)
-  Web skills: builds a launch-style landing page for a project from its own repository, with cited copy, orig...
+landing-skills  (alias: landing)
+  Landing page skills: /rexify builds a launch-style landing page for a project from its own repository, with...
   skills: rexify
 
 Install a group:  aiskills install --group <name|alias> --global --agent <agent>
@@ -2813,7 +2813,7 @@ Use this page when a program, not a person, runs `aiskills`: an AI coding agent,
    ```text
    [aiskills] skills saved to ~/.config/sugatoray/aiskills/skills (flat layout)
    [aiskills] no group matches: nope
-     available: scrolls-skills (scrolls), stata-skills (stata), repo-related-skills (repo-related), review-skills (review), docs-skills (docs), diagrams-skills (diagrams), personas-skills (personas), productivity-skills (productivity), video-related-skills (video-related), image-styles-skills (image-styles), web-skills (web), all
+     available: scrolls-skills (scrolls), stata-skills (stata), repo-related-skills (repo-related), review-skills (review), docs-skills (docs), diagrams-skills (diagrams), personas-skills (personas), productivity-skills (productivity), video-related-skills (video-related), image-styles-skills (image-styles), landing-skills (landing), all
      see 'aiskills groups'
    ```
 
@@ -3127,6 +3127,7 @@ Entries whose `source` isn't a local folder (a git URL, say) are skipped, becaus
 | `diagrams-skills` | `diagrams` | network-flow |
 | `docs-skills` | `docs` | create-lib-docs |
 | `image-styles-skills` | `image-styles` | artwallbg, commentdrop |
+| `landing-skills` | `landing` | rexify |
 | `personas-skills` | `personas` | prodigy |
 | `productivity-skills` | `productivity` | agent-sessions-insight, meeting-agenda |
 | `repo-related-skills` | `repo-related` | create-issues-update-pr |
@@ -3134,7 +3135,6 @@ Entries whose `source` isn't a local folder (a git URL, say) are skipped, becaus
 | `scrolls-skills` | `scrolls` | scrolls-compact, scrolls-explainer, scrolls-help, scrolls-hide, scrolls-remove, scrolls-restore, scrolls-setup, scrolls-unhide, scrolls-update |
 | `stata-skills` | `stata` | stata-recipes |
 | `video-related-skills` | `video-related` | dynamic-promo-video |
-| `web-skills` | `web` | rexify |
 | `all` (built in) | | all <!-- count:skills -->21<!-- /count --> skills |
 <!-- groups:end -->
 
@@ -4578,7 +4578,7 @@ Written when the package is built, and copied to the install folder.
     "scrolls-setup": "scrolls/scrolls-setup"
   },
   "extras": ["scrolls/README.md", "scrolls/.claude-plugin/plugin.json"],
-  "ignored": ["development/meta/", "development/repo-related/meta/", "development/review/meta/", "diagrams/meta/", "docs/meta/", "image-styles/meta/", "newsletters/meta/", "newsletters/newsletter-ai/", "personas/meta/", "productivity/meeting-agenda/meta/screenshots/", "productivity/meta/", "scrolls/meta/", "stata/meta/", "video-related/meta/", "web/meta/"]
+  "ignored": ["development/meta/", "development/repo-related/meta/", "development/review/meta/", "diagrams/meta/", "docs/meta/", "image-styles/meta/", "newsletters/meta/", "newsletters/newsletter-ai/", "personas/meta/", "productivity/meeting-agenda/meta/screenshots/", "productivity/meta/", "scrolls/meta/", "stata/meta/", "video-related/meta/", "web/landing/meta/", "web/meta/"]
 }
 ```
 
@@ -5601,7 +5601,7 @@ The `@sugatoray-ai/aiskills` npm package is licensed under Apache-2.0. Each skil
 | [`meeting-agenda`](skills/meeting-agenda.md) | productivity | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/productivity/meeting-agenda/SKILL.md) |
 | [`network-flow`](skills/network-flow.md) | diagrams | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/diagrams/network-flow/SKILL.md) |
 | [`prodigy`](skills/prodigy.md) | personas | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/personas/prodigy/SKILL.md) |
-| [`rexify`](skills/rexify.md) | web | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/web/rexify/SKILL.md) |
+| [`rexify`](skills/rexify.md) | landing | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/SKILL.md) |
 | [`run-code-review`](skills/run-code-review.md) | review | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/development/review/run-code-review/SKILL.md) |
 | [`scrolls-compact`](skills/scrolls-compact.md) | scrolls | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/scrolls/scrolls-compact/SKILL.md) |
 | [`scrolls-explainer`](skills/scrolls-explainer.md) | scrolls | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/scrolls/scrolls-explainer/SKILL.md) |

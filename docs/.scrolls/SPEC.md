@@ -22,8 +22,8 @@ Every published npm release has an annotated git tag on the commit npm recorded 
 ## `agent-sessions-insight` skill (productivity group)
 `/agent-sessions-insight` reads the session logs coding agents keep on the user's machine (Claude Code, Codex CLI, Pi, OpenCode, Copilot CLI, Devin CLI, Grok CLI, or any JSONL-logging agent) and builds one offline HTML report of how often and for what they're used: the agent writes a short reading as JSON and a bundled template renders it with the counted numbers, so every report looks the same. Read-only and offline; the template opens as a fictional demo. Its spec is in `src/skills/productivity/docs/.scrolls/SPEC.md`; the code is in `skills/productivity/agent-sessions-insight/`. In [#320](https://github.com/sugatoray/aiskills/pull/320), unmerged.
 
-## `rexify` skill (web group)
-`/rexify` turns a project's repository into a launch-style landing page: it reads the repo for facts with their source files, pitches a headline for the user's approval, writes copy where every claim cites a file, renders original HTML mockups to PNG with Playwright (Sandom only when a WebGPU adapter is found), optionally renders looping MP4s from a virtual clock, builds one static self-contained page and lints it, then reviews it at three widths. An HTML "twin" of a real UI can be checked against a screenshot by pixel diff. Code: `skills/web/rexify/`. On branch `feat/web-rexify`, unmerged.
+## `rexify` skill (web/landing subgroup)
+`/rexify` turns a project's repository into a launch-style landing page: it reads the repo for facts with their source files, pitches a headline for the user's approval, writes copy where every claim cites a file, renders original HTML mockups to PNG with Playwright (Sandom only when a WebGPU adapter is found), optionally renders looping MP4s from a virtual clock, builds one static self-contained page and lints it, then reviews it at three widths. An HTML "twin" of a real UI can be checked against a screenshot by pixel diff. Code: `skills/web/landing/rexify/`. On branch `feat/web-rexify`, unmerged.
 
 <!--
 ## <Feature name>

@@ -94,9 +94,9 @@ Alias `image-styles`. Install the group with `aiskills install -G image-styles`.
 | [`artwallbg`](artwallbg.md) | 1.0.1 | Create a vivid illustrated image of a subject in front of a huge spray-painted wall. |
 | [`commentdrop`](commentdrop.md) | 1.0.1 | Add simulated social-media comment overlays to a still image in the floating comment-drop style used in video editing. |
 
-## web-skills
+## landing-skills
 
-Alias `web`. Install the group with `aiskills install -G web`.
+Alias `landing`. Install the group with `aiskills install -G landing`.
 
 | Skill | Version | What it does |
 | --- | --- | --- |

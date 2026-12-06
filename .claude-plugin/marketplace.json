@@ -148,9 +148,9 @@
       ]
     },
     {
-      "name": "web-skills",
-      "source": "./web",
-      "description": "Web skills: builds a launch-style landing page for a project from its own repository, with cited copy, original rendered mockups and optional looping videos, as one static self-contained page.",
+      "name": "landing-skills",
+      "source": "./web/landing",
+      "description": "Landing page skills: /rexify builds a launch-style landing page for a project from its own repository, with cited copy, original rendered mockups and optional looping videos, as one static self-contained page.",
       "category": "productivity",
       "keywords": [
         "web",

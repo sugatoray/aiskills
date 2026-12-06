@@ -31,7 +31,7 @@ of the outer. Emit the wrapper unconditionally and hide it with `:empty` in CSS.
 From the repo root:
 
 ```bash
-python3 -m unittest discover -s skills/web/rexify/tests -p 'test_*.py'
+python3 -m unittest discover -s skills/web/landing/rexify/tests -p 'test_*.py'
 ```
 
 Tests that render, compare, loop or review start Chromium through Playwright. They skip
