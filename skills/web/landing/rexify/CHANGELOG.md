@@ -17,7 +17,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   path used only with a WebGPU adapter, and looping MP4s from a virtual clock (`setT(t)`).
 - `scripts/compare.js`: pixel-diff check of an HTML twin against a real screenshot.
 - `scripts/review.js`: screenshots and checks at three widths.
-- Nine original mockups, CSS tokens, a fictional example, and references.
+- Ten original mockups, CSS tokens, a fictional example, and references.
 - `--depth`: an optional 3D layer (`assets/template/depth.css`, `depth.js`). The hero
   becomes a tilted rig of layered cutouts (`hero.image`, `hero.panel`, `hero.badge`) that
   stands up as you scroll; `fullbleed.deck` fans three images; the callout art stands at
@@ -49,12 +49,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   review checklist; `scripts/persona.py` writes the brief to `landing/persona.md`. A
   Markdown file or a role replaces it, and the house checks (facts, alt text, widths,
   reduced motion, contrast) hold for any persona.
+- `flow.html`: one command told as a loop: typed, its parts bracketed, the package saved
+  to one folder, the matched items filling it one by one, and each target registering.
 - `hero.backdrop.light`: a light-mode wallpaper for panels pages; each mode shows its own.
 - Two-tone headings: `hero.headline_dim` and `title_dim` on intro, features, walkthrough,
   platforms and grid, set in the muted colour; the headline lint counts both parts.
 
 ### Fixed
 
+- Intro tiles of different shapes (a 16:9 loop beside a 16:10 terminal) fill their frames
+  instead of leaving a strip under the shorter one.
 - From the default persona's review of the demo: the dark/light switch is a quiet icon that
   no longer competes with the primary button; in light mode the walkthrough is a light
   panel; on phones the callout's code card is cropped to reading size instead of shrunk.

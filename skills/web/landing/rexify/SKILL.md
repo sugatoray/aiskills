@@ -80,7 +80,9 @@ Keep this file as the entry point. Read the references when a step needs them.
    change state on a locked camera; `references/rendering.md`) and render it as a loop
    (`--loop --duration` its `LOOP_SECONDS`) or a still (`--at`) for `fullbleed.image`
    (with `video`). For the icon as a thick glossy tile, cut out `icon-tile.html`
-   (`--cutout .icon-tile`); it suits the third hero pane of `--layout panels`.
+   (`--cutout .icon-tile`); it suits the third hero pane of `--layout panels`. To show what
+   one command does (saves, then registers), fill `flow.html` from the README and render it
+   as a loop with a poster (`references/rendering.md`, Flow).
 6. **Build.** `python3 scripts/build_page.py landing/copy.json --out landing --repo REPO --strict`,
    adding `--depth` or `--layout panels` (with `--mode light` if asked) when asked for them
    (not `--depth` with panels).
@@ -110,7 +112,9 @@ Keep this file as the entry point. Read the references when a step needs them.
   optional 3D layer `depth.css` and `depth.js`, and the panel layout `panels.css`.
 - `assets/mockups/`: window, terminal, phone, code card, glass cards, a glossy icon capsule,
   an icon tile (`icon-tile.html`: thick, glossy, seen at an angle), wallpaper, and a macro
-  shot (`macro.html`: a locked low-angle camera on a list whose rows change state, loopable).
+  shot (`macro.html`: a locked low-angle camera on a list whose rows change state, loopable),
+  and a flow (`flow.html`: one command typed, bracketed, saved to a folder and registered
+  with its targets, loopable).
 - `assets/examples/copy.example.json`: a complete, fictional example.
 - `references/sections.md`, `references/copy-format.md`, `references/facts-schema.md`,
   `references/rendering.md`, `references/visual-language.md`, `references/depth.md`,

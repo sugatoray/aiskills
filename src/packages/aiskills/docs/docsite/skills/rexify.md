@@ -50,6 +50,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `agents/openai.yaml`
 - `assets/examples/copy.example.json`
 - `assets/mockups/code-card.html`
+- `assets/mockups/flow.html`
 - `assets/mockups/glass-cards.html`
 - `assets/mockups/icon-capsule.html`
 - `assets/mockups/icon-tile.html`

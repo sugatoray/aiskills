@@ -95,6 +95,29 @@ node scripts/render.js landing/mockups/icon-tile.html --cutout .icon-tile --out 
 `icon-capsule.html` is the same glossy face seen straight on, for the nav and the cta
 (`--cutout .icon`).
 
+## Flow
+
+`flow.html` tells one command as a story, for the intro or any section whose point is
+what one command does: the command types itself at a prompt and its three parts are
+bracketed; the package appears and saves to one folder; the items the pattern matches fill
+the folder one by one; lines draw out to the targets and each turns "registered". It holds,
+then clears back to the empty prompt, so it loops.
+
+Fill it from the README only: the command's three `data-part` spans (`package`: what is
+installed, `pick`: the pattern, `targets`: where it registers), the package name, the
+folder it saves to, the real names the pattern matches (up to ten fit) and one target per
+name in the command. Render it as a loop and take the poster at about 0.7 of the loop,
+when everything is in:
+
+```sh
+node scripts/render.js landing/mockups/flow.html --loop --duration 12 --fps 30 --out landing/video/flow.mp4
+node scripts/render.js landing/mockups/flow.html --at 8.4 --scale 2 --out landing/img/flow.png
+```
+
+Beside another moving tile (a terminal loop), the eye has two things to follow. Pair it
+with a still of the terminal (`--at` with its last frame) when the two sit side by side,
+or let it fill the panel alone.
+
 ## Cutouts for the 3D layer
 
 `build_page.py --depth` layers images in CSS 3D, so each layer must be the object alone,

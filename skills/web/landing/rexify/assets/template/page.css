@@ -67,6 +67,8 @@ code, pre { font-family: var(--font-mono); }
 .frame--glass { background: var(--glass-fill); border-color: var(--glass-line); backdrop-filter: blur(var(--glass-blur)); }
 .media-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--space-6); }
 .media-row:empty { display: none; }
+/* tiles of different shapes share the row's height: each fills its frame, no strip under the shorter one */
+.media-row .frame img, .media-row .frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .two-up { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-6); }
 .two-up:empty { display: none; }
 .card { padding: var(--space-8); border-radius: var(--radius-lg); background: var(--panel); border: 1px solid var(--line); display: grid; gap: var(--space-3); align-content: start; }

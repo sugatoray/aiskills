@@ -827,6 +827,12 @@ class ArtDirectionFixesTest(unittest.TestCase):
         with open(os.path.join(self.out, "index.html"), encoding="utf-8") as f:
             return f.read()
 
+    def test_tiles_in_a_row_fill_their_frames(self):
+        with open(os.path.join(TEMPLATE_DIR, "page.css"), encoding="utf-8") as f:
+            page = f.read()
+        self.assertRegex(page, r"\.media-row \.frame (img|video)[^{]*\{[^}]*height: 100%[^}]*object-fit: cover",
+                         "tiles of different shapes share a row's height, with no strip under the shorter one")
+
     def test_switch_is_quiet_until_hovered(self):
         rule = re.search(r"\.mode-switch \{[^}]*\}", self.css).group(0)
         self.assertIn("background: transparent", rule, "it must not compete with the primary button")
@@ -949,6 +955,12 @@ class PersonaTest(unittest.TestCase):
         r = run("python3", PERSONA, "--persona", os.path.join(self.dir.name, "nope.md"), "--out", out)
         self.assertEqual(r.returncode, 2)
         self.assertIn("not found", r.stderr)
+
+    def test_skill_documents_the_flow_mockup(self):
+        with open(os.path.join(SKILL, "SKILL.md"), encoding="utf-8") as f:
+            self.assertIn("flow.html", f.read())
+        with open(os.path.join(SKILL, "references", "rendering.md"), encoding="utf-8") as f:
+            self.assertIn("## Flow", f.read())
 
     def test_skill_documents_the_option(self):
         with open(os.path.join(SKILL, "SKILL.md"), encoding="utf-8") as f:
@@ -1396,13 +1408,13 @@ class MockupFilesTest(unittest.TestCase):
     """Checks on the mockups that need no browser."""
 
     NAMES = ["window", "terminal", "phone", "code-card", "glass-cards", "icon-capsule", "wallpaper", "macro",
-             "icon-tile"]
+             "icon-tile", "flow"]
 
     def read(self, name):
         with open(os.path.join(MOCKUPS_DIR, f"{name}.html"), encoding="utf-8") as f:
             return f.read()
 
-    def test_the_nine_mockups_exist(self):
+    def test_the_ten_mockups_exist(self):
         for name in self.NAMES:
             self.assertTrue(os.path.exists(os.path.join(MOCKUPS_DIR, f"{name}.html")), name)
 
@@ -1441,6 +1453,148 @@ class MacroMockupTest(unittest.TestCase):
 
     def test_content_is_written_once(self):
         self.assertEqual(self.text.count('data-fill="plane"'), 1, "one source of content, cloned into both copies")
+
+
+FLOW = os.path.join(MOCKUPS_DIR, "flow.html")
+
+
+class FlowMockupTest(unittest.TestCase):
+    """flow.html: one command told as a story. It types itself, its parts are bracketed, the
+    package saves to one folder, the matched items fill it, and the targets register."""
+
+    def setUp(self):
+        with open(FLOW, encoding="utf-8") as f:
+            self.text = f.read()
+
+    def test_runs_on_a_virtual_clock(self):
+        self.assertIn("window.setT", self.text)
+        self.assertRegex(self.text, r"window\.LOOP_SECONDS\s*=")
+        self.assertNotRegex(self.text, r"setInterval|setTimeout|requestAnimationFrame|@keyframes",
+                            "no real-time animation")
+
+    def test_marks_the_command_parts_and_what_to_fill(self):
+        for part in ("package", "pick", "targets"):
+            self.assertIn(f'data-part="{part}"', self.text, part)
+        for fill in ("command", "package", "folder", "items", "targets"):
+            self.assertIn(f'data-fill="{fill}"', self.text, fill)
+
+
+FLOW_PROBE = """
+const L = window.LOOP_SECONDS, root = document.getElementById('flow');
+const shown = (el) => +getComputedStyle(el).opacity > 0.5 && getComputedStyle(el).visibility !== 'hidden';
+const snap = () => root.innerHTML + '|' + [...root.querySelectorAll('*')].map(e => e.getAttribute('style') || '').join(';');
+const state = (t) => { window.setT(t);
+  const items = [...document.querySelectorAll('[data-fill="items"] > *')];
+  const targets = [...document.querySelectorAll('[data-fill="targets"] > *')];
+  return { t, typed: document.querySelector('[data-typed]').textContent,
+    items: items.filter(shown).length, total: items.length,
+    registered: targets.filter(e => e.dataset.state === 'registered').length, targets: targets.length,
+    pkg: shown(document.querySelector('[data-fill="package"]')) }; };
+const out = []; for (let i = 0; i <= 96; i++) out.push(state(+(L * i / 96).toFixed(3)));
+window.setT(L * 0.7); const hold = [...document.querySelectorAll('.node')].map(e => { const r = e.getBoundingClientRect();
+  return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
+window.setT(0); const a0 = snap(); window.setT(L); const aL = snap();
+window.setT(L * 0.45); const m1 = snap(); window.setT(L * 0.2); window.setT(L * 0.45); const m2 = snap();
+document.querySelector('[data-fill="targets"] > * b').textContent = 'A much longer target name';
+document.querySelector('[data-fill="items"] > *').textContent = 'scrolls-explainer';
+document.querySelector('.folder .path').textContent = '~/.config/sugatoray/aiskills/skills/';
+window.setT(L * 0.7);
+const wrapped = document.querySelector('.folder .path').getClientRects().length > 1
+  || document.querySelector('.folder .path').getBoundingClientRect().height > 40;
+const overflow = [...document.querySelectorAll('.node, .node *')].filter(e => !e.matches('.target b') && e.scrollWidth > e.clientWidth + 1)
+  .map(e => e.className + ': ' + e.textContent.trim().slice(0, 40));
+const capBoxes = [...document.querySelectorAll('.cap')].map(e => e.getBoundingClientRect());
+const capHits = capBoxes.filter(c => [...document.querySelectorAll('.node')].some(n => { const r = n.getBoundingClientRect();
+  return c.left < r.right && r.left < c.right && c.top < r.bottom && r.top < c.bottom; })).length;
+const gaps = [...document.querySelectorAll('.node')].map(n => { const last = [...n.querySelectorAll('*')].reduce((m, e) =>
+  Math.max(m, e.getBoundingClientRect().bottom), 0); return n.getBoundingClientRect().bottom - last; });
+const fan = [...document.querySelectorAll('#reg path')].map((p, i) => ({ x0: +p.getAttribute('d').match(/L([\d.]+)/)[1],
+  left: document.querySelectorAll('[data-fill="targets"] > *')[i].getBoundingClientRect().left - root.getBoundingClientRect().left }));
+return { L, out, hold, fan, overflow, wrapped, capHits, gaps, seamless: a0 === aL, pure: m1 === m2,
+  full: document.querySelector('[data-fill="command"]').dataset.command,
+  vw: innerWidth, vh: innerHeight };
+"""
+
+
+@unittest.skipUnless(has_playwright(), "needs Node and Playwright")
+class FlowStoryTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.r = probe_page(FLOW, FLOW_PROBE, 1600, 900)
+
+    def test_ends_where_it_began_and_is_pure(self):
+        self.assertTrue(self.r["seamless"], "the frame at LOOP_SECONDS is the frame at 0")
+        self.assertTrue(self.r["pure"], "same t, same frame, whatever came before")
+
+    def test_the_command_types_itself(self):
+        out = self.r["out"]
+        self.assertEqual(out[0]["typed"], "", "starts at an empty prompt")
+        self.assertTrue(any(0 < len(s["typed"]) < len(self.r["full"]) for s in out), "typed letter by letter")
+        self.assertTrue(any(s["typed"] == self.r["full"] for s in out), "the whole command")
+
+    def test_items_fill_the_folder_one_by_one_after_the_package(self):
+        out = self.r["out"]
+        total = out[0]["total"]
+        self.assertGreaterEqual(total, 3)
+        counts = [s["items"] for s in out]
+        self.assertIn(total, counts, "every item arrives")
+        first_item = next(i for i, c in enumerate(counts) if c > 0)
+        first_pkg = next(i for i, s in enumerate(out) if s["pkg"])
+        self.assertLess(first_pkg, first_item, "the package saves before the folder fills")
+        peak = counts.index(total)
+        self.assertEqual(counts[first_item:peak + 1], sorted(counts[first_item:peak + 1]), "never goes backwards")
+        self.assertGreaterEqual(len(set(counts[first_item:peak + 1])), 3, "arrives in steps, not all at once")
+
+    def test_targets_register_after_the_folder_is_full(self):
+        out = self.r["out"]
+        total, n = out[0]["total"], out[0]["targets"]
+        self.assertGreaterEqual(n, 2)
+        full = next(i for i, s in enumerate(out) if s["items"] == total)
+        first_reg = next(i for i, s in enumerate(out) if s["registered"] > 0)
+        self.assertGreater(first_reg, full)
+        self.assertIn(n, [s["registered"] for s in out], "every target registers")
+        self.assertLess(max(i for i, s in enumerate(out) if s["registered"] == n), len(out) - 1,
+                        "and clears before the loop ends")
+
+    def test_long_names_stay_inside_their_cards(self):
+        self.assertEqual(self.r["overflow"], [])
+
+    def test_a_long_folder_path_stays_on_one_line(self):
+        self.assertFalse(self.r["wrapped"])
+
+    def test_labels_sit_clear_of_the_cards(self):
+        self.assertEqual(self.r["capHits"], 0)
+
+    def test_lines_have_room_to_fan_out(self):
+        for f in self.r["fan"]:
+            self.assertGreaterEqual(f["left"] - f["x0"], 50, f)
+
+    def test_cards_fit_their_content(self):
+        self.assertLessEqual(max(self.r["gaps"]), 60, "no empty space at the foot of a card")
+
+    def test_nodes_fit_and_do_not_overlap_while_held(self):
+        boxes = self.r["hold"]
+        self.assertGreaterEqual(len(boxes), 3)
+        for b in boxes:
+            self.assertTrue(b["l"] >= 0 and b["t"] >= 0 and b["r"] <= self.r["vw"] and b["b"] <= self.r["vh"], b)
+        for i, a in enumerate(boxes):
+            for b in boxes[i + 1:]:
+                self.assertFalse(a["l"] < b["r"] and b["l"] < a["r"] and a["t"] < b["b"] and b["t"] < a["b"], (a, b))
+
+
+@unittest.skipUnless(has_playwright(), "needs Node and Playwright")
+class FlowRenderTest(unittest.TestCase):
+    def test_renders_a_seamless_still_pair(self):
+        with tempfile.TemporaryDirectory() as d:
+            seconds = re.search(r"window\.LOOP_SECONDS\s*=\s*([\d.]+)", open(FLOW).read()).group(1)
+            stills = []
+            for t in (0, seconds, float(seconds) * 0.7):
+                out = os.path.join(d, f"f{t}.png")
+                r = run("node", RENDER, FLOW, "--out", out, "--width", "400", "--height", "225", "--at", str(t))
+                self.assertEqual(r.returncode, 0, r.stderr)
+                stills.append(open(out, "rb").read())
+            self.assertEqual(stills[0], stills[1])
+            self.assertNotEqual(stills[0], stills[2])
 
 
 def probe_page(page, script, width=1600, height=700):
