@@ -1,0 +1,114 @@
+/* depth.css: the optional 3D layer, written next to the page by `build_page.py --depth`.
+   It sits on top of styles.css and changes nothing when it is left out.
+
+   --p is scroll progress from 0 to 1 on each [data-depth] element (set by depth.js):
+   the hero rig stands up, the deck fans open and the callout turns as the page scrolls.
+   --mx / --my are the pointer position (-0.5 to 0.5) over a card, for the tilt.
+   Glows take their colour from --accent, so the theme carries through. */
+
+:root {
+  --depth-glow: color-mix(in srgb, var(--accent) 32%, transparent);
+  --depth-glow-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --depth-shadow: 0 50px 120px rgba(0, 0, 0, .65);
+  --depth-ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---------- hero: layered cutouts on a tilted rig that stands up as you scroll ---------- */
+.depth .hero { overflow: clip; }
+.stage3d { perspective: 1700px; perspective-origin: 50% -10%; padding: 4% 0 8%; }
+.stage3d .hero__backdrop { inset: -2% -8% 0; height: 104%; opacity: .75;
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); }
+.floor-glow { position: absolute; left: 10%; right: 10%; bottom: 0; height: 30%; pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, var(--depth-glow), transparent 70%); filter: blur(30px); }
+.rig { position: relative; width: 78%; margin: 0 auto; transform-style: preserve-3d; will-change: transform;
+  transform:
+    translateY(calc(-30px * var(--p, 0)))
+    rotateX(calc(26deg - 26deg * var(--p, 0)))
+    rotateZ(calc(-4deg + 4deg * var(--p, 0)))
+    scale(calc(.94 + .06 * var(--p, 0))); }
+.layer { display: block; border-radius: 14px; }
+.layer--main { position: relative; width: 100%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), var(--depth-shadow), 0 0 0 1px var(--line-strong); }
+.layer--panel { position: absolute; width: 58%; left: -16%; bottom: -24%;
+  transform: translateZ(110px) rotateY(12deg);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, .7), 0 0 0 1px var(--line-strong); }
+.layer--badge { position: absolute; width: 15%; right: -7%; top: -14%; border-radius: 0;
+  transform: translateZ(190px) rotateZ(8deg);
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .6)) drop-shadow(0 0 40px var(--depth-glow)); }
+
+/* ---------- intro tiles lean in toward the centre and straighten on hover ---------- */
+.depth .intro .media-row { perspective: 1400px; }
+.depth .intro .frame { transition: transform .6s var(--depth-ease), box-shadow .6s var(--depth-ease); }
+.depth .intro .frame:first-child:not(:last-child) { transform: rotateY(9deg) rotateX(3deg); transform-origin: right center; }
+.depth .intro .frame:last-child:not(:first-child) { transform: rotateY(-9deg) rotateX(3deg); transform-origin: left center; }
+.depth .intro .frame:hover { transform: none; box-shadow: var(--depth-shadow), 0 0 0 1px var(--accent); }
+
+/* ---------- deck: three views fanned in space, opening as the section scrolls in ---------- */
+.deck { padding: var(--space-16) var(--space-6) var(--space-24); overflow: clip; }
+.deck__stage { position: relative; max-width: 1240px; height: clamp(260px, 38vw, 520px); margin: 0 auto;
+  perspective: 1600px; transform-style: preserve-3d; }
+.fullbleed .deck__item { position: absolute; top: 50%; left: 50%; width: 48%; height: auto; max-height: none;
+  border-radius: 14px; object-fit: contain; will-change: transform; transition: filter .4s;
+  box-shadow: var(--depth-shadow), 0 0 0 1px var(--line-strong); }
+.deck__item--l { filter: brightness(.75); transform: translate(-50%, -50%)
+  translateX(calc(-62% * var(--p, 0))) translateZ(calc(-220px * var(--p, 0))) rotateY(calc(38deg * var(--p, 0))); }
+.deck__item--r { filter: brightness(.75); transform: translate(-50%, -50%)
+  translateX(calc(62% * var(--p, 0))) translateZ(calc(-220px * var(--p, 0))) rotateY(calc(-38deg * var(--p, 0))); }
+.deck__item--c { z-index: 2; transform: translate(-50%, -50%) translateZ(calc(60px * var(--p, 0))); }
+.deck__item--l:hover, .deck__item--r:hover { filter: brightness(1); }
+
+/* ---------- cards tilt toward the pointer, with a glare that follows it ---------- */
+.depth .card { position: relative; transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(calc(var(--my, 0) * -10deg)) rotateY(calc(var(--mx, 0) * 12deg));
+  transition: transform .5s var(--depth-ease), border-color .3s; }
+.depth .card.is-live { transition: transform .08s linear, border-color .3s; border-color: var(--line-strong); }
+.depth .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(420px circle at calc(50% + var(--mx, 0) * 100%) calc(50% + var(--my, 0) * 100%),
+              var(--depth-glow-soft), transparent 45%);
+  opacity: 0; transition: opacity .3s; }
+.depth .card.is-live::after { opacity: 1; }
+.depth .card h3 { transition: transform .3s var(--depth-ease); }
+.depth .card.is-live h3 { transform: translateZ(30px); }
+
+/* ---------- steps: each command lifts off the page on hover ---------- */
+.depth .steps { perspective: 1200px; }
+.depth .step .code { transition: transform .4s var(--depth-ease), box-shadow .4s var(--depth-ease), border-color .4s; }
+.depth .step:hover .code { transform: translateZ(40px) rotateX(6deg); border-color: var(--accent);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, .5), 0 0 30px var(--depth-glow-soft); }
+
+/* ---------- callout: the art stands at an angle on a glowing plate ---------- */
+.callout__scene { position: relative; perspective: 1100px; padding: 8% 2% 8% 6%; }
+.callout__plate { position: absolute; inset: 14% 10%; border-radius: 28px; filter: blur(28px);
+  background: linear-gradient(135deg, var(--depth-glow), color-mix(in srgb, var(--accent) 20%, #5b3f9e 40%));
+  transform: rotateY(-24deg) rotateX(10deg) translateZ(-140px); }
+.callout__scene .callout__art { position: relative; display: block; width: 100%; border-radius: 14px; will-change: transform;
+  box-shadow: var(--depth-shadow), 0 0 0 1px var(--line-strong);
+  transform: rotateY(calc(-32deg + 14deg * var(--p, 0))) rotateX(calc(12deg - 4deg * var(--p, 0))) scale(1.08); }
+
+/* ---------- cta: the icon floats as a thick tile ---------- */
+.depth .cta { perspective: 900px; }
+.depth .cta__icon { width: 128px; height: 128px; box-shadow: none; border-radius: 0;
+  filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .6)) drop-shadow(0 0 36px var(--depth-glow));
+  transform: rotateX(18deg) rotateY(-14deg); transition: transform .7s var(--depth-ease); }
+.depth .cta:hover .cta__icon { transform: none; }
+
+/* ---------- small screens: shallower angles, layers pulled in so nothing crowds ---------- */
+@media (max-width: 760px) {
+  .rig { width: 92%; transform: rotateX(calc(16deg - 16deg * var(--p, 0))); }
+  .layer--panel { width: 64%; left: -4%; bottom: -30%; transform: translateZ(60px); }
+  .layer--badge { width: 20%; right: -2%; top: -18%; transform: translateZ(90px); }
+  .stage3d { padding-bottom: 18%; }
+  .fullbleed .deck__item { width: 70%; }
+  .deck__item--l, .deck__item--r { opacity: .55; }
+  .depth .intro .frame:first-child:not(:last-child), .depth .intro .frame:last-child:not(:first-child) { transform: none; }
+  .callout__scene .callout__art { transform: rotateY(-10deg) rotateX(6deg); }
+}
+
+/* ---------- reduced motion: a still, gentle depth; nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rig, .deck__item, .callout__art, .depth .card, .depth .intro .frame, .depth .cta__icon, .depth .step .code {
+    transition: none !important; }
+  .depth .card { transform: none; }
+  .depth .card::after { display: none; }
+}

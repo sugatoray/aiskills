@@ -4,8 +4,8 @@
 //   node review.js landing/index.html [--out-dir review/] [--widths 1440,1024,390]
 //
 // For each width: a full-page screenshot (review-<width>.png), and checks for images that
-// fail to load, images without alt text, and content wider than the window (sideways
-// scroll). Writes review.json and prints a one-line summary. Exit code 1 when any check
+// fail to load, images without alt text, content wider than the window (sideways
+// scroll) and script errors (such as a broken depth.js). Writes review.json and prints a one-line summary. Exit code 1 when any check
 // fails. Look at the screenshots too: contrast, rhythm and crops still need eyes.
 "use strict";
 const fs = require("fs");
@@ -61,12 +61,15 @@ async function main(argv) {
   try {
     for (const width of opts.widths) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const scriptErrors = [];
+      page.on("pageerror", (err) => scriptErrors.push(String(err.message || err).split("\n")[0]));
       await page.goto("file://" + file, { waitUntil: "load" });
-      const found = await page.evaluate(inspect);
+      const found = { ...(await page.evaluate(inspect)), scriptErrors };
       const screenshot = `review-${width}.png`;
       await page.screenshot({ path: path.join(opts.outDir, screenshot), fullPage: true });
       await page.close();
-      const ok = !found.brokenImages.length && !found.missingAlt.length && found.overflow <= 1;
+      const ok = !found.brokenImages.length && !found.missingAlt.length && found.overflow <= 1
+        && !found.scriptErrors.length;
       report.widths.push({ width, screenshot, ok, ...found });
       if (!ok) report.ok = false;
     }
@@ -79,6 +82,7 @@ async function main(argv) {
     if (w.brokenImages.length) issues.push(`${w.brokenImages.length} broken image(s): ${w.brokenImages.join(", ")}`);
     if (w.missingAlt.length) issues.push(`${w.missingAlt.length} image(s) without alt`);
     if (w.overflow > 1) issues.push(`${w.overflow}px wider than the window`);
+    if (w.scriptErrors.length) issues.push(`script error: ${w.scriptErrors.join("; ")}`);
     console.log(`${w.width}px: ${issues.length ? issues.join("; ") : "ok"} (${w.screenshot})`);
   }
   return report.ok ? 0 : 1;

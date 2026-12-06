@@ -18,3 +18,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `scripts/compare.js`: pixel-diff check of an HTML twin against a real screenshot.
 - `scripts/review.js`: screenshots and checks at three widths.
 - Seven original mockups, CSS tokens, a fictional example, and references.
+- `--depth`: an optional 3D layer (`assets/template/depth.css`, `depth.js`). The hero
+  becomes a tilted rig of layered cutouts (`hero.image`, `hero.panel`, `hero.badge`) that
+  stands up as you scroll; `fullbleed.deck` fans three images; the callout art stands at
+  an angle; cards tilt toward the pointer. Glows follow the theme accent, angles soften on
+  small screens, and nothing moves with reduced motion. Without `--depth` the page is
+  unchanged.
+- `render.js --cutout SELECTOR` (one element on a transparent background, for layering)
+  and `--at SECONDS` (a still at a moment of the `setT` clock).
+- `review.js` also fails on script errors.
+
+### Fixed
+
+- Long commands in the walkthrough wrap on narrow screens instead of running past the
+  edge of their box.

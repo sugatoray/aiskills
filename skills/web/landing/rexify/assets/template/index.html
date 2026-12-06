@@ -10,8 +10,10 @@
   <meta property="og:description" content="{{page_description}}">
 {{#og_image}}  <meta property="og:image" content="{{og_image}}">
 {{/og_image}}  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+{{#depth}}  <link rel="stylesheet" href="depth.css">
+{{/depth}}</head>
+<body{{#depth}} class="depth"{{/depth}}>
 {{{sections}}}
-</body>
+{{#depth}}<script src="depth.js"></script>
+{{/depth}}</body>
 </html>

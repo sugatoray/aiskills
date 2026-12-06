@@ -54,9 +54,28 @@ the result doesn't depend on machine speed.
 - Use the poster as the intro tile's `src` and the MP4 as its `video`; the page plays it
   muted, looping and inline, and shows the poster until it starts.
 
-## Later: a 3D stage
+## Cutouts for the 3D layer
+
+`build_page.py --depth` layers images in CSS 3D, so each layer must be the object alone,
+with no background around it:
+
+```sh
+node scripts/render.js landing/mockups/terminal.html --cutout .term --at 30 --scale 2 --out landing/img/hero.png
+node scripts/render.js landing/mockups/code-card.html --cutout .card --scale 2 --out landing/img/panel.png
+node scripts/render.js landing/mockups/icon-capsule.html --cutout .icon --out landing/img/badge.png
+```
+
+- `--cutout SELECTOR` screenshots only the first matching element, on a transparent
+  background. Its outer shadow is dropped (the page draws its own); inset shadows stay.
+- `--at SECONDS` calls `setT(SECONDS)` first, so a terminal still shows the typed result.
+- The main element in each mockup: `.window`, `.term`, `.phone`, `.card` (code card),
+  `.icon`. The wallpaper and glass cards are backdrops, not cutouts.
+- Size the element to its content before cutting it out (for a terminal, `height: auto`),
+  or the image keeps empty space at the bottom.
+
+## Later: a 3D video stage
 
 A further step, not built here: place each rendered 2D frame on a plane in a three.js
-scene, move a virtual camera with depth of field and perspective, still driven by the same
-`t`, and render those frames to video. It gives the tilted, focus-pulled shots seen on
-launch pages. The virtual-clock contract above is what makes that possible later.
+scene, move a virtual camera with depth of field, still driven by the same `t`, and render
+those frames to video. `--depth` gives the page live CSS depth; this would give the
+same look inside the looping videos.

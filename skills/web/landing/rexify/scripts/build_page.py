@@ -2,13 +2,18 @@
 """Assemble the landing page from a copy file and the bundled template.
 
 Usage:
-    python3 build_page.py copy.json --out landing/ [--repo PATH] [--strict]
+    python3 build_page.py copy.json --out landing/ [--repo PATH] [--strict] [--depth]
 
 Writes landing/index.html and landing/styles.css, then lints the copy: headline
 length, block length, filler words, claims without a `source` in the repo,
 missing images and missing alt text. Problems are printed; with --strict the
 exit code is 1 when there are any. Images are not made here: render the mockups
 into landing/img/ with render.js first (or after, then build again).
+
+--depth adds the 3D layer: depth.css and depth.js are written beside the page, the
+hero becomes a tilted rig of layered cutouts (hero.image, hero.panel, hero.badge),
+fullbleed.deck fans three images, and the callout art stands at an angle. Without
+it the page is flat; panel and badge are left out and a deck shows its centre image.
 
 The copy format is in references/copy-format.md; a full example is
 assets/examples/copy.example.json. Standard library only.
@@ -39,6 +44,7 @@ BANNED = ("seamless", "seamlessly", "blazing", "revolutionary", "cutting-edge", 
           "supercharge", "unleash", "effortless", "effortlessly", "robust", "leverage")
 HEX_COLOUR = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 THEME_VARS = {"accent": "--accent", "accent_text": "--accent-ink", "background": "--bg"}
+DEPTH_FILES = ("depth.css", "depth.js")
 
 
 # ---------------------------------------------------------------- template --
@@ -147,8 +153,26 @@ def theme_css(theme):
     return ":root {\n" + "\n".join(lines) + "\n}\n" if lines else ""
 
 
-def context(copy):
+def fullbleed_context(fullbleed, depth):
+    """Pick the deck (with --depth) or one flat image, and check the deck's shape."""
+    fb = dict(fullbleed)
+    deck = fb.get("deck")
+    if deck is not None:
+        if not (isinstance(deck, list) and len(deck) == 3 and all(isinstance(d, dict) and d.get("src") for d in deck)):
+            raise ValueError("fullbleed.deck: give exactly three images (left, centre, right), each with src and alt")
+        fb["deck_l"], fb["deck_c"], fb["deck_r"] = deck
+    fb["use_deck"] = bool(depth and deck)
+    fb["flat"] = fb.get("image") or (deck[1] if deck else None)
+    if not (fb["use_deck"] or fb["flat"]):
+        raise ValueError("fullbleed: give an image or a deck of three")
+    return fb
+
+
+def context(copy, depth=False):
     ctx = copymod.deepcopy(copy)
+    ctx["depth"] = bool(depth)
+    if ctx.get("fullbleed"):
+        ctx["fullbleed"] = fullbleed_context(ctx["fullbleed"], depth)
     hero = ctx["hero"]
     ctx.setdefault("nav", {})
     ctx["cta"] = dict(ctx.get("cta") or {})
@@ -164,11 +188,12 @@ def context(copy):
     return ctx
 
 
-def build(copy, out_dir, template_dir=TEMPLATE_DIR):
-    """Write index.html and styles.css; return the sections rendered, in order."""
+def build(copy, out_dir, template_dir=TEMPLATE_DIR, depth=False):
+    """Write index.html and styles.css (and depth.css, depth.js with depth=True);
+    return the sections rendered, in order."""
     require(copy)
     extra_css = theme_css(copy.get("theme"))
-    ctx = context(copy)
+    ctx = context(copy, depth)
     sections, parts = [], []
     for name in SECTION_ORDER:
         if name not in ALWAYS and not copy.get(name):
@@ -186,6 +211,13 @@ def build(copy, out_dir, template_dir=TEMPLATE_DIR):
         css += "\n/* theme from copy.json */\n" + extra_css
     with open(os.path.join(out_dir, "styles.css"), "w", encoding="utf-8") as f:
         f.write(css)
+    for name in DEPTH_FILES:
+        target = os.path.join(out_dir, name)
+        if depth:
+            with open(target, "w", encoding="utf-8") as f:
+                f.write(read(os.path.join(template_dir, name)))
+        elif os.path.exists(target):
+            os.remove(target)  # a flat rebuild leaves no stale 3D layer behind
     return sections
 
 
@@ -261,15 +293,18 @@ def main(argv=None):
     p.add_argument("--out", required=True, help="output folder (index.html, styles.css)")
     p.add_argument("--repo", help="repository the claims' sources are checked against")
     p.add_argument("--strict", action="store_true", help="exit 1 when the lint finds problems")
+    p.add_argument("--depth", action="store_true",
+                   help="add the 3D layer: layered hero, fanned deck, angled callout, tilting cards")
     args = p.parse_args(argv)
     with open(args.copy, encoding="utf-8") as f:
         copy = json.load(f)
     try:
-        sections = build(copy, args.out)
+        sections = build(copy, args.out, depth=args.depth)
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
-    print(f"wrote {os.path.join(args.out, 'index.html')}: {', '.join(sections)}")
+    layer = " (with the 3D layer: depth.css, depth.js)" if args.depth else ""
+    print(f"wrote {os.path.join(args.out, 'index.html')}: {', '.join(sections)}{layer}")
     problems = lint(copy, args.out, args.repo)
     for problem in problems:
         print(f"lint: {problem}")

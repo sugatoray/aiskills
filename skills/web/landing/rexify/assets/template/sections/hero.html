@@ -8,9 +8,18 @@
     </div>
     <ul class="platform-row" aria-label="Platforms">{{#hero.platforms}}<li>{{#href}}<a href="{{href}}">{{label}}</a>{{/href}}{{^href}}{{label}}{{/href}}</li>{{/hero.platforms}}</ul>
   </div>
-  {{#hero.image}}<figure class="hero__stage">
+  {{#hero.image}}{{#depth}}<figure class="hero__stage stage3d" data-depth="hero">
+    {{#hero.backdrop}}<img class="hero__backdrop" src="{{src}}" alt="{{alt}}">{{/hero.backdrop}}
+    <div class="floor-glow" aria-hidden="true"></div>
+    <div class="rig">
+      <img class="layer layer--main" src="{{hero.image.src}}" alt="{{hero.image.alt}}">
+      {{#hero.panel}}<img class="layer layer--panel" src="{{src}}" alt="{{alt}}">{{/hero.panel}}
+      {{#hero.badge}}<img class="layer layer--badge" src="{{src}}" alt="{{alt}}">{{/hero.badge}}
+    </div>
+    {{#hero.device}}<img class="hero__device" src="{{src}}" alt="{{alt}}">{{/hero.device}}
+  </figure>{{/depth}}{{^depth}}<figure class="hero__stage">
     {{#hero.backdrop}}<img class="hero__backdrop" src="{{src}}" alt="{{alt}}">{{/hero.backdrop}}
     <img class="hero__shot" src="{{hero.image.src}}" alt="{{hero.image.alt}}">
     {{#hero.device}}<img class="hero__device" src="{{src}}" alt="{{alt}}">{{/hero.device}}
-  </figure>{{/hero.image}}
+  </figure>{{/depth}}{{/hero.image}}
 </section>

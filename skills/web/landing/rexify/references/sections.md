@@ -11,7 +11,7 @@ footer always render.
 | 3 | `intro` | | The one idea of the product in a short paragraph, with two media tiles. | window, terminal loop |
 | 4 | `features` | | Two to four features, each a title and one or two sentences. | none |
 | 5 | `walkthrough` | | Numbered steps with real commands: install, first use, next use. Give it `id: "install"` when the buttons link to `#install`. | flow diagram |
-| 6 | `fullbleed` | | One wide image that breaks the column. | wallpaper with a window |
+| 6 | `fullbleed` | | One wide image that breaks the column; with `--depth`, a deck of three fanned images. | wallpaper with a window; cutouts |
 | 7 | `platforms` | | Where it runs, grouped (builds, requirements, editors). | devices |
 | 8 | `callout` | | A short aside: licence, size, philosophy, with one link. | code card |
 | 9 | `showcase` | | Two image-led feature rows. | glass cards, screenshots |
@@ -30,3 +30,9 @@ footer always render.
 
 The primary button usually points at `#install`. Set `walkthrough.id` to `install` so the
 link lands on the steps. The nav button is set separately in `nav.button`.
+
+## With `--depth`
+
+The same sections, with depth: the hero becomes a tilted rig of layered cutouts, a
+`fullbleed.deck` fans three images, the callout image stands at an angle, and cards, steps,
+intro tiles and the closing icon gain hover depth. See `depth.md`.

@@ -10,7 +10,7 @@ always the project's own: every claim cites a file in the repo, and every image 
 rendered fresh from HTML mockups.
 
 ```text
-/rexify ./my-project --out landing/ --loops
+/rexify ./my-project --out landing/ --loops --depth
 ```
 
 ## What it does
@@ -21,6 +21,9 @@ rendered fresh from HTML mockups.
 3. Writes `copy.json`, fills the HTML mockups, renders them with headless Chromium
    (`scripts/render.js`), and optionally renders looping MP4s on a virtual clock.
 4. Builds the page from the template and lints the copy (`scripts/build_page.py --strict`).
+   With `--depth`, it adds a 3D layer: the hero's windows sit at different depths on a
+   tilted stage that stands up as you scroll, a deck of three views fans open, the
+   callout art stands at an angle, and cards tilt toward the pointer.
 5. Reviews it at 1440, 1024 and 390 pixels wide (`scripts/review.js`).
 
 For a product with a real UI, it can build an HTML "twin" of the interface and check it
@@ -50,9 +53,10 @@ To install from a branch, append `#<branch>` to the repository. For Claude Code,
 
 - `SKILL.md`: the instructions an agent follows.
 - `scripts/`: analysis and page building (Python), rendering, twin check and review (Node).
-- `assets/template/`: page shell, section partials and CSS tokens.
+- `assets/template/`: page shell, section partials, CSS tokens, and the optional 3D layer
+  (`depth.css`, `depth.js`).
 - `assets/mockups/`: window, terminal (looping), phone, code card, glass cards, icon
   capsule and wallpaper.
 - `assets/examples/copy.example.json`: a complete, fictional example.
-- `references/`: sections, copy format, facts schema, rendering, visual language.
+- `references/`: sections, copy format, facts schema, rendering, visual language, depth.
 - `tests/`: `python3 -m unittest discover -s skills/web/landing/rexify/tests -p 'test_*.py'`.

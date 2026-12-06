@@ -63,6 +63,25 @@ def png_size(path):
     return struct.unpack(">II", head[16:24])
 
 
+def png_first_pixel(path):
+    """RGBA (or RGB) of the top-left pixel. Any PNG filter leaves the first pixel raw."""
+    import zlib
+    with open(path, "rb") as f:
+        data = f.read()
+    pos, idat, ctype = 8, b"", None
+    while pos < len(data):
+        length, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        chunk = data[pos + 8:pos + 8 + length]
+        if kind == b"IHDR":
+            ctype = chunk[9]
+        elif kind == b"IDAT":
+            idat += chunk
+        pos += 12 + length
+    raw = zlib.decompress(idat)
+    channels = {2: 3, 6: 4}[ctype]
+    return tuple(raw[1:1 + channels])
+
+
 def write_tree(root, files):
     for rel, content in files.items():
         path = os.path.join(root, rel)
@@ -414,6 +433,105 @@ class BuildPageTest(unittest.TestCase):
         self.assertEqual(self.b.main([path, "--out", self.out, "--strict"]), 1)
 
 
+class DepthBuildTest(unittest.TestCase):
+    """--depth: a 3D layer (depth.css, depth.js) and layered hero, deck and callout markup."""
+
+    def setUp(self):
+        self.b = load("build_page")
+        self.dir = tempfile.TemporaryDirectory()
+        self.out = os.path.join(self.dir.name, "landing")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def index(self):
+        with open(os.path.join(self.out, "index.html"), encoding="utf-8") as f:
+            return f.read()
+
+    def test_off_by_default(self):
+        self.b.build(example_copy(), self.out)
+        html = self.index()
+        self.assertNotIn("depth.css", html)
+        self.assertNotIn("depth.js", html)
+        self.assertNotIn("data-depth", html)
+        self.assertFalse(os.path.exists(os.path.join(self.out, "depth.css")))
+        self.assertFalse(os.path.exists(os.path.join(self.out, "depth.js")))
+
+    def test_flat_page_shows_the_deck_centre_and_no_layers(self):
+        copy = example_copy()
+        del copy["fullbleed"]["image"]
+        self.b.build(copy, self.out)
+        html = self.index()
+        section = re.search(r'<section class="fullbleed".*?</section>', html, re.S).group(0)
+        self.assertIn(copy["fullbleed"]["deck"][1]["src"], section)
+        self.assertNotIn(copy["fullbleed"]["deck"][0]["src"], section)
+        self.assertNotIn("data-depth", section)
+        self.assertNotIn(copy["hero"]["panel"]["src"], html)
+        self.assertNotIn(copy["hero"]["badge"]["src"], html)
+
+    def test_writes_and_links_the_depth_files(self):
+        self.b.build(example_copy(), self.out, depth=True)
+        html = self.index()
+        for name in ("depth.css", "depth.js"):
+            self.assertTrue(os.path.exists(os.path.join(self.out, name)), name)
+        self.assertIn('<link rel="stylesheet" href="depth.css">', html)
+        self.assertIn('<script src="depth.js"></script>', html)
+        self.assertRegex(html, r'<body class="depth">')
+
+    def test_hero_is_a_layered_rig(self):
+        copy = example_copy()
+        self.b.build(copy, self.out, depth=True)
+        html = self.index()
+        self.assertIn('data-depth="hero"', html)
+        rig = re.search(r'<div class="rig">(.*?)</div>', html, re.S).group(1)
+        self.assertIn(f'class="layer layer--main" src="{copy["hero"]["image"]["src"]}"', rig)
+        self.assertIn(f'class="layer layer--panel" src="{copy["hero"]["panel"]["src"]}"', rig)
+        self.assertIn(f'class="layer layer--badge" src="{copy["hero"]["badge"]["src"]}"', rig)
+
+    def test_deck_fans_three_images(self):
+        copy = example_copy()
+        self.b.build(copy, self.out, depth=True)
+        html = self.index()
+        for side, item in zip("lcr", copy["fullbleed"]["deck"]):
+            self.assertIn(f'class="deck__item deck__item--{side}" src="{item["src"]}"', html)
+        self.assertRegex(html, r'class="fullbleed deck"[^>]*data-depth')
+
+    def test_deck_needs_three_images(self):
+        copy = example_copy()
+        copy["fullbleed"]["deck"] = copy["fullbleed"]["deck"][:2]
+        with self.assertRaises(ValueError):
+            self.b.build(copy, self.out, depth=True)
+
+    def test_callout_art_stands_in_a_scene(self):
+        self.b.build(example_copy(), self.out, depth=True)
+        self.assertRegex(self.index(), r'<div class="callout__scene" data-depth>.*?class="callout__art"')
+
+    def test_depth_files_load_nothing_from_the_network(self):
+        for name in ("depth.css", "depth.js"):
+            with open(os.path.join(TEMPLATE_DIR, name), encoding="utf-8") as f:
+                self.assertNotRegex(f.read(), r"https?://|@import", name)
+
+    def test_depth_respects_reduced_motion(self):
+        with open(os.path.join(TEMPLATE_DIR, "depth.css"), encoding="utf-8") as f:
+            self.assertIn("prefers-reduced-motion", f.read())
+        with open(os.path.join(TEMPLATE_DIR, "depth.js"), encoding="utf-8") as f:
+            self.assertIn("prefers-reduced-motion", f.read())
+
+    def test_lint_checks_the_layer_images(self):
+        copy = example_copy()
+        os.makedirs(self.out, exist_ok=True)
+        problems = self.b.lint(copy, self.out)
+        for src in (copy["hero"]["panel"]["src"], copy["hero"]["badge"]["src"], copy["fullbleed"]["deck"][0]["src"]):
+            self.assertTrue(any(src in p for p in problems), src)
+
+    def test_cli_flag(self):
+        path = os.path.join(self.dir.name, "copy.json")
+        with open(path, "w") as f:
+            json.dump(example_copy(), f)
+        self.assertEqual(self.b.main([path, "--out", self.out, "--depth"]), 0)
+        self.assertIn("depth.js", self.index())
+
+
 RENDER = os.path.join(SCRIPTS, "render.js")
 REVIEW = os.path.join(SCRIPTS, "review.js")
 
@@ -421,7 +539,7 @@ REVIEW = os.path.join(SCRIPTS, "review.js")
 @unittest.skipUnless(has_node(), "needs Node")
 class NodeScriptsTest(unittest.TestCase):
     def test_scripts_parse(self):
-        for script in (RENDER, REVIEW, COMPARE):
+        for script in (RENDER, REVIEW, COMPARE, os.path.join(TEMPLATE_DIR, "depth.js")):
             r = run("node", "--check", script)
             self.assertEqual(r.returncode, 0, r.stderr)
 
@@ -498,6 +616,56 @@ class RenderTest(unittest.TestCase):
             w, h = png_size(out)
             self.assertGreaterEqual(w, 300, m)
             self.assertGreater(os.path.getsize(out), 4000, f"{m} looks blank")
+
+
+@unittest.skipUnless(has_playwright(), "needs Node and Playwright")
+class CutoutTest(unittest.TestCase):
+    """--cutout renders one element on a transparent background, for 3D layering."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.d = self.dir.name
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_element_alone_with_transparent_corners(self):
+        page = os.path.join(self.d, "card.html")
+        with open(page, "w") as f:
+            f.write("<!doctype html><body style='margin:0;background:#123;display:grid;place-items:center;height:100vh'>"
+                    "<div class=card style='width:200px;height:100px;border-radius:30px;background:#6ee7b7;"
+                    "box-shadow:0 30px 60px #000, inset 0 1px 0 #fff'></div></body>")
+        out = os.path.join(self.d, "card.png")
+        r = run("node", RENDER, page, "--out", out, "--width", "400", "--height", "300",
+                "--scale", "2", "--cutout", ".card")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(png_size(out), (400, 200))
+        self.assertEqual(png_first_pixel(out)[3], 0, "the rounded corner is see-through, with no shadow")
+        self.assertEqual(json.loads(r.stdout.strip().splitlines()[-1])["cutout"], ".card")
+
+    def test_missing_element_is_an_error(self):
+        page = os.path.join(self.d, "empty.html")
+        with open(page, "w") as f:
+            f.write("<!doctype html><body>nothing</body>")
+        r = run("node", RENDER, page, "--out-dir", self.d, "--cutout", ".term")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn(".term", r.stderr)
+
+    def test_at_sets_the_virtual_clock_for_a_still(self):
+        page = os.path.join(self.d, "clock.html")
+        with open(page, "w") as f:
+            f.write("<!doctype html><body style='margin:0'><script>window.setT=t=>{document.body.style.background="
+                    "t>1?'rgb(255,0,0)':'rgb(0,0,255)'};setT(0)</script></body>")
+        out = os.path.join(self.d, "clock.png")
+        r = run("node", RENDER, page, "--out", out, "--width", "20", "--height", "20", "--at", "2")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(png_first_pixel(out)[:3], (255, 0, 0))
+
+    def test_terminal_mockup_cuts_out(self):
+        r = run("node", RENDER, os.path.join(MOCKUPS_DIR, "terminal.html"), "--out-dir", self.d,
+                "--cutout", ".term", "--at", "6")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(png_first_pixel(os.path.join(self.d, "terminal.png"))[3], 0)
 
 
 def solid_png(path, w, h, rgb, box=None, box_rgb=(255, 255, 255)):
@@ -649,6 +817,27 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual([w["width"] for w in report["widths"]], [1440, 1024, 390])
         for w in report["widths"]:
             self.assertTrue(os.path.exists(os.path.join(shots, w["screenshot"])))
+
+    def test_depth_page_passes_without_script_errors(self):
+        copy = example_copy()
+        for src in example_images(copy):
+            write_tree(self.out, {src: TINY_PNG})
+        self.b.build(copy, self.out, depth=True)
+        r, report, _ = self.review()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for w in report["widths"]:
+            self.assertEqual(w["scriptErrors"], [])
+
+    def test_script_error_is_reported(self):
+        copy = example_copy()
+        for src in example_images(copy):
+            write_tree(self.out, {src: TINY_PNG})
+        self.b.build(copy, self.out, depth=True)
+        with open(os.path.join(self.out, "depth.js"), "w") as f:
+            f.write("throw new Error('boom');")
+        r, report, _ = self.review()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("boom", report["widths"][0]["scriptErrors"][0])
 
     def test_broken_image_is_reported(self):
         copy = example_copy()

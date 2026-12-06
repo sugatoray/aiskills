@@ -33,12 +33,15 @@ fictional example.
 
 - `nav`: `logo` (image), `links` (links), `button` (link).
 - `hero`: `headline`, `lead`, `primary`, `secondary`, `platforms` (list of `{"label", "href"?}`),
-  `backdrop`, `image`, `device` (images).
+  `backdrop`, `image`, `device` (images). With `--depth` only: `panel` (a second window that
+  floats in front, lower left) and `badge` (a small icon tile, upper right), both cutouts.
 - `intro`: `title`, `body`, `media` (media tiles).
 - `features`: `title`, `lead`, `items` (claims), `link`.
 - `walkthrough`: `id`, `title`, `lead`, `steps` (claims with `code` instead of `body`),
   `diagram` (image), `links`.
-- `fullbleed`: `image`.
+- `fullbleed`: `image`, and with `--depth` an optional `deck`: exactly three images
+  (left, centre, right) fanned in space. Without `--depth` a deck shows its centre image,
+  so `image` may be left out when there is a deck.
 - `platforms`: `title`, `lead`, `groups` (`{"title", "items": [{"label", "href"?}]}`), `image`.
 - `callout`: `lead`, `body`, `link`, `image`.
 - `showcase`: `items` (claims with `image`), `capsule` (image).

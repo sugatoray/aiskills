@@ -17,6 +17,8 @@
     "platforms": [{"label": "macOS"}, {"label": "Linux"}, {"label": "Windows"}],
     "backdrop": {"src": "img/wallpaper.png", "alt": ""},
     "image": {"src": "img/hero.png", "alt": "Tidewatch streaming matched lines in a terminal window"},
+    "panel": {"src": "img/panel.png", "alt": "The Tidewatch watch command and its options"},
+    "badge": {"src": "img/badge.png", "alt": ""},
     "device": {"src": "img/phone.png", "alt": "Tidewatch alerts on a phone"}
   },
   "intro": {
@@ -51,7 +53,14 @@
       {"label": "Patterns", "href": "https://example.com/tidewatch/docs/patterns"}
     ]
   },
-  "fullbleed": {"image": {"src": "img/wide.png", "alt": "Tidewatch running beside an editor on a wide screen"}},
+  "fullbleed": {
+    "image": {"src": "img/wide.png", "alt": "Tidewatch running beside an editor on a wide screen"},
+    "deck": [
+      {"src": "img/stream.png", "alt": "A merged stream of log lines"},
+      {"src": "img/wide.png", "alt": "Tidewatch running beside an editor on a wide screen"},
+      {"src": "img/replay.png", "alt": "Replay output with matches marked"}
+    ]
+  },
   "platforms": {
     "title": "Runs where your logs are",
     "lead": "Release builds are made for three systems.",

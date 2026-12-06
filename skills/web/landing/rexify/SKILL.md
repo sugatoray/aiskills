@@ -21,7 +21,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 
 ## Options
 
-`/rexify [PATH-TO-REPO] [--out landing/] [--sections ...] [--renderer playwright|sandom] [--loops]`
+`/rexify [PATH-TO-REPO] [--out landing/] [--sections ...] [--renderer playwright|sandom] [--loops] [--depth]`
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -30,6 +30,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 | `--sections` | chosen from the facts | Which optional sections to include (see `references/sections.md`). |
 | `--renderer` | `playwright` | `sandom` is used only when a WebGPU adapter is found; otherwise Playwright, with a note. |
 | `--loops` | off | Also render short looping MP4s for the intro media (needs ffmpeg). |
+| `--depth` | off | Add the 3D layer: a tilted hero of layered cutouts that stands up on scroll, a fanned deck, an angled callout and tilting cards. See `references/depth.md`. |
 
 ## Rules that always hold
 
@@ -63,12 +64,17 @@ Keep this file as the entry point. Read the references when a step needs them.
    When the product has a real UI, build an HTML twin of it and check it against a real
    screenshot with `node scripts/compare.js shot.png twin.html --diff diff.png` until it is
    under the threshold. Details, loops and the Sandom option: `references/rendering.md`.
-6. **Build.** `python3 scripts/build_page.py landing/copy.json --out landing --repo REPO --strict`.
+   With `--depth`, render the hero's layers as cutouts on a transparent background:
+   `node scripts/render.js landing/mockups/terminal.html --cutout .term --at 30 --scale 2 --out landing/img/hero.png`,
+   and the same for a panel (`code-card.html --cutout .card`) and a badge
+   (`icon-capsule.html --cutout .icon`). Details: `references/depth.md`.
+6. **Build.** `python3 scripts/build_page.py landing/copy.json --out landing --repo REPO --strict`,
+   adding `--depth` when asked for it.
    Fix every lint line (long headline, wordy block, missing source, missing image or alt),
    then build again.
 7. **Review.** `node scripts/review.js landing/index.html --out-dir landing/review`. It
    screenshots 1440, 1024 and 390 pixel widths and fails on broken images, missing alt
-   text or sideways scroll. Look at the screenshots yourself against
+   text, sideways scroll or script errors. Look at the screenshots yourself against
    `references/visual-language.md`, fix, and run it again.
 8. **Hand over.** Tell the user where the page is, which sections it has, which images
    are mockups rather than real screenshots, and anything you could not check (for
@@ -85,8 +91,9 @@ Keep this file as the entry point. Read the references when a step needs them.
 
 - `scripts/analyse_repo.py`, `scripts/build_page.py`: stdlib Python.
 - `scripts/render.js`, `scripts/compare.js`, `scripts/review.js`: Node, Playwright.
-- `assets/template/`: page shell, section partials, `tokens.css`, `page.css`.
+- `assets/template/`: page shell, section partials, `tokens.css`, `page.css`, and the
+  optional 3D layer `depth.css` and `depth.js`.
 - `assets/mockups/`: window, terminal, phone, code card, glass cards, icon capsule, wallpaper.
 - `assets/examples/copy.example.json`: a complete, fictional example.
 - `references/sections.md`, `references/copy-format.md`, `references/facts-schema.md`,
-  `references/rendering.md`, `references/visual-language.md`.
+  `references/rendering.md`, `references/visual-language.md`, `references/depth.md`.

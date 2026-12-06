@@ -74,7 +74,7 @@ code, pre { font-family: var(--font-mono); }
 .step { counter-increment: step; display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--space-2) var(--space-4); align-items: start; }
 .step::before { content: counter(step); grid-row: span 2; width: 2rem; height: 2rem; border-radius: var(--radius-pill); display: grid; place-items: center; background: var(--panel-2); color: var(--muted); font-size: var(--size-small); font-weight: 600; }
 .step__title { color: var(--text); font-weight: 600; }
-.code { margin: 0; padding: var(--space-4) var(--space-6); border-radius: var(--radius-sm); background: var(--bg-raised); border: 1px solid var(--line); color: var(--text); font-size: 0.9rem; overflow-x: auto; }
+.code { margin: 0; padding: var(--space-4) var(--space-6); border-radius: var(--radius-sm); background: var(--bg-raised); border: 1px solid var(--line); color: var(--text); font-size: 0.9rem; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .more:empty { display: none; }
 
 /* full-bleed screenshot */

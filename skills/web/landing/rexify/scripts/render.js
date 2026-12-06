@@ -3,6 +3,7 @@
 //
 //   node render.js MOCKUP.html [MORE.html ...] [--out-dir DIR | --out FILE.png]
 //        [--width W --height H] [--scale S] [--renderer playwright|sandom] [--log FILE]
+//        [--cutout SELECTOR] [--at SECONDS]
 //   node render.js MOCKUP.html --loop --duration SECONDS [--fps 24] [--out-dir DIR]
 //
 // Size: --width/--height, else the page's <meta name="rexify:size" content="WxH">, else 1600x1000.
@@ -16,7 +17,12 @@
 // animation, no timers). Each frame is set with setT(i / fps) and screenshot; ffmpeg joins
 // them into NAME.mp4 (H.264, yuv420p, muted) and frame 0 is saved as NAME.poster.png.
 //
-// Every output prints one JSON line: {"file", "out", "renderer", "note"}; --log appends it to FILE.
+// --cutout SELECTOR: a still of that one element on a transparent background, without
+// its outer shadow (inset shadows stay), for the layered hero of `build_page.py --depth`.
+// --at SECONDS: call window.setT(SECONDS) before a still, e.g. a terminal after it has typed.
+//
+// Every output prints one JSON line: {"file", "out", "renderer", "note"} (plus "cutout" when
+// given); --log appends it to FILE.
 // Needs Playwright with Chromium (require('playwright')), and ffmpeg for --loop.
 "use strict";
 const fs = require("fs");
@@ -71,6 +77,8 @@ function parseArgs(argv) {
     else if (a === "--loop") opts.loop = true;
     else if (a === "--duration") opts.duration = Number(next());
     else if (a === "--fps") opts.fps = Number(next());
+    else if (a === "--cutout") opts.cutout = next();
+    else if (a === "--at") opts.at = Number(next());
     else if (a === "-h" || a === "--help") opts.help = true;
     else if (a.startsWith("--")) throw new Error(`unknown option ${a}`);
     else opts.files.push(a);
@@ -79,6 +87,8 @@ function parseArgs(argv) {
   if (!opts.files.length) throw new Error("give at least one HTML file");
   if (opts.out && opts.files.length > 1) throw new Error("--out takes one input; use --out-dir for several");
   if (opts.loop && !(opts.duration > 0)) throw new Error("--loop needs --duration SECONDS");
+  if (opts.loop && (opts.cutout || opts.at !== undefined)) throw new Error("--cutout and --at make stills; leave out --loop");
+  if (opts.at !== undefined && !(opts.at >= 0)) throw new Error("--at must be zero or more seconds");
   for (const k of ["width", "height", "scale", "fps"]) {
     if (opts[k] !== undefined && !(opts[k] > 0)) throw new Error(`--${k} must be a positive number`);
   }
@@ -134,11 +144,35 @@ async function renderSandom(file, out, width, height, scale) {
   await surface.shutdown();
 }
 
+// Runs in the page: clear the backgrounds and the element's outer shadows; false if no match.
+function prepareCutout(selector) {
+  const el = document.querySelector(selector);
+  if (!el) return false;
+  for (const node of [document.documentElement, document.body]) node.style.background = "transparent";
+  const shadow = getComputedStyle(el).boxShadow;
+  if (shadow && shadow !== "none") {
+    const inset = shadow.split(/,(?![^(]*\))/).filter((s) => s.includes("inset"));
+    el.style.boxShadow = inset.length ? inset.join(",") : "none";
+  }
+  return true;
+}
+
+async function setClock(page, file, t) {
+  if (!(await page.evaluate(() => typeof window.setT === "function"))) {
+    throw new Error(`${file}: --at needs window.setT(t) in the page`);
+  }
+  await page.evaluate((tt) => window.setT(tt), t);
+}
+
 async function renderStill(browser, file, opts, choice) {
   const [width, height] = targetSize(file, opts);
   const out = outputFor(file, opts, ".png");
   fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
   let { renderer, note } = choice;
+  if (renderer === "sandom" && (opts.cutout || opts.at !== undefined)) {
+    renderer = "playwright";
+    note = "--cutout and --at need a browser; used Playwright";
+  }
   if (renderer === "sandom") {
     try {
       await renderSandom(file, out, width, height, opts.scale);
@@ -149,10 +183,21 @@ async function renderStill(browser, file, opts, choice) {
   }
   if (renderer === "playwright") {
     const page = await openPage(await browser(), file, width, height, opts.scale);
-    await page.screenshot({ path: out, type: "png" });
-    await page.close();
+    try {
+      if (opts.at !== undefined) await setClock(page, file, opts.at);
+      if (opts.cutout) {
+        if (!(await page.evaluate(prepareCutout, opts.cutout))) {
+          throw new Error(`${file}: no element matches --cutout ${opts.cutout}`);
+        }
+        await page.locator(opts.cutout).first().screenshot({ path: out, type: "png", omitBackground: true });
+      } else {
+        await page.screenshot({ path: out, type: "png" });
+      }
+    } finally {
+      await page.close();
+    }
   }
-  report({ file, out, renderer, note }, opts);
+  report(opts.cutout ? { file, out, renderer, note, cutout: opts.cutout } : { file, out, renderer, note }, opts);
 }
 
 async function renderLoop(browser, file, opts) {
@@ -192,7 +237,8 @@ async function renderLoop(browser, file, opts) {
 async function main(argv) {
   const opts = parseArgs(argv);
   if (opts.help) {
-    console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 20).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
+    const lines = fs.readFileSync(__filename, "utf8").split("\n").slice(1);
+    console.log(lines.slice(0, lines.findIndex((l) => !l.startsWith("//"))).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
     return;
   }
   for (const f of opts.files) if (!fs.existsSync(f)) throw new Error(`no such file: ${f}`);

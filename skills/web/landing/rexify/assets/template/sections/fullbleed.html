@@ -1,3 +1,9 @@
-<section class="fullbleed" data-section="fullbleed">
-  <img src="{{fullbleed.image.src}}" alt="{{fullbleed.image.alt}}" loading="lazy">
-</section>
+{{#fullbleed.use_deck}}<section class="fullbleed deck" data-section="fullbleed" data-depth>
+  <div class="deck__stage">
+    {{#fullbleed.deck_l}}<img class="deck__item deck__item--l" src="{{src}}" alt="{{alt}}" loading="lazy">{{/fullbleed.deck_l}}
+    {{#fullbleed.deck_r}}<img class="deck__item deck__item--r" src="{{src}}" alt="{{alt}}" loading="lazy">{{/fullbleed.deck_r}}
+    {{#fullbleed.deck_c}}<img class="deck__item deck__item--c" src="{{src}}" alt="{{alt}}" loading="lazy">{{/fullbleed.deck_c}}
+  </div>
+</section>{{/fullbleed.use_deck}}{{^fullbleed.use_deck}}<section class="fullbleed" data-section="fullbleed">
+  <img src="{{fullbleed.flat.src}}" alt="{{fullbleed.flat.alt}}" loading="lazy">
+</section>{{/fullbleed.use_deck}}

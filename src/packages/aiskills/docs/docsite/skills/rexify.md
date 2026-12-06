@@ -56,6 +56,8 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `assets/mockups/terminal.html`
 - `assets/mockups/wallpaper.html`
 - `assets/mockups/window.html`
+- `assets/template/depth.css`
+- `assets/template/depth.js`
 - `assets/template/index.html`
 - `assets/template/page.css`
 - `assets/template/sections/callout.html`
@@ -73,6 +75,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `assets/template/tokens.css`
 - `meta/MAINTAINERS.md`
 - `references/copy-format.md`
+- `references/depth.md`
 - `references/facts-schema.md`
 - `references/rendering.md`
 - `references/sections.md`
