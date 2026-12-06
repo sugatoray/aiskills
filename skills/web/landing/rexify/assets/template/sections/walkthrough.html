@@ -1,6 +1,6 @@
 <section class="block walkthrough"{{#walkthrough.id}} id="{{walkthrough.id}}"{{/walkthrough.id}} data-section="walkthrough">
   <div class="block__head">
-    <h2>{{walkthrough.title}}</h2>
+    <h2>{{walkthrough.title}}{{#walkthrough.title_dim}} <span class="dim">{{walkthrough.title_dim}}</span>{{/walkthrough.title_dim}}</h2>
     {{#walkthrough.lead}}<p>{{walkthrough.lead}}</p>{{/walkthrough.lead}}
   </div>
   <ol class="steps">

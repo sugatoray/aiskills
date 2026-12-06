@@ -52,6 +52,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `assets/mockups/code-card.html`
 - `assets/mockups/glass-cards.html`
 - `assets/mockups/icon-capsule.html`
+- `assets/mockups/macro.html`
 - `assets/mockups/phone.html`
 - `assets/mockups/terminal.html`
 - `assets/mockups/wallpaper.html`

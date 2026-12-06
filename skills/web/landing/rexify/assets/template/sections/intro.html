@@ -1,6 +1,6 @@
 <section class="block intro" data-section="intro">
   <div class="block__head">
-    <h2>{{intro.title}}</h2>
+    <h2>{{intro.title}}{{#intro.title_dim}} <span class="dim">{{intro.title_dim}}</span>{{/intro.title_dim}}</h2>
     {{#intro.body}}<p>{{intro.body}}</p>{{/intro.body}}
   </div>
   <div class="media-row">{{#intro.media}}<figure class="frame">{{#video}}<video src="{{video}}" poster="{{src}}" autoplay muted loop playsinline aria-label="{{alt}}"></video>{{/video}}{{^video}}<img src="{{src}}" alt="{{alt}}" loading="lazy">{{/video}}</figure>{{/intro.media}}</div>

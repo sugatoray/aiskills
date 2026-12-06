@@ -488,6 +488,21 @@ class DepthBuildTest(unittest.TestCase):
         self.assertIn(f'class="layer layer--panel" src="{copy["hero"]["panel"]["src"]}"', rig)
         self.assertIn(f'class="layer layer--badge" src="{copy["hero"]["badge"]["src"]}"', rig)
 
+    def test_hero_main_layer_has_a_soft_focus_twin(self):
+        copy = example_copy()
+        self.b.build(copy, self.out, depth=True)
+        rig = re.search(r'<div class="rig">(.*?)</div>', self.index(), re.S).group(1)
+        self.assertIn(f'<img class="layer layer--soft" src="{copy["hero"]["image"]["src"]}" alt="" aria-hidden="true">', rig)
+        self.assertLess(rig.index("layer--soft"), rig.index("layer--main"), "the soft twin sits behind the sharp layer")
+        with open(os.path.join(self.out, "depth.css"), encoding="utf-8") as f:
+            css = f.read()
+        self.assertRegex(css, r"\.layer--soft\s*\{[^}]*filter:\s*blur\(")
+        self.assertRegex(css, r"\.layer--main\s*\{[^}]*mask-image:[^}]*var\(--p", "focus clears as the rig stands up")
+
+    def test_flat_hero_has_no_soft_twin(self):
+        self.b.build(example_copy(), self.out)
+        self.assertNotIn("layer--soft", self.index())
+
     def test_deck_fans_three_images(self):
         copy = example_copy()
         self.b.build(copy, self.out, depth=True)
@@ -530,6 +545,90 @@ class DepthBuildTest(unittest.TestCase):
             json.dump(example_copy(), f)
         self.assertEqual(self.b.main([path, "--out", self.out, "--depth"]), 0)
         self.assertIn("depth.js", self.index())
+
+
+class FullbleedVideoTest(unittest.TestCase):
+    """A fullbleed image may carry a looping video (a macro shot), like an intro tile."""
+
+    def setUp(self):
+        self.b = load("build_page")
+        self.dir = tempfile.TemporaryDirectory()
+        self.out = os.path.join(self.dir.name, "landing")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def build(self, fullbleed, depth=False):
+        copy = {
+            "name": "Tidewatch",
+            "hero": {"headline": "Logs without the noise", "primary": {"label": "Install", "href": "#install"}},
+            "fullbleed": fullbleed,
+        }
+        self.b.build(copy, self.out, depth=depth)
+        with open(os.path.join(self.out, "index.html"), encoding="utf-8") as f:
+            return re.search(r'<section class="fullbleed.*?</section>', f.read(), re.S).group(0)
+
+    def test_video_with_its_image_as_poster(self):
+        section = self.build({"image": {"src": "img/macro.png", "alt": "The session list, seen up close",
+                                        "video": "video/macro.mp4"}})
+        self.assertIn('<video src="video/macro.mp4" poster="img/macro.png"', section)
+        self.assertIn('aria-label="The session list, seen up close"', section)
+        self.assertRegex(section, r"<video[^>]* autoplay muted loop playsinline")
+        self.assertNotIn("<img", section)
+
+    def test_image_alone_stays_an_image(self):
+        section = self.build({"image": {"src": "img/wide.png", "alt": "Wide"}})
+        self.assertIn('<img src="img/wide.png" alt="Wide"', section)
+        self.assertNotIn("<video", section)
+
+
+class TwoToneTest(unittest.TestCase):
+    """headline_dim / title_dim: a second phrase set in the muted colour after the first."""
+
+    def setUp(self):
+        self.b = load("build_page")
+        self.dir = tempfile.TemporaryDirectory()
+        self.out = os.path.join(self.dir.name, "landing")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def copy(self, **hero):
+        return {
+            "name": "Tidewatch",
+            "hero": {"headline": "Meet Tidewatch.", "primary": {"label": "Install", "href": "#install"}, **hero},
+        }
+
+    def index(self, copy):
+        self.b.build(copy, self.out)
+        with open(os.path.join(self.out, "index.html"), encoding="utf-8") as f:
+            return f.read()
+
+    def test_hero_headline_with_a_dim_continuation(self):
+        html = self.index(self.copy(headline_dim="Logs <minus> the noise."))
+        self.assertIn('<h1 class="hero__title">Meet Tidewatch. <span class="dim">Logs &lt;minus&gt; the noise.</span></h1>', html)
+
+    def test_no_dim_part_no_span(self):
+        self.assertIn('<h1 class="hero__title">Meet Tidewatch.</h1>', self.index(self.copy()))
+
+    def test_section_titles_take_a_dim_part(self):
+        copy = self.copy()
+        copy["intro"] = {"title": "Watch folders.", "title_dim": "Not files.", "body": "x"}
+        copy["features"] = {"title": "Two commands.", "title_dim": "Most of the work.", "items": []}
+        html = self.index(copy)
+        self.assertIn('<h2>Watch folders. <span class="dim">Not files.</span></h2>', html)
+        self.assertIn('<h2>Two commands. <span class="dim">Most of the work.</span></h2>', html)
+
+    def test_dim_style_uses_the_muted_colour(self):
+        with open(os.path.join(TEMPLATE_DIR, "page.css"), encoding="utf-8") as f:
+            self.assertRegex(f.read(), r"\.dim\s*\{[^}]*color:\s*var\(--muted\)")
+
+    def test_lint_counts_both_parts_of_the_headline(self):
+        os.makedirs(self.out, exist_ok=True)
+        ok = self.b.lint(self.copy(headline_dim="Logs minus the noise."), self.out)
+        self.assertFalse([p for p in ok if "headline" in p])
+        long = self.b.lint(self.copy(headline_dim="Every log line that matters, nothing else."), self.out)
+        self.assertTrue([p for p in long if p.startswith("hero.headline")], long)
 
 
 RENDER = os.path.join(SCRIPTS, "render.js")
@@ -791,6 +890,30 @@ class LoopTest(unittest.TestCase):
 
 
 @unittest.skipUnless(has_playwright(), "needs Node and Playwright")
+class MacroRenderTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.d = self.dir.name
+        self.page = os.path.join(MOCKUPS_DIR, "macro.html")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def still(self, t):
+        out = os.path.join(self.d, f"macro-{t}.png")
+        r = run("node", RENDER, self.page, "--out", out, "--width", "400", "--height", "200", "--at", str(t))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(out, "rb") as f:
+            return f.read()
+
+    def test_loop_is_seamless_and_moves(self):
+        seconds = re.search(r"window\.LOOP_SECONDS\s*=\s*([\d.]+)", open(self.page).read()).group(1)
+        start, end, middle = self.still(0), self.still(seconds), self.still(float(seconds) / 3)
+        self.assertEqual(start, end, "the last frame of a loop matches the first")
+        self.assertNotEqual(start, middle, "the camera moves within the loop")
+
+
+@unittest.skipUnless(has_playwright(), "needs Node and Playwright")
 class ReviewTest(unittest.TestCase):
     def setUp(self):
         self.b = load("build_page")
@@ -851,13 +974,13 @@ class ReviewTest(unittest.TestCase):
 class MockupFilesTest(unittest.TestCase):
     """Checks on the mockups that need no browser."""
 
-    NAMES = ["window", "terminal", "phone", "code-card", "glass-cards", "icon-capsule", "wallpaper"]
+    NAMES = ["window", "terminal", "phone", "code-card", "glass-cards", "icon-capsule", "wallpaper", "macro"]
 
     def read(self, name):
         with open(os.path.join(MOCKUPS_DIR, f"{name}.html"), encoding="utf-8") as f:
             return f.read()
 
-    def test_the_seven_mockups_exist(self):
+    def test_the_eight_mockups_exist(self):
         for name in self.NAMES:
             self.assertTrue(os.path.exists(os.path.join(MOCKUPS_DIR, f"{name}.html")), name)
 
@@ -873,6 +996,29 @@ class MockupFilesTest(unittest.TestCase):
         text = self.read("terminal")
         self.assertIn("window.setT", text)
         self.assertNotRegex(text, r"setInterval|requestAnimationFrame|@keyframes", "no real-time animation")
+
+
+class MacroMockupTest(unittest.TestCase):
+    """macro.html: a UI laid flat, seen at an angle, sharp in a focus band and soft beyond it."""
+
+    def setUp(self):
+        with open(os.path.join(MOCKUPS_DIR, "macro.html"), encoding="utf-8") as f:
+            self.text = f.read()
+
+    def test_runs_on_a_virtual_clock(self):
+        self.assertIn("window.setT", self.text)
+        self.assertRegex(self.text, r"window\.LOOP_SECONDS\s*=", "says how long one seamless loop is")
+        self.assertNotRegex(self.text, r"setInterval|setTimeout|requestAnimationFrame|@keyframes",
+                            "no real-time animation")
+
+    def test_has_a_soft_copy_and_a_sharp_focus_band(self):
+        self.assertRegex(self.text, r"filter:\s*blur\(", "a blurred copy of the plane")
+        self.assertIn("mask-image", self.text, "the sharp copy is masked to a focus band")
+        self.assertRegex(self.text, r"perspective:\s*\d+px")
+        self.assertRegex(self.text, r"rotateX\(")
+
+    def test_content_is_written_once(self):
+        self.assertEqual(self.text.count('data-fill="plane"'), 1, "one source of content, cloned into both copies")
 
 
 class SkillLayoutTest(unittest.TestCase):

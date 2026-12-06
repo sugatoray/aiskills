@@ -11,7 +11,7 @@ footer always render.
 | 3 | `intro` | | The one idea of the product in a short paragraph, with two media tiles. | window, terminal loop |
 | 4 | `features` | | Two to four features, each a title and one or two sentences. | none |
 | 5 | `walkthrough` | | Numbered steps with real commands: install, first use, next use. Give it `id: "install"` when the buttons link to `#install`. | flow diagram |
-| 6 | `fullbleed` | | One wide image that breaks the column; with `--depth`, a deck of three fanned images. | wallpaper with a window; cutouts |
+| 6 | `fullbleed` | | One wide image or loop that breaks the column; with `--depth`, a deck of three fanned images. | macro shot loop, wallpaper with a window; cutouts |
 | 7 | `platforms` | | Where it runs, grouped (builds, requirements, editors). | devices |
 | 8 | `callout` | | A short aside: licence, size, philosophy, with one link. | code card |
 | 9 | `showcase` | | Two image-led feature rows. | glass cards, screenshots |

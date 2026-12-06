@@ -29,17 +29,26 @@ fictional example.
   line numbers. Claims live in `features.items`, `walkthrough.steps`, `showcase.items`,
   `grid.highlights` and `grid.items`.
 
+## Two-tone headings
+
+`hero.headline_dim` and a section's `title_dim` add a second phrase after the headline or
+title, set in the muted colour: `"headline": "Meet Tidewatch."` with `"headline_dim": "Logs,
+minus the noise."`. The first phrase names the thing, the dim one says what it is. Sections
+that take `title_dim`: `intro`, `features`, `walkthrough`, `platforms`, `grid`. The lint
+counts both parts of the hero headline against the eight-word limit.
+
 ## Sections
 
 - `nav`: `logo` (image), `links` (links), `button` (link).
-- `hero`: `headline`, `lead`, `primary`, `secondary`, `platforms` (list of `{"label", "href"?}`),
+- `hero`: `headline`, `headline_dim`, `lead`, `primary`, `secondary`, `platforms` (list of `{"label", "href"?}`),
   `backdrop`, `image`, `device` (images). With `--depth` only: `panel` (a second window that
   floats in front, lower left) and `badge` (a small icon tile, upper right), both cutouts.
 - `intro`: `title`, `body`, `media` (media tiles).
 - `features`: `title`, `lead`, `items` (claims), `link`.
 - `walkthrough`: `id`, `title`, `lead`, `steps` (claims with `code` instead of `body`),
   `diagram` (image), `links`.
-- `fullbleed`: `image`, and with `--depth` an optional `deck`: exactly three images
+- `fullbleed`: `image` (an image, which may carry a `video` like a media tile: a macro-shot
+  loop with its still as the poster), and with `--depth` an optional `deck`: exactly three images
   (left, centre, right) fanned in space. Without `--depth` a deck shows its centre image,
   so `image` may be left out when there is a deck.
 - `platforms`: `title`, `lead`, `groups` (`{"title", "items": [{"label", "href"?}]}`), `image`.
@@ -53,7 +62,7 @@ fictional example.
 
 `build_page.py --strict` exits 1 when it finds any of these:
 
-- a headline (hero or section title) over eight words;
+- a hero headline over eight words (with `headline_dim` counted in);
 - a body or lead over sixty words (it says how many);
 - a filler word such as seamless, blazing, robust or leverage;
 - a claim with no `source`, a source that isn't in the repo (with `--repo`), or a source

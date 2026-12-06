@@ -1,6 +1,6 @@
 <section class="hero" id="top" data-section="hero">
   <div class="hero__copy">
-    <h1 class="hero__title">{{hero.headline}}</h1>
+    <h1 class="hero__title">{{hero.headline}}{{#hero.headline_dim}} <span class="dim">{{hero.headline_dim}}</span>{{/hero.headline_dim}}</h1>
     {{#hero.lead}}<p class="hero__lead">{{hero.lead}}</p>{{/hero.lead}}
     <div class="buttons">
       <a class="btn btn--primary" href="{{hero.primary.href}}">{{hero.primary.label}}</a>
@@ -12,6 +12,7 @@
     {{#hero.backdrop}}<img class="hero__backdrop" src="{{src}}" alt="{{alt}}">{{/hero.backdrop}}
     <div class="floor-glow" aria-hidden="true"></div>
     <div class="rig">
+      <img class="layer layer--soft" src="{{hero.image.src}}" alt="" aria-hidden="true">
       <img class="layer layer--main" src="{{hero.image.src}}" alt="{{hero.image.alt}}">
       {{#hero.panel}}<img class="layer layer--panel" src="{{src}}" alt="{{alt}}">{{/hero.panel}}
       {{#hero.badge}}<img class="layer layer--badge" src="{{src}}" alt="{{alt}}">{{/hero.badge}}

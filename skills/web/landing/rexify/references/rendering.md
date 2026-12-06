@@ -54,6 +54,23 @@ the result doesn't depend on machine speed.
 - Use the poster as the intro tile's `src` and the MP4 as its `video`; the page plays it
   muted, looping and inline, and shows the poster until it starts.
 
+## Macro shots
+
+`macro.html` is a close-up: the project's screen laid flat, seen at a low angle, sharp in a
+band of focus and soft in front of and behind it, with the camera drifting slowly.
+
+- Fill its `<template data-fill="plane">` with the project's own screen. It is written once
+  and cloned into a blurred copy and a sharp copy masked to the focus band.
+- `window.LOOP_SECONDS` is one seamless loop (8 seconds): the frame at that time matches
+  the frame at 0, so `--loop --duration 8` repeats without a jump.
+- `--at 2` gives a still for the poster or for a page without video.
+- Use it as `fullbleed.image`, with `video` for the loop.
+
+```sh
+node scripts/render.js landing/mockups/macro.html --loop --duration 8 --fps 24 --out-dir landing/video
+node scripts/render.js landing/mockups/macro.html --at 2 --scale 2 --out landing/img/macro.png
+```
+
 ## Cutouts for the 3D layer
 
 `build_page.py --depth` layers images in CSS 3D, so each layer must be the object alone,
@@ -78,4 +95,5 @@ node scripts/render.js landing/mockups/icon-capsule.html --cutout .icon --out la
 A further step, not built here: place each rendered 2D frame on a plane in a three.js
 scene, move a virtual camera with depth of field, still driven by the same `t`, and render
 those frames to video. `--depth` gives the page live CSS depth; this would give the
-same look inside the looping videos.
+same look inside the looping videos. `macro.html` already does a fixed-angle version of it
+in CSS.

@@ -17,7 +17,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   path used only with a WebGPU adapter, and looping MP4s from a virtual clock (`setT(t)`).
 - `scripts/compare.js`: pixel-diff check of an HTML twin against a real screenshot.
 - `scripts/review.js`: screenshots and checks at three widths.
-- Seven original mockups, CSS tokens, a fictional example, and references.
+- Eight original mockups, CSS tokens, a fictional example, and references.
 - `--depth`: an optional 3D layer (`assets/template/depth.css`, `depth.js`). The hero
   becomes a tilted rig of layered cutouts (`hero.image`, `hero.panel`, `hero.badge`) that
   stands up as you scroll; `fullbleed.deck` fans three images; the callout art stands at
@@ -27,6 +27,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `render.js --cutout SELECTOR` (one element on a transparent background, for layering)
   and `--at SECONDS` (a still at a moment of the `setT` clock).
 - `review.js` also fails on script errors.
+- Focus blur on the `--depth` hero: the main window fades into a blurred twin toward its
+  far edge while tilted, and clears as it stands up.
+- `macro.html`, an eighth mockup: the UI laid flat at a low angle with a moving focus band,
+  on the virtual clock with a seamless `LOOP_SECONDS`. `fullbleed.image` can carry a `video`.
+- Two-tone headings: `hero.headline_dim` and `title_dim` on intro, features, walkthrough,
+  platforms and grid, set in the muted colour; the headline lint counts both parts.
 
 ### Fixed
 

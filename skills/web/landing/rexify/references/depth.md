@@ -9,7 +9,7 @@ two files.
 
 | Where | Flat page | With `--depth` |
 | --- | --- | --- |
-| Hero | One screenshot on a backdrop. | A rig of cutouts at different depths: `hero.image` in the middle, `hero.panel` floating in front at lower left, `hero.badge` higher still at upper right. The rig starts tilted back (about 26 degrees) and stands up flat as the visitor scrolls the first 70% of a screen. |
+| Hero | One screenshot on a backdrop. | A rig of cutouts at different depths: `hero.image` in the middle, `hero.panel` floating in front at lower left, `hero.badge` higher still at upper right. The rig starts tilted back (about 26 degrees) and stands up flat as the visitor scrolls the first 70% of a screen. While it is tilted, the main window is in focus at its near edge and blurs toward the far edge (a blurred twin shows through a fading mask); the blur clears as it stands up. |
 | `fullbleed` | `image` across the page. | With a `deck` of three images: they fan out in space as the section scrolls in, the centre one forward, the sides turned toward it. |
 | Callout | The image beside the text. | The image stands at an angle on a glowing plate and turns toward the reader as it scrolls in. |
 | Intro tiles | Flat. | Lean in toward each other; straighten on hover. |

@@ -11,6 +11,7 @@
   },
   "hero": {
     "headline": "Every log line that matters",
+    "headline_dim": "Nothing else.",
     "lead": "Tidewatch follows log folders and shows only the lines you care about.",
     "primary": {"label": "Install", "href": "#install"},
     "secondary": {"label": "Docs", "href": "https://example.com/tidewatch/docs"},

@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- rexify mockup: a macro shot. The project's UI is laid flat on a plane, seen at a low
+     angle, sharp in a band of focus and soft beyond it, like a close-up camera photograph.
+     Replace the data-fill template with the project's own screen (a list, a log, a panel);
+     it is cloned into a blurred copy and a sharp copy masked to the focus band.
+     It runs on a virtual clock: window.setT(t) places the camera and the focus band for t
+     seconds, and window.LOOP_SECONDS is one seamless loop, so `render.js --loop` can record
+     it exactly and `--at` can take a still. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="1600x700">
+<title>macro mockup</title>
+<style>
+  :root {
+    --bg: #0b0d10; --panel: #15181c; --panel-2: #1c2026; --line: rgba(236,240,232,.10);
+    --text: #eceee8; --muted: #9aa198; --accent: #8bd5a0; --warn: #f2a65a;
+    --font-sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: radial-gradient(80% 90% at 50% 60%, #171b20 0%, var(--bg) 70%);
+         overflow: hidden; font-family: var(--font-sans); color: var(--text); }
+  .stage { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 20%; }
+  .cam { position: absolute; left: 50%; top: 50%; width: 1500px; height: 1100px;
+         margin: -550px 0 0 -750px; transform-style: preserve-3d; }
+  .plane { position: absolute; inset: 0; border-radius: 36px; background: var(--panel);
+           border: 1px solid var(--line); padding: 56px 64px; overflow: hidden; }
+  .soft { filter: blur(7px) brightness(.8); }
+  /* the focus band; setT moves it, this is the starting place without script */
+  .sharp { -webkit-mask-image: linear-gradient(to bottom, transparent 22%, #000 40%, #000 62%, transparent 80%);
+                   mask-image: linear-gradient(to bottom, transparent 22%, #000 40%, #000 62%, transparent 80%); }
+  .sheen { position: absolute; inset: 0; pointer-events: none; border-radius: 36px; }
+
+  /* sample content: replace with the project's own screen */
+  .bar { display: flex; gap: 14px; align-items: center; margin-bottom: 48px; }
+  .dot { width: 26px; height: 26px; border-radius: 50%; background: #3a3f46; }
+  .bar b { margin-left: 22px; font-size: 30px; color: var(--muted); font-weight: 500; }
+  .group { font-size: 30px; color: var(--muted); margin: 34px 0 18px; }
+  .row { display: grid; grid-template-columns: 64px 1fr auto; gap: 26px; align-items: center;
+         padding: 26px 30px; border-radius: 24px; background: var(--panel-2); margin-bottom: 18px; }
+  .row i { width: 64px; height: 64px; border-radius: 18px; background: var(--accent); opacity: .85; }
+  .row.warn i { background: var(--warn); }
+  .row b { display: block; font-size: 40px; font-weight: 600; letter-spacing: -.01em; }
+  .row span { display: block; font: 28px var(--font-mono); color: var(--muted); margin-top: 6px; }
+  .row em { font: normal 28px var(--font-mono); color: var(--muted); }
+  .row.warn span { color: var(--warn); }
+</style>
+</head>
+<body>
+  <template id="content" data-fill="plane">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><b>sample-app</b></div>
+    <p class="group">Needs you</p>
+    <div class="row warn"><i></i><div><b>Deploy the new region</b><span>Waiting for approval</span></div><em>now</em></div>
+    <p class="group">Running</p>
+    <div class="row"><i></i><div><b>Build the docs site</b><span>step 3 of 5</span></div><em>1m</em></div>
+    <div class="row"><i></i><div><b>Run the test suite</b><span>212 passed</span></div><em>4m</em></div>
+    <div class="row"><i></i><div><b>Sync the mirror</b><span>18 files</span></div><em>6m</em></div>
+    <div class="row"><i></i><div><b>Nightly backup</b><span>queued</span></div><em>9m</em></div>
+  </template>
+
+  <div class="stage">
+    <div class="cam" id="cam">
+      <div class="plane soft" id="soft" aria-hidden="true"></div>
+      <div class="plane sharp" id="sharp"></div>
+      <div class="sheen" id="sheen"></div>
+    </div>
+  </div>
+
+  <script>
+    const tpl = document.getElementById("content");
+    for (const id of ["soft", "sharp"]) document.getElementById(id).appendChild(tpl.content.cloneNode(true));
+
+    // One seamless loop: every motion is a whole number of sine periods over this time.
+    window.LOOP_SECONDS = 8;
+    const TAU = Math.PI * 2;
+    const cam = document.getElementById("cam");
+    const sharp = document.getElementById("sharp");
+    const sheen = document.getElementById("sheen");
+
+    // Pure function of t: same t, same frame.
+    window.setT = function (t) {
+      const u = (TAU * t) / window.LOOP_SECONDS;
+      const tilt = 56 + 3 * Math.sin(u);                 // camera height
+      const turn = -24 + 4 * Math.sin(u + 0.8);          // camera yaw
+      const dx = 60 * Math.sin(u), dy = 40 * Math.cos(u); // slow drift across the plane
+      cam.style.transform =
+        `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) rotateX(${tilt.toFixed(3)}deg) rotateZ(${turn.toFixed(3)}deg)`;
+      // Focus band along the plane's depth, drifting a little with the camera.
+      const f = 52 + 8 * Math.sin(u + 1.6);
+      const band = `linear-gradient(to bottom, transparent ${(f - 30).toFixed(2)}%, #000 ${(f - 12).toFixed(2)}%, ` +
+                   `#000 ${(f + 8).toFixed(2)}%, transparent ${(f + 22).toFixed(2)}%)`;
+      sharp.style.webkitMaskImage = band;
+      sharp.style.maskImage = band;
+      // A soft light sliding across the surface.
+      const lx = 50 + 30 * Math.sin(u);
+      sheen.style.background = `radial-gradient(45% 35% at ${lx.toFixed(2)}% 55%, rgba(255,255,255,.07), transparent 70%)`;
+    };
+    window.setT(0);
+  </script>
+</body>
+</html>

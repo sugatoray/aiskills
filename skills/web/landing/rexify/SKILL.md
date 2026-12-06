@@ -68,6 +68,8 @@ Keep this file as the entry point. Read the references when a step needs them.
    `node scripts/render.js landing/mockups/terminal.html --cutout .term --at 30 --scale 2 --out landing/img/hero.png`,
    and the same for a panel (`code-card.html --cutout .card`) and a badge
    (`icon-capsule.html --cutout .icon`). Details: `references/depth.md`.
+   For a close-up, fill `macro.html` with the project's screen and render it as a loop
+   (`--loop --duration 8`) or a still (`--at 2`) for `fullbleed.image` (with `video`).
 6. **Build.** `python3 scripts/build_page.py landing/copy.json --out landing --repo REPO --strict`,
    adding `--depth` when asked for it.
    Fix every lint line (long headline, wordy block, missing source, missing image or alt),
@@ -93,7 +95,8 @@ Keep this file as the entry point. Read the references when a step needs them.
 - `scripts/render.js`, `scripts/compare.js`, `scripts/review.js`: Node, Playwright.
 - `assets/template/`: page shell, section partials, `tokens.css`, `page.css`, and the
   optional 3D layer `depth.css` and `depth.js`.
-- `assets/mockups/`: window, terminal, phone, code card, glass cards, icon capsule, wallpaper.
+- `assets/mockups/`: window, terminal, phone, code card, glass cards, icon capsule, wallpaper,
+  and a macro shot (`macro.html`: the UI at a low angle with a focus band, loopable).
 - `assets/examples/copy.example.json`: a complete, fictional example.
 - `references/sections.md`, `references/copy-format.md`, `references/facts-schema.md`,
   `references/rendering.md`, `references/visual-language.md`, `references/depth.md`.

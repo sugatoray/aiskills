@@ -1,6 +1,6 @@
 <section class="block grid" data-section="grid">
   <div class="block__head">
-    <h2>{{grid.title}}</h2>
+    <h2>{{grid.title}}{{#grid.title_dim}} <span class="dim">{{grid.title_dim}}</span>{{/grid.title_dim}}</h2>
     {{#grid.lead}}<p>{{grid.lead}}</p>{{/grid.lead}}
   </div>
   <div class="two-up">{{#grid.highlights}}<article class="card"><h3>{{title}}</h3><p>{{body}}</p></article>{{/grid.highlights}}</div>

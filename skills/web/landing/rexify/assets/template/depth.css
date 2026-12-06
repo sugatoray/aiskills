@@ -28,7 +28,13 @@
     rotateZ(calc(-4deg + 4deg * var(--p, 0)))
     scale(calc(.94 + .06 * var(--p, 0))); }
 .layer { display: block; border-radius: 14px; }
+/* Focus: the sharp window fades toward its far (top) edge into a blurred twin behind it,
+   like a camera focused on the near half. The fade clears as the rig stands up (--p to 1). */
 .layer--main { position: relative; width: 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 calc(45% + 55% * var(--p, 0)), transparent calc(95% + 5% * var(--p, 0)));
+          mask-image: linear-gradient(to top, #000 calc(45% + 55% * var(--p, 0)), transparent calc(95% + 5% * var(--p, 0))); }
+.layer--soft { position: absolute; inset: 0; width: 100%; height: 100%;
+  filter: blur(calc(7px - 7px * var(--p, 0))) brightness(.9);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), var(--depth-shadow), 0 0 0 1px var(--line-strong); }
 .layer--panel { position: absolute; width: 58%; left: -16%; bottom: -24%;
   transform: translateZ(110px) rotateY(12deg);

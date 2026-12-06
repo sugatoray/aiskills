@@ -251,10 +251,12 @@ def words(text):
 
 def lint(copy, out_dir, repo=None):
     problems = []
-    headline = (copy.get("hero") or {}).get("headline") or ""
+    hero = copy.get("hero") or {}
+    headline = " ".join(filter(None, [hero.get("headline"), hero.get("headline_dim")]))
     n = words(headline)
     if n > MAX_HEADLINE_WORDS:
-        problems.append(f"hero.headline: {n} words (keep it to {MAX_HEADLINE_WORDS} or fewer)")
+        both = " with headline_dim" if hero.get("headline_dim") else ""
+        problems.append(f"hero.headline: {n} words{both} (keep it to {MAX_HEADLINE_WORDS} or fewer)")
     for path, value in walk(copy):
         if not isinstance(value, str):
             continue

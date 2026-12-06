@@ -56,7 +56,7 @@ To install from a branch, append `#<branch>` to the repository. For Claude Code,
 - `assets/template/`: page shell, section partials, CSS tokens, and the optional 3D layer
   (`depth.css`, `depth.js`).
 - `assets/mockups/`: window, terminal (looping), phone, code card, glass cards, icon
-  capsule and wallpaper.
+  capsule, wallpaper, and a macro shot (a close-up at a low angle with a focus band, looping).
 - `assets/examples/copy.example.json`: a complete, fictional example.
 - `references/`: sections, copy format, facts schema, rendering, visual language, depth.
 - `tests/`: `python3 -m unittest discover -s skills/web/landing/rexify/tests -p 'test_*.py'`.
