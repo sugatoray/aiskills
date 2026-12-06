@@ -1234,6 +1234,26 @@ class MacroStoryTest(unittest.TestCase):
         for f in self.data["out"]:
             self.assertEqual([r["tf"] for r in f["sharp"]], [r["tf"] for r in f["soft"]], f["t"])
 
+    def test_each_row_sits_under_its_own_heading_once_settled(self):
+        page = os.path.join(MOCKUPS_DIR, "macro.html")
+        L = self.data["L"]
+        settled = sorted({round((e + 0.9) % L, 3) for e in self.data["events"]})
+        script = """
+const out = [];
+for (const t of %s) {
+  window.setT(t);
+  const y = (el) => new DOMMatrix(getComputedStyle(el).transform).m42;
+  const heads = [...document.querySelectorAll('#sharp [data-group]')].filter(h => +h.style.opacity > 0.5)
+    .map(h => [h.dataset.group, y(h)]).sort((a, b) => a[1] - b[1]);
+  for (const r of document.querySelectorAll('#sharp [data-at]')) {
+    const above = heads.filter(h => h[1] < y(r)).pop();
+    out.push([t, r.querySelector('b').textContent, r.dataset.state, above ? above[0] : null]);
+  }
+}
+return out;""" % json.dumps(settled)
+        for t, name, state, heading in probe_page(page, script):
+            self.assertEqual(state, heading, f"{name} at t={t}")
+
     def test_rows_never_overlap_at_rest(self):
         # just before each event every row has settled; measured on the plane, not the screen
         L = self.data["L"]

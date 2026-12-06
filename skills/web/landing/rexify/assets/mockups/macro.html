@@ -137,14 +137,17 @@
     }).sort((a, b) => a.at - b.at));
     const allTimes = [...new Set(story.flat().map((e) => e.at))].sort((a, b) => a - b);
 
-    const mod = (t) => ((t % L) + L) % L;
+    // Time within the loop. (t % L + L) % L would turn 7.7 into 7.6999…, a hair before an
+    // event, and the list would lag its own labels; add L only when the remainder is negative.
+    const mod = (t) => { const m = t % L; return m < 0 ? m + L : m; };
+    const EPS = 1e-6;
     const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
     const clamp = (v) => Math.max(0, Math.min(1, v));
 
     // The row's latest event at or before t (from the loop before, if none yet), and its next.
     function eventAt(events, t) {
       let i = events.length - 1;
-      while (i >= 0 && events[i].at > t) i--;
+      while (i >= 0 && events[i].at > t + EPS) i--;
       const cur = i >= 0 ? events[i] : events[events.length - 1];
       const nxt = events[(i + 1) % events.length];
       const since = mod(t - cur.at);
@@ -171,7 +174,7 @@
     window.setT = function (t) {
       t = mod(t);
       // the latest change anywhere, and how far the list has moved since
-      let last = allTimes.filter((x) => x <= t).pop();
+      let last = allTimes.filter((x) => x <= t + EPS).pop();
       if (last === undefined) last = allTimes[allTimes.length - 1] - L;
       const k = ease(clamp((t - last) / MOVE));
       const from = layout(groupsAt(last - 1e-3)), to = layout(groupsAt(last));
@@ -187,7 +190,7 @@
           const y = from.rows[i] + (to.rows[i] - from.rows[i]) * k;
           const { cur, since, until } = eventAt(story[i], t);
           // the row that changed is picked up and carried over the others to its new place
-          const lift = cur.at === mod(last) && since < MOVE ? Math.sin(Math.PI * clamp(since / MOVE)) : 0;
+          const lift = Math.abs(cur.at - mod(last)) < EPS && since < MOVE ? Math.sin(Math.PI * clamp(since / MOVE)) : 0;
           r.style.transform = `translateY(${y.toFixed(2)}px) scale(${(1 + 0.025 * lift).toFixed(4)})`;
           r.style.zIndex = lift > 0 ? "2" : "1";
           r.style.setProperty("--lift", lift.toFixed(3));
