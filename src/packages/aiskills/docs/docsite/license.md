@@ -10,7 +10,7 @@ The `@sugatoray-ai/aiskills` npm package is licensed under Apache-2.0. Each skil
 
 ## Bundled skills
 
-20 skills, sorted by name.
+21 skills, sorted by name.
 
 | Skill | Group | License | Declared in |
 | --- | --- | --- | --- |
@@ -23,6 +23,7 @@ The `@sugatoray-ai/aiskills` npm package is licensed under Apache-2.0. Each skil
 | [`meeting-agenda`](skills/meeting-agenda.md) | productivity | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/productivity/meeting-agenda/SKILL.md) |
 | [`network-flow`](skills/network-flow.md) | diagrams | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/diagrams/network-flow/SKILL.md) |
 | [`prodigy`](skills/prodigy.md) | personas | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/personas/prodigy/SKILL.md) |
+| [`rexify`](skills/rexify.md) | web | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/web/rexify/SKILL.md) |
 | [`run-code-review`](skills/run-code-review.md) | review | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/development/review/run-code-review/SKILL.md) |
 | [`scrolls-compact`](skills/scrolls-compact.md) | scrolls | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/scrolls/scrolls-compact/SKILL.md) |
 | [`scrolls-explainer`](skills/scrolls-explainer.md) | scrolls | MIT | [`SKILL.md`](https://github.com/sugatoray/aiskills/blob/master/skills/scrolls/scrolls-explainer/SKILL.md) |

@@ -1,0 +1,757 @@
+"""Tests for the rexify skill: its scripts, template, mockups and layout.
+
+Run from the repository root:
+    python3 -m unittest discover -s skills/web/rexify/tests -p 'test_*.py'
+
+Tests that need Node or Playwright are skipped when those are missing. The
+render and review tests start headless Chromium (a few seconds each). No test
+needs a GPU: the Sandom path is only checked for its fallback to Playwright.
+"""
+import importlib.util
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SKILL = os.path.dirname(HERE)
+SCRIPTS = os.path.join(SKILL, "scripts")
+ASSETS = os.path.join(SKILL, "assets")
+TEMPLATE_DIR = os.path.join(ASSETS, "template")
+MOCKUPS_DIR = os.path.join(ASSETS, "mockups")
+EXAMPLE_COPY = os.path.join(ASSETS, "examples", "copy.example.json")
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(SCRIPTS, f"{name}.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def has_node():
+    return bool(shutil.which("node"))
+
+
+def has_playwright():
+    if not has_node():
+        return False
+    # A browser binary must actually launch; the package alone is not enough.
+    probe = (
+        "require('playwright').chromium.launch()"
+        ".then(b => b.close()).catch(() => process.exit(1))"
+    )
+    try:
+        r = subprocess.run(["node", "-e", probe], capture_output=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        return False
+    return r.returncode == 0
+
+
+def run(*args, cwd=None):
+    return subprocess.run(list(args), cwd=cwd, capture_output=True, text=True)
+
+
+def png_size(path):
+    with open(path, "rb") as f:
+        head = f.read(24)
+    assert head[:8] == b"\x89PNG\r\n\x1a\n", f"{path} is not a PNG"
+    return struct.unpack(">II", head[16:24])
+
+
+def write_tree(root, files):
+    for rel, content in files.items():
+        path = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        mode = "wb" if isinstance(content, bytes) else "w"
+        with open(path, mode) as f:
+            f.write(content)
+
+
+# A visibly fictional project used as the repo to analyse.
+TINY_PNG = (
+    b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
+    b"\x00\x00\x00\rIDATx\x9cc\xf8\xff\xff?\x00\x05\xfe\x02\xfe\xa7V\xbd\xfa\x00\x00\x00\x00IEND\xaeB`\x82"
+)
+
+NODE_REPO = {
+    "package.json": json.dumps({
+        "name": "tidewatch",
+        "version": "0.3.1",
+        "description": "Watch log folders and stream the lines that matter.",
+        "license": "MIT",
+        "bin": {"tidewatch": "bin/tidewatch.js"},
+        "repository": {"type": "git", "url": "https://example.com/tidewatch.git"},
+        "homepage": "https://example.com/tidewatch",
+    }),
+    "README.md": (
+        "# Tidewatch\n\n"
+        "[![build](https://example.com/badge.svg)](https://example.com/ci)\n\n"
+        "Tidewatch follows log folders and shows only the lines you care about.\n"
+        "It runs on any machine with Node 20.\n\n"
+        "## Install\n\n```bash\nnpm install -g tidewatch\n```\n\n"
+        "## Usage\n\n```console\n$ tidewatch watch ./logs --match error\n$ tidewatch replay ./logs/app.log\n```\n"
+    ),
+    "bin/tidewatch.js": "#!/usr/bin/env node\nconsole.log('tidewatch');\n",
+    "tsconfig.json": "{}\n",
+    ".github/workflows/release.yml": (
+        "jobs:\n  build:\n    strategy:\n      matrix:\n"
+        "        os: [ubuntu-latest, macos-latest, windows-latest]\n"
+        "    runs-on: ${{ matrix.os }}\n"
+    ),
+    "docs/screenshot.png": TINY_PNG,
+    "node_modules/leftpad/screen.png": TINY_PNG,
+}
+
+PY_REPO = {
+    "pyproject.toml": (
+        "[project]\nname = \"pebblekit\"\ndescription = \"Small helpers for tidy data files.\"\n"
+        "license = \"Apache-2.0\"\n\n[project.scripts]\npebble = \"pebblekit.cli:main\"\n"
+    ),
+    "README.md": "# Pebblekit\n\nPebblekit reads and writes tidy data files.\n",
+}
+
+
+class AnalyseNodeRepoTest(unittest.TestCase):
+    def setUp(self):
+        self.a = load("analyse_repo")
+        self.dir = tempfile.TemporaryDirectory()
+        self.repo = self.dir.name
+        write_tree(self.repo, NODE_REPO)
+        self.facts = self.a.analyse(self.repo)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def values(self, key):
+        return [e["value"] for e in self.facts[key]]
+
+    def test_name_description_license_from_package_json(self):
+        self.assertEqual(self.facts["name"], {"value": "tidewatch", "source": "package.json"})
+        self.assertEqual(self.facts["description"]["value"], "Watch log folders and stream the lines that matter.")
+        self.assertEqual(self.facts["license"]["value"], "MIT")
+        self.assertEqual(self.facts["repository"]["value"], "https://example.com/tidewatch.git")
+        self.assertEqual(self.facts["homepage"]["value"], "https://example.com/tidewatch")
+
+    def test_command_and_install_from_bin(self):
+        self.assertEqual(self.values("commands"), ["tidewatch"])
+        self.assertIn("npm install -g tidewatch", self.values("install"))
+
+    def test_readme_title_and_intro_skip_badges(self):
+        self.assertEqual(self.facts["readme_title"]["value"], "Tidewatch")
+        self.assertEqual(
+            self.facts["readme_intro"]["value"],
+            "Tidewatch follows log folders and shows only the lines you care about. It runs on any machine with Node 20.",
+        )
+        self.assertEqual(self.facts["readme_intro"]["source"], "README.md")
+
+    def test_code_examples_from_readme_without_prompt(self):
+        self.assertEqual(
+            self.values("code_examples"),
+            ["npm install -g tidewatch", "tidewatch watch ./logs --match error", "tidewatch replay ./logs/app.log"],
+        )
+
+    def test_platforms_from_workflow_matrix(self):
+        self.assertEqual(self.values("platforms"), ["Linux", "macOS", "Windows"])
+        self.assertEqual(self.facts["platforms"][0]["source"], ".github/workflows/release.yml")
+
+    def test_languages(self):
+        self.assertEqual(self.values("languages"), ["JavaScript", "TypeScript"])
+
+    def test_screenshots_found_and_node_modules_skipped(self):
+        self.assertEqual(self.values("screenshots"), ["docs/screenshot.png"])
+
+    def test_every_source_exists(self):
+        self.assertEqual(self.a.validate_facts(self.facts, self.repo), [])
+
+    def test_validate_reports_a_missing_source(self):
+        self.facts["name"]["source"] = "nope.json"
+        problems = self.a.validate_facts(self.facts, self.repo)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("nope.json", problems[0])
+
+    def test_cli_writes_json(self):
+        out = os.path.join(self.repo, "facts.json")
+        self.assertEqual(self.a.main([self.repo, "--out", out]), 0)
+        with open(out) as f:
+            self.assertEqual(json.load(f)["name"]["value"], "tidewatch")
+
+
+class AnalysePythonRepoTest(unittest.TestCase):
+    def setUp(self):
+        self.a = load("analyse_repo")
+        self.dir = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_pyproject_name_scripts_install(self):
+        write_tree(self.dir.name, PY_REPO)
+        facts = self.a.analyse(self.dir.name)
+        self.assertEqual(facts["name"], {"value": "pebblekit", "source": "pyproject.toml"})
+        self.assertEqual(facts["description"]["value"], "Small helpers for tidy data files.")
+        self.assertEqual(facts["license"]["value"], "Apache-2.0")
+        self.assertEqual([e["value"] for e in facts["commands"]], ["pebble"])
+        self.assertIn("pip install pebblekit", [e["value"] for e in facts["install"]])
+        self.assertEqual([e["value"] for e in facts["languages"]], ["Python"])
+
+    def test_no_manifest_falls_back_to_folder_name(self):
+        repo = os.path.join(self.dir.name, "quiet-otter")
+        os.makedirs(repo)
+        facts = self.a.analyse(repo)
+        self.assertEqual(facts["name"], {"value": "quiet-otter", "source": "."})
+        self.assertEqual(self.a.validate_facts(facts, repo), [])
+
+
+class TemplateTest(unittest.TestCase):
+    def setUp(self):
+        self.b = load("build_page")
+
+    def test_escapes_by_default(self):
+        self.assertEqual(self.b.render_template("<p>{{x}}</p>", {"x": "<b>&"}), "<p>&lt;b&gt;&amp;</p>")
+
+    def test_triple_braces_are_raw(self):
+        self.assertEqual(self.b.render_template("{{{x}}}", {"x": "<b>"}), "<b>")
+
+    def test_loops_over_lists_with_parent_lookup(self):
+        out = self.b.render_template("{{#items}}[{{name}}-{{sep}}]{{/items}}", {"items": [{"name": "a"}, {"name": "b"}], "sep": "s"})
+        self.assertEqual(out, "[a-s][b-s]")
+
+    def test_dotted_keys(self):
+        self.assertEqual(self.b.render_template("{{a.b}}", {"a": {"b": "x"}}), "x")
+
+    def test_falsy_section_is_skipped_and_inverted_shown(self):
+        tpl = "{{#on}}yes{{/on}}{{^on}}no{{/on}}"
+        self.assertEqual(self.b.render_template(tpl, {"on": []}), "no")
+        self.assertEqual(self.b.render_template(tpl, {"on": {"k": 1}}), "yes")
+
+    def test_missing_key_renders_empty(self):
+        self.assertEqual(self.b.render_template("a{{nope}}b", {}), "ab")
+
+
+def example_copy():
+    with open(EXAMPLE_COPY, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def example_images(copy):
+    """Every image path the copy points at."""
+    found = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in ("src", "poster", "video") and isinstance(v, str):
+                    found.append(v)
+                else:
+                    walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    walk(copy)
+    return found
+
+
+class BuildPageTest(unittest.TestCase):
+    def setUp(self):
+        self.b = load("build_page")
+        self.dir = tempfile.TemporaryDirectory()
+        self.out = os.path.join(self.dir.name, "landing")
+        self.repo = os.path.join(self.dir.name, "repo")
+        write_tree(self.repo, NODE_REPO)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def minimal(self):
+        return {
+            "name": "Tidewatch",
+            "tagline": "Log folders, minus the noise.",
+            "hero": {"headline": "Logs without the noise", "primary": {"label": "Install", "href": "#install"}},
+        }
+
+    def read_index(self):
+        with open(os.path.join(self.out, "index.html"), encoding="utf-8") as f:
+            return f.read()
+
+    def test_every_section_has_a_partial(self):
+        for name in self.b.SECTION_ORDER:
+            self.assertTrue(os.path.exists(os.path.join(TEMPLATE_DIR, "sections", f"{name}.html")), name)
+
+    def test_section_order_follows_the_page_structure(self):
+        self.assertEqual(self.b.SECTION_ORDER, [
+            "nav", "hero", "intro", "features", "walkthrough", "fullbleed",
+            "platforms", "callout", "showcase", "grid", "cta", "footer",
+        ])
+
+    def test_minimal_copy_builds_required_sections_only(self):
+        sections = self.b.build(self.minimal(), self.out)
+        self.assertEqual(sections, ["nav", "hero", "cta", "footer"])
+        html = self.read_index()
+        self.assertIn("Logs without the noise", html)
+        self.assertEqual(html.count('href="#install"'), 2, "hero and closing CTA share the primary button")
+        self.assertTrue(os.path.exists(os.path.join(self.out, "styles.css")))
+
+    def test_full_example_renders_every_section_in_order(self):
+        sections = self.b.build(example_copy(), self.out)
+        self.assertEqual(sections, self.b.SECTION_ORDER)
+        html = self.read_index()
+        positions = [html.index(f'data-section="{s}"') for s in sections]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_missing_headline_is_an_error(self):
+        copy = self.minimal()
+        del copy["hero"]["headline"]
+        with self.assertRaises(ValueError):
+            self.b.build(copy, self.out)
+
+    def test_missing_primary_button_is_an_error(self):
+        copy = self.minimal()
+        del copy["hero"]["primary"]
+        with self.assertRaises(ValueError):
+            self.b.build(copy, self.out)
+
+    def test_copy_is_escaped(self):
+        copy = self.minimal()
+        copy["hero"]["headline"] = "<script>x</script>"
+        self.b.build(copy, self.out)
+        html = self.read_index()
+        self.assertNotIn("<script>x", html)
+        self.assertIn("&lt;script&gt;x", html)
+
+    def test_meta_tags(self):
+        copy = self.minimal()
+        copy["hero"]["image"] = {"src": "img/hero.png", "alt": "Tidewatch window"}
+        self.b.build(copy, self.out)
+        html = self.read_index()
+        self.assertIn("<title>Tidewatch: Log folders, minus the noise.</title>", html)
+        self.assertIn('<meta name="description" content="Log folders, minus the noise.">', html)
+        self.assertIn('<meta property="og:image" content="img/hero.png">', html)
+
+    def test_accent_is_applied(self):
+        copy = self.minimal()
+        copy["theme"] = {"accent": "#6ee7b7"}
+        self.b.build(copy, self.out)
+        with open(os.path.join(self.out, "styles.css")) as f:
+            self.assertIn("--accent: #6ee7b7;", f.read())
+
+    def test_invalid_accent_is_rejected(self):
+        copy = self.minimal()
+        copy["theme"] = {"accent": "red;} body{display:none"}
+        with self.assertRaises(ValueError):
+            self.b.build(copy, self.out)
+
+    def test_page_is_self_contained(self):
+        self.b.build(example_copy(), self.out)
+        html = self.read_index()
+        self.assertNotRegex(html, r'<(script|link)[^>]+(src|href)="https?://', "no outside scripts or styles")
+        self.assertIn('<link rel="stylesheet" href="styles.css">', html)
+
+    def lint(self, copy, repo=None):
+        os.makedirs(self.out, exist_ok=True)
+        return self.b.lint(copy, self.out, repo)
+
+    def test_lint_clean_example_with_images(self):
+        copy = example_copy()
+        for src in example_images(copy):
+            write_tree(self.out, {src: TINY_PNG})
+        self.assertEqual(self.lint(copy, self.repo), [])
+
+    def test_lint_long_headline(self):
+        copy = self.minimal()
+        copy["hero"]["headline"] = "one two three four five six seven eight nine"
+        self.assertTrue(any("headline" in p for p in self.lint(copy)))
+
+    def test_lint_long_block(self):
+        copy = self.minimal()
+        copy["intro"] = {"title": "Why", "body": " ".join(["word"] * 70)}
+        self.assertTrue(any("intro.body" in p and "70 words" in p for p in self.lint(copy)))
+
+    def test_lint_banned_words(self):
+        copy = self.minimal()
+        copy["hero"]["lead"] = "A seamless, blazing fast watcher."
+        problems = self.lint(copy)
+        self.assertTrue(any("seamless" in p for p in problems))
+        self.assertTrue(any("blazing" in p for p in problems))
+
+    def test_lint_claim_without_source(self):
+        copy = self.minimal()
+        copy["features"] = {"title": "F", "items": [{"title": "Fast", "body": "Reads quickly."}]}
+        self.assertTrue(any("features.items[0]" in p and "source" in p for p in self.lint(copy)))
+
+    def test_lint_source_not_in_repo(self):
+        copy = self.minimal()
+        copy["features"] = {"title": "F", "items": [{"title": "Fast", "body": "Reads.", "source": "src/missing.ts:12"}]}
+        self.assertTrue(any("src/missing.ts" in p for p in self.lint(copy, self.repo)))
+
+    def test_lint_source_with_line_number_is_found(self):
+        copy = self.minimal()
+        copy["features"] = {"title": "F", "items": [{"title": "Fast", "body": "Reads.", "source": "README.md:7"}]}
+        self.assertEqual(self.lint(copy, self.repo), [])
+
+    def test_lint_missing_image(self):
+        copy = self.minimal()
+        copy["hero"]["image"] = {"src": "img/hero.png", "alt": "x"}
+        self.assertTrue(any("img/hero.png" in p for p in self.lint(copy)))
+
+    def test_lint_image_without_alt(self):
+        copy = self.minimal()
+        copy["hero"]["image"] = {"src": "img/hero.png"}
+        write_tree(self.out, {"img/hero.png": TINY_PNG})
+        self.assertTrue(any("alt" in p for p in self.lint(copy)))
+
+    def test_cli_strict_fails_on_problems(self):
+        path = os.path.join(self.dir.name, "copy.json")
+        copy = self.minimal()
+        copy["hero"]["lead"] = "A seamless watcher."
+        with open(path, "w") as f:
+            json.dump(copy, f)
+        self.assertEqual(self.b.main([path, "--out", self.out]), 0)
+        self.assertEqual(self.b.main([path, "--out", self.out, "--strict"]), 1)
+
+
+RENDER = os.path.join(SCRIPTS, "render.js")
+REVIEW = os.path.join(SCRIPTS, "review.js")
+
+
+@unittest.skipUnless(has_node(), "needs Node")
+class NodeScriptsTest(unittest.TestCase):
+    def test_scripts_parse(self):
+        for script in (RENDER, REVIEW, COMPARE):
+            r = run("node", "--check", script)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def choose(self, **opts):
+        code = f"console.log(JSON.stringify(require({json.dumps(RENDER)}).chooseRenderer({json.dumps(opts)})))"
+        r = run("node", "-e", code)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_playwright_is_the_default(self):
+        self.assertEqual(self.choose(gpu=True)["renderer"], "playwright")
+        self.assertEqual(self.choose(gpu=False)["renderer"], "playwright")
+
+    def test_sandom_only_when_requested_and_a_gpu_is_found(self):
+        self.assertEqual(self.choose(requested="sandom", gpu=True)["renderer"], "sandom")
+        fallback = self.choose(requested="sandom", gpu=False)
+        self.assertEqual(fallback["renderer"], "playwright")
+        self.assertIn("GPU", fallback["note"])
+
+    def test_unknown_renderer_is_an_error(self):
+        code = f"require({json.dumps(RENDER)}).chooseRenderer({{requested: 'canvas'}})"
+        self.assertNotEqual(run("node", "-e", code).returncode, 0)
+
+
+@unittest.skipUnless(has_playwright(), "needs Node and Playwright")
+class RenderTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.d = self.dir.name
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def page(self, name, body, meta=""):
+        path = os.path.join(self.d, name)
+        with open(path, "w") as f:
+            f.write(f"<!doctype html><html><head>{meta}</head><body style='margin:0;background:#123'>{body}</body></html>")
+        return path
+
+    def test_renders_png_at_size_and_scale(self):
+        src = self.page("a.html", "<h1 style='color:#fff'>Hello</h1>")
+        out = os.path.join(self.d, "a.png")
+        r = run("node", RENDER, src, "--out", out, "--width", "400", "--height", "300", "--scale", "2")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(png_size(out), (800, 600))
+        log = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertEqual(log["renderer"], "playwright")
+
+    def test_size_from_meta_tag(self):
+        src = self.page("b.html", "<p>x</p>", '<meta name="rexify:size" content="320x200">')
+        r = run("node", RENDER, src, "--out-dir", self.d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(png_size(os.path.join(self.d, "b.png")), (320, 200))
+
+    def test_sandom_without_gpu_falls_back_and_logs_it(self):
+        src = self.page("c.html", "<p>x</p>")
+        logfile = os.path.join(self.d, "render-log.jsonl")
+        r = run("node", RENDER, src, "--out-dir", self.d, "--width", "200", "--height", "100",
+                "--renderer", "sandom", "--log", logfile)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(self.d, "c.png")))
+        with open(logfile) as f:
+            entry = json.loads(f.read().strip().splitlines()[-1])
+        self.assertEqual(entry["renderer"], "playwright")
+        self.assertTrue(entry["note"])
+
+    def test_every_mockup_renders(self):
+        mockups = sorted(f for f in os.listdir(MOCKUPS_DIR) if f.endswith(".html"))
+        self.assertGreaterEqual(len(mockups), 7)
+        r = run("node", RENDER, *[os.path.join(MOCKUPS_DIR, m) for m in mockups], "--out-dir", self.d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for m in mockups:
+            out = os.path.join(self.d, m[:-5] + ".png")
+            w, h = png_size(out)
+            self.assertGreaterEqual(w, 300, m)
+            self.assertGreater(os.path.getsize(out), 4000, f"{m} looks blank")
+
+
+def solid_png(path, w, h, rgb, box=None, box_rgb=(255, 255, 255)):
+    """Write a w x h PNG of one colour, with an optional (x0, y0, x1, y1) box of another."""
+    import zlib
+    rows = []
+    for y in range(h):
+        row = bytearray([0])
+        for x in range(w):
+            inside = box and box[0] <= x < box[2] and box[1] <= y < box[3]
+            row += bytes(box_rgb if inside else rgb)
+        rows.append(bytes(row))
+
+    def chunk(kind, data):
+        body = kind + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+    data = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+    data += chunk(b"IDAT", zlib.compress(b"".join(rows))) + chunk(b"IEND", b"")
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+COMPARE = os.path.join(SCRIPTS, "compare.js")
+
+
+@unittest.skipUnless(has_playwright(), "needs Node and Playwright")
+class CompareTest(unittest.TestCase):
+    """The twin check: how far a mockup is from a real screenshot."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.d = self.dir.name
+        self.ref = os.path.join(self.d, "ref.png")
+        solid_png(self.ref, 100, 80, (16, 18, 15))
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def compare(self, candidate, *extra):
+        r = run("node", COMPARE, self.ref, candidate, *extra)
+        return r, json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else None
+
+    def test_identical_images_match(self):
+        same = os.path.join(self.d, "same.png")
+        solid_png(same, 100, 80, (16, 18, 15))
+        r, result = self.compare(same)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(result["mismatch"], 0)
+
+    def test_difference_is_measured_and_drawn(self):
+        other = os.path.join(self.d, "other.png")
+        solid_png(other, 100, 80, (16, 18, 15), box=(0, 0, 50, 40))  # a quarter differs
+        diff = os.path.join(self.d, "diff.png")
+        r, result = self.compare(other, "--threshold", "0.1", "--diff", diff)
+        self.assertEqual(r.returncode, 1, "a quarter off is over a 10% threshold")
+        self.assertAlmostEqual(result["mismatch"], 0.25, places=2)
+        self.assertEqual(png_size(diff), (100, 80))
+        r, _ = self.compare(other, "--threshold", "0.3")
+        self.assertEqual(r.returncode, 0)
+
+    def test_html_twin_is_rendered_at_the_reference_size(self):
+        twin = os.path.join(self.d, "twin.html")
+        with open(twin, "w") as f:
+            f.write("<!doctype html><body style='margin:0;background:rgb(16,18,15)'></body>")
+        r, result = self.compare(twin)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertLess(result["mismatch"], 0.01)
+
+    def test_size_mismatch_is_an_error(self):
+        small = os.path.join(self.d, "small.png")
+        solid_png(small, 50, 40, (16, 18, 15))
+        r, _ = self.compare(small)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("size", r.stderr)
+
+
+HAS_FFMPEG = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+
+
+@unittest.skipUnless(has_playwright() and HAS_FFMPEG, "needs Node, Playwright and ffmpeg")
+class LoopTest(unittest.TestCase):
+    """Loops come from a virtual clock: window.setT(t) per frame, then ffmpeg."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.d = self.dir.name
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def frames(self, video):
+        r = run("ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+                "-show_entries", "stream=nb_read_frames,width,height", "-of", "json", video)
+        return json.loads(r.stdout)["streams"][0]
+
+    def test_loop_from_set_t(self):
+        page = os.path.join(self.d, "spin.html")
+        with open(page, "w") as f:
+            f.write("<!doctype html><body style='margin:0;background:#000'><div id=b style='width:40px;height:40px;"
+                    "background:#6ee7b7;position:absolute'></div><script>window.setT=t=>{b.style.left=(t*100)+'px'}"
+                    "</script></body>")
+        r = run("node", RENDER, page, "--loop", "--duration", "1", "--fps", "12",
+                "--width", "320", "--height", "180", "--out-dir", self.d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        info = self.frames(os.path.join(self.d, "spin.mp4"))
+        self.assertEqual(int(info["nb_read_frames"]), 12)
+        self.assertEqual((info["width"], info["height"]), (320, 180))
+        self.assertEqual(png_size(os.path.join(self.d, "spin.poster.png")), (320, 180))
+
+    def test_loop_needs_set_t(self):
+        page = os.path.join(self.d, "still.html")
+        with open(page, "w") as f:
+            f.write("<!doctype html><body>still</body>")
+        r = run("node", RENDER, page, "--loop", "--duration", "1", "--out-dir", self.d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("setT", r.stderr)
+
+    def test_terminal_mockup_loops(self):
+        r = run("node", RENDER, os.path.join(MOCKUPS_DIR, "terminal.html"), "--loop", "--duration", "0.5",
+                "--fps", "12", "--out-dir", self.d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(int(self.frames(os.path.join(self.d, "terminal.mp4"))["nb_read_frames"]), 6)
+
+
+@unittest.skipUnless(has_playwright(), "needs Node and Playwright")
+class ReviewTest(unittest.TestCase):
+    def setUp(self):
+        self.b = load("build_page")
+        self.dir = tempfile.TemporaryDirectory()
+        self.out = os.path.join(self.dir.name, "landing")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def review(self):
+        shots = os.path.join(self.dir.name, "review")
+        r = run("node", REVIEW, os.path.join(self.out, "index.html"), "--out-dir", shots)
+        with open(os.path.join(shots, "review.json")) as f:
+            return r, json.load(f), shots
+
+    def test_example_page_passes_at_three_widths(self):
+        copy = example_copy()
+        for src in example_images(copy):
+            write_tree(self.out, {src: TINY_PNG})
+        self.b.build(copy, self.out)
+        r, report, shots = self.review()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(report["ok"], report)
+        self.assertEqual([w["width"] for w in report["widths"]], [1440, 1024, 390])
+        for w in report["widths"]:
+            self.assertTrue(os.path.exists(os.path.join(shots, w["screenshot"])))
+
+    def test_broken_image_is_reported(self):
+        copy = example_copy()
+        self.b.build(copy, self.out)  # no images written
+        r, report, _ = self.review()
+        self.assertEqual(r.returncode, 1)
+        self.assertFalse(report["ok"])
+        self.assertTrue(report["widths"][0]["brokenImages"])
+
+
+class MockupFilesTest(unittest.TestCase):
+    """Checks on the mockups that need no browser."""
+
+    NAMES = ["window", "terminal", "phone", "code-card", "glass-cards", "icon-capsule", "wallpaper"]
+
+    def read(self, name):
+        with open(os.path.join(MOCKUPS_DIR, f"{name}.html"), encoding="utf-8") as f:
+            return f.read()
+
+    def test_the_seven_mockups_exist(self):
+        for name in self.NAMES:
+            self.assertTrue(os.path.exists(os.path.join(MOCKUPS_DIR, f"{name}.html")), name)
+
+    def test_each_mockup_declares_its_render_size(self):
+        for name in self.NAMES:
+            self.assertRegex(self.read(name), r'<meta name="rexify:size" content="\d+x\d+">', name)
+
+    def test_each_mockup_marks_what_to_replace(self):
+        for name in self.NAMES:
+            self.assertIn("data-fill=", self.read(name), name)
+
+    def test_terminal_runs_on_a_virtual_clock(self):
+        text = self.read("terminal")
+        self.assertIn("window.setT", text)
+        self.assertNotRegex(text, r"setInterval|requestAnimationFrame|@keyframes", "no real-time animation")
+
+
+class SkillLayoutTest(unittest.TestCase):
+    def read(self, *parts):
+        with open(os.path.join(SKILL, *parts), encoding="utf-8") as f:
+            return f.read()
+
+    def frontmatter(self):
+        text = self.read("SKILL.md")
+        m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+        self.assertIsNotNone(m, "SKILL.md starts with frontmatter")
+        return m.group(1), text
+
+    def test_frontmatter(self):
+        fm, _ = self.frontmatter()
+        self.assertRegex(fm, r"(?m)^name: rexify$")
+        desc = re.search(r'(?m)^description: "(.+)"$', fm).group(1)
+        self.assertLess(len(desc), 1024)
+        self.assertIn("landing page", desc)
+        self.assertRegex(fm, r'(?m)^\s+version: "\d+\.\d+\.\d+"$')
+
+    def test_plugin_version_equals_skill_version(self):
+        manifest = os.path.join(os.path.dirname(SKILL), ".claude-plugin", "plugin.json")
+        if not os.path.exists(manifest):
+            self.skipTest("installed without its group folder; no plugin.json to compare")
+        fm, _ = self.frontmatter()
+        version = re.search(r'(?m)^\s+version: "([^"]+)"$', fm).group(1)
+        with open(manifest, encoding="utf-8") as f:
+            plugin = json.load(f)
+        self.assertEqual(plugin["version"], version)
+        self.assertIn("./rexify", plugin["skills"])
+
+    def test_changelog_has_the_version(self):
+        fm, _ = self.frontmatter()
+        version = re.search(r'(?m)^\s+version: "([^"]+)"$', fm).group(1)
+        self.assertIn(f"## [{version}]", self.read("CHANGELOG.md"))
+
+    def test_paths_named_in_skill_md_exist(self):
+        _, text = self.frontmatter()
+        paths = set(re.findall(r"`((?:scripts|references|assets)/[^`\s]+)`", text))
+        self.assertTrue(paths)
+        for p in paths:
+            self.assertTrue(os.path.exists(os.path.join(SKILL, p)), p)
+
+    def test_files_stay_readable(self):
+        for root, _, files in os.walk(SKILL):
+            for name in files:
+                if name.endswith((".md", ".py", ".js", ".html", ".css", ".json")):
+                    with open(os.path.join(root, name), encoding="utf-8") as f:
+                        self.assertLess(sum(1 for _ in f), 2000, name)
+
+    def test_assets_and_scripts_hold_no_borrowed_branding(self):
+        banned = re.compile(r"\b(rex|ghostty|superlogical|hashimoto)\b", re.I)
+        for top in ("assets", "scripts"):
+            for root, _, files in os.walk(os.path.join(SKILL, top)):
+                for name in files:
+                    with open(os.path.join(root, name), encoding="utf-8", errors="ignore") as f:
+                        m = banned.search(f.read())
+                    self.assertIsNone(m, f"{name}: {m and m.group(0)}")
+
+    def test_template_and_mockups_load_nothing_from_the_network(self):
+        for top in (TEMPLATE_DIR, MOCKUPS_DIR):
+            for root, _, files in os.walk(top):
+                for name in files:
+                    with open(os.path.join(root, name), encoding="utf-8") as f:
+                        text = f.read()
+                    self.assertNotRegex(text, r"(src|href)=\"https?://|url\(\s*['\"]?https?://|@import", name)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+// Review a built landing page the way a visitor would see it.
+//
+//   node review.js landing/index.html [--out-dir review/] [--widths 1440,1024,390]
+//
+// For each width: a full-page screenshot (review-<width>.png), and checks for images that
+// fail to load, images without alt text, and content wider than the window (sideways
+// scroll). Writes review.json and prints a one-line summary. Exit code 1 when any check
+// fails. Look at the screenshots too: contrast, rhythm and crops still need eyes.
+"use strict";
+const fs = require("fs");
+const path = require("path");
+
+function parseArgs(argv) {
+  const opts = { outDir: "review", widths: [1440, 1024, 390], files: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    const next = () => {
+      if (i + 1 >= argv.length) throw new Error(`${a} needs a value`);
+      return argv[++i];
+    };
+    if (a === "--out-dir") opts.outDir = next();
+    else if (a === "--widths") opts.widths = next().split(",").map(Number);
+    else if (a.startsWith("--")) throw new Error(`unknown option ${a}`);
+    else opts.files.push(a);
+  }
+  if (opts.files.length !== 1) throw new Error("give the page's index.html");
+  if (!fs.existsSync(opts.files[0])) throw new Error(`no such file: ${opts.files[0]}`);
+  if (!opts.widths.every((w) => w > 0)) throw new Error("--widths takes numbers, e.g. 1440,1024,390");
+  return opts;
+}
+
+// Runs in the page.
+async function inspect() {
+  for (const img of document.images) img.loading = "eager";
+  await Promise.all(Array.from(document.images).map((img) => (img.complete ? null : new Promise((r) => {
+    img.addEventListener("load", r, { once: true });
+    img.addEventListener("error", r, { once: true });
+  }))));
+  const brokenImages = Array.from(document.images)
+    .filter((img) => img.complete && img.naturalWidth === 0)
+    .map((img) => img.getAttribute("src"));
+  const missingAlt = Array.from(document.images)
+    .filter((img) => !img.hasAttribute("alt"))
+    .map((img) => img.getAttribute("src"));
+  // body hides sideways overflow; lift that to see whether anything sticks out.
+  const saved = document.body.style.overflowX;
+  document.body.style.overflowX = "visible";
+  const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+  document.body.style.overflowX = saved;
+  return { brokenImages, missingAlt, overflow };
+}
+
+async function main(argv) {
+  const opts = parseArgs(argv);
+  const file = path.resolve(opts.files[0]);
+  fs.mkdirSync(opts.outDir, { recursive: true });
+  const { chromium } = require("playwright");
+  const browser = await chromium.launch();
+  const report = { page: opts.files[0], ok: true, widths: [] };
+  try {
+    for (const width of opts.widths) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.goto("file://" + file, { waitUntil: "load" });
+      const found = await page.evaluate(inspect);
+      const screenshot = `review-${width}.png`;
+      await page.screenshot({ path: path.join(opts.outDir, screenshot), fullPage: true });
+      await page.close();
+      const ok = !found.brokenImages.length && !found.missingAlt.length && found.overflow <= 1;
+      report.widths.push({ width, screenshot, ok, ...found });
+      if (!ok) report.ok = false;
+    }
+  } finally {
+    await browser.close();
+  }
+  fs.writeFileSync(path.join(opts.outDir, "review.json"), JSON.stringify(report, null, 2) + "\n");
+  for (const w of report.widths) {
+    const issues = [];
+    if (w.brokenImages.length) issues.push(`${w.brokenImages.length} broken image(s): ${w.brokenImages.join(", ")}`);
+    if (w.missingAlt.length) issues.push(`${w.missingAlt.length} image(s) without alt`);
+    if (w.overflow > 1) issues.push(`${w.overflow}px wider than the window`);
+    console.log(`${w.width}px: ${issues.length ? issues.join("; ") : "ok"} (${w.screenshot})`);
+  }
+  return report.ok ? 0 : 1;
+}
+
+module.exports = { parseArgs };
+
+if (require.main === module) {
+  main(process.argv.slice(2)).then((code) => process.exit(code)).catch((err) => {
+    console.error(`review.js: ${err.message || err}`);
+    process.exit(2);
+  });
+}

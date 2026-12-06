@@ -52,6 +52,10 @@ image-styles-skills  (alias: image-styles)
   Skills for generating images in a variety of styles and applying visual styles or effects to existing image...
   skills: artwallbg, commentdrop
 
+web-skills  (alias: web)
+  Web skills: builds a launch-style landing page for a project from its own repository, with cited copy, orig...
+  skills: rexify
+
 Install a group:  aiskills install --group <name|alias> --global --agent <agent>
 ```
 

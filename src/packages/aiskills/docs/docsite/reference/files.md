@@ -66,7 +66,7 @@ Written when the package is built, and copied to the install folder.
     "scrolls-setup": "scrolls/scrolls-setup"
   },
   "extras": ["scrolls/README.md", "scrolls/.claude-plugin/plugin.json"],
-  "ignored": ["development/meta/", "development/repo-related/meta/", "development/review/meta/", "diagrams/meta/", "docs/meta/", "image-styles/meta/", "newsletters/meta/", "newsletters/newsletter-ai/", "personas/meta/", "productivity/meeting-agenda/meta/screenshots/", "productivity/meta/", "scrolls/meta/", "stata/meta/", "video-related/meta/"]
+  "ignored": ["development/meta/", "development/repo-related/meta/", "development/review/meta/", "diagrams/meta/", "docs/meta/", "image-styles/meta/", "newsletters/meta/", "newsletters/newsletter-ai/", "personas/meta/", "productivity/meeting-agenda/meta/screenshots/", "productivity/meta/", "scrolls/meta/", "stata/meta/", "video-related/meta/", "web/meta/"]
 }
 ```
 

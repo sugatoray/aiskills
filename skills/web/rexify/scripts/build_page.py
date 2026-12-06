@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Assemble the landing page from a copy file and the bundled template.
+
+Usage:
+    python3 build_page.py copy.json --out landing/ [--repo PATH] [--strict]
+
+Writes landing/index.html and landing/styles.css, then lints the copy: headline
+length, block length, filler words, claims without a `source` in the repo,
+missing images and missing alt text. Problems are printed; with --strict the
+exit code is 1 when there are any. Images are not made here: render the mockups
+into landing/img/ with render.js first (or after, then build again).
+
+The copy format is in references/copy-format.md; a full example is
+assets/examples/copy.example.json. Standard library only.
+"""
+import argparse
+import copy as copymod
+import html
+import json
+import os
+import re
+import sys
+
+SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEMPLATE_DIR = os.path.join(SKILL, "assets", "template")
+
+SECTION_ORDER = [
+    "nav", "hero", "intro", "features", "walkthrough", "fullbleed",
+    "platforms", "callout", "showcase", "grid", "cta", "footer",
+]
+ALWAYS = {"nav", "hero", "cta", "footer"}
+CLAIM_LISTS = [("features", "items"), ("walkthrough", "steps"), ("showcase", "items"),
+               ("grid", "highlights"), ("grid", "items")]
+TEXT_KEYS = ("body", "lead")
+MAX_HEADLINE_WORDS = 8
+MAX_BLOCK_WORDS = 60
+BANNED = ("seamless", "seamlessly", "blazing", "revolutionary", "cutting-edge", "game-changing",
+          "game changer", "next-generation", "next-gen", "world-class", "best-in-class",
+          "supercharge", "unleash", "effortless", "effortlessly", "robust", "leverage")
+HEX_COLOUR = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+THEME_VARS = {"accent": "--accent", "accent_text": "--accent-ink", "background": "--bg"}
+
+
+# ---------------------------------------------------------------- template --
+TAG = re.compile(r"\{\{\{\s*([\w.]+)\s*\}\}\}|\{\{([#^/]?)\s*([\w.]+)\s*\}\}")
+
+
+def lookup(stack, key):
+    if key == ".":
+        return stack[-1]
+    parts = key.split(".")
+    for ctx in reversed(stack):
+        if isinstance(ctx, dict) and parts[0] in ctx:
+            val = ctx[parts[0]]
+            for p in parts[1:]:
+                val = val.get(p) if isinstance(val, dict) else None
+            return val
+    return None
+
+
+def to_text(val):
+    if val is None or val is False:
+        return ""
+    return str(val)
+
+
+def find_close(tpl, name, start):
+    """Index of the matching {{/name}} and the end of that tag."""
+    depth = 1
+    for m in TAG.finditer(tpl, start):
+        if m.group(3) != name:
+            continue
+        if m.group(2) in "#^" and m.group(2):
+            depth += 1
+        elif m.group(2) == "/":
+            depth -= 1
+            if depth == 0:
+                return m.start(), m.end()
+    raise ValueError(f"template: no closing tag for {{{{#{name}}}}}")
+
+
+def render(tpl, stack):
+    out, pos = [], 0
+    while True:
+        m = TAG.search(tpl, pos)
+        if not m:
+            out.append(tpl[pos:])
+            return "".join(out)
+        out.append(tpl[pos:m.start()])
+        raw_key, kind, key = m.group(1), m.group(2), m.group(3)
+        if raw_key:
+            out.append(to_text(lookup(stack, raw_key)))
+            pos = m.end()
+        elif kind in ("#", "^"):
+            close_start, close_end = find_close(tpl, key, m.end())
+            inner = tpl[m.end():close_start]
+            val = lookup(stack, key)
+            if kind == "^":
+                if not val:
+                    out.append(render(inner, stack))
+            elif isinstance(val, list):
+                for item in val:
+                    out.append(render(inner, stack + [item]))
+            elif val:
+                out.append(render(inner, stack + [val]))
+            pos = close_end
+        elif kind == "/":
+            raise ValueError(f"template: stray closing tag {{{{/{key}}}}}")
+        else:
+            out.append(html.escape(to_text(lookup(stack, key)), quote=True))
+            pos = m.end()
+
+
+def render_template(tpl, ctx):
+    """Tiny Mustache: {{x}} escaped, {{{x}}} raw, {{#x}}..{{/x}} loop/if, {{^x}}..{{/x}} if-not."""
+    return render(tpl, [ctx])
+
+
+# ------------------------------------------------------------------- build --
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def require(copy):
+    hero = copy.get("hero") or {}
+    missing = []
+    if not copy.get("name"):
+        missing.append("name")
+    if not hero.get("headline"):
+        missing.append("hero.headline")
+    primary = hero.get("primary") or {}
+    if not (primary.get("label") and primary.get("href")):
+        missing.append("hero.primary (label and href)")
+    if missing:
+        raise ValueError("copy is missing: " + ", ".join(missing))
+
+
+def theme_css(theme):
+    lines = []
+    for key, value in (theme or {}).items():
+        if key not in THEME_VARS:
+            raise ValueError(f"theme.{key}: unknown setting (use {', '.join(THEME_VARS)})")
+        if not isinstance(value, str) or not HEX_COLOUR.match(value):
+            raise ValueError(f"theme.{key}: use a hex colour such as #6ee7b7")
+        lines.append(f"  {THEME_VARS[key]}: {value};")
+    return ":root {\n" + "\n".join(lines) + "\n}\n" if lines else ""
+
+
+def context(copy):
+    ctx = copymod.deepcopy(copy)
+    hero = ctx["hero"]
+    ctx.setdefault("nav", {})
+    ctx["cta"] = dict(ctx.get("cta") or {})
+    ctx["cta"].setdefault("title", hero["headline"])
+    ctx["cta"]["primary"] = hero["primary"]
+    ctx["cta"]["secondary"] = hero.get("secondary")
+    ctx["footer"] = dict(ctx.get("footer") or {})
+    ctx["footer"].setdefault("maker", ctx["name"])
+    image = hero.get("image") or {}
+    ctx["og_image"] = image.get("src")
+    ctx["page_title"] = f"{ctx['name']}: {ctx['tagline']}" if ctx.get("tagline") else ctx["name"]
+    ctx["page_description"] = ctx.get("tagline") or hero.get("lead") or ""
+    return ctx
+
+
+def build(copy, out_dir, template_dir=TEMPLATE_DIR):
+    """Write index.html and styles.css; return the sections rendered, in order."""
+    require(copy)
+    extra_css = theme_css(copy.get("theme"))
+    ctx = context(copy)
+    sections, parts = [], []
+    for name in SECTION_ORDER:
+        if name not in ALWAYS and not copy.get(name):
+            continue
+        partial = read(os.path.join(template_dir, "sections", f"{name}.html"))
+        parts.append(render_template(partial, ctx).strip())
+        sections.append(name)
+    ctx["sections"] = "\n\n".join(parts)
+    page = render_template(read(os.path.join(template_dir, "index.html")), ctx)
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page)
+    css = read(os.path.join(template_dir, "tokens.css")) + "\n" + read(os.path.join(template_dir, "page.css"))
+    if extra_css:
+        css += "\n/* theme from copy.json */\n" + extra_css
+    with open(os.path.join(out_dir, "styles.css"), "w", encoding="utf-8") as f:
+        f.write(css)
+    return sections
+
+
+# -------------------------------------------------------------------- lint --
+def walk(node, path=""):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            yield from walk(v, f"{path}.{k}" if path else k)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from walk(v, f"{path}[{i}]")
+    else:
+        yield path, node
+
+
+def images(node, path=""):
+    if isinstance(node, dict):
+        if "src" in node:
+            yield path, node
+        for k, v in node.items():
+            if isinstance(v, (dict, list)):
+                yield from images(v, f"{path}.{k}" if path else k)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from images(v, f"{path}[{i}]")
+
+
+def words(text):
+    return len(re.findall(r"\S+", text))
+
+
+def lint(copy, out_dir, repo=None):
+    problems = []
+    headline = (copy.get("hero") or {}).get("headline") or ""
+    n = words(headline)
+    if n > MAX_HEADLINE_WORDS:
+        problems.append(f"hero.headline: {n} words (keep it to {MAX_HEADLINE_WORDS} or fewer)")
+    for path, value in walk(copy):
+        if not isinstance(value, str):
+            continue
+        leaf = path.rsplit(".", 1)[-1]
+        if leaf in TEXT_KEYS and words(value) > MAX_BLOCK_WORDS:
+            problems.append(f"{path}: {words(value)} words (aim for about 40, at most {MAX_BLOCK_WORDS})")
+        low = value.lower()
+        for word in BANNED:
+            if re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", low):
+                problems.append(f"{path}: avoid \"{word}\"; say what it does instead")
+    for section, key in CLAIM_LISTS:
+        for i, item in enumerate((copy.get(section) or {}).get(key) or []):
+            where = f"{section}.{key}[{i}]"
+            source = item.get("source") if isinstance(item, dict) else None
+            if not source:
+                problems.append(f"{where}: no source; name the repo file that backs this claim")
+            elif repo and not os.path.exists(os.path.join(repo, re.split(r"[:#]", source, maxsplit=1)[0])):
+                problems.append(f"{where}: source {source} not found in the repo")
+    for path, img in images(copy):
+        for key in ("src", "poster", "video"):
+            src = img.get(key)
+            if not src:
+                continue
+            if re.match(r"^[a-z]+://", src) or src.startswith("//"):
+                problems.append(f"{path}.{key}: {src} is remote; keep images in the page folder")
+            elif not os.path.exists(os.path.join(out_dir, src)):
+                problems.append(f"{path}.{key}: {src} not found in {out_dir}")
+        if "alt" not in img:
+            problems.append(f"{path}: no alt text (use \"\" only for decoration)")
+    return problems
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("copy", help="copy.json")
+    p.add_argument("--out", required=True, help="output folder (index.html, styles.css)")
+    p.add_argument("--repo", help="repository the claims' sources are checked against")
+    p.add_argument("--strict", action="store_true", help="exit 1 when the lint finds problems")
+    args = p.parse_args(argv)
+    with open(args.copy, encoding="utf-8") as f:
+        copy = json.load(f)
+    try:
+        sections = build(copy, args.out)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    print(f"wrote {os.path.join(args.out, 'index.html')}: {', '.join(sections)}")
+    problems = lint(copy, args.out, args.repo)
+    for problem in problems:
+        print(f"lint: {problem}")
+    if not problems:
+        print("lint: clean")
+    return 1 if (problems and args.strict) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

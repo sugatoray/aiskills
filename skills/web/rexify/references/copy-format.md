@@ -1,0 +1,58 @@
+# copy.json
+
+One JSON file holds every word and image path on the page. `build_page.py` renders it with
+the template; nothing else is needed. See `../assets/examples/copy.example.json` for a full,
+fictional example.
+
+## Required
+
+- `name`: the project name.
+- `hero.headline`: eight words or fewer.
+- `hero.primary`: `{"label", "href"}`, usually `{"label": "Install", "href": "#install"}`.
+
+## Top level
+
+| Key | Type | Notes |
+| --- | --- | --- |
+| `name` | string | Used in the title, nav and alt text. |
+| `tagline` | string | Page title is `Name: tagline`; also the meta description when `hero.lead` is absent. |
+| `theme` | object | `accent`, `accent_text`, `background`, each a hex colour. Bad values stop the build. |
+| `og_image` | string | Social card image; defaults to the hero image. |
+
+## Shapes used throughout
+
+- Link: `{"label": "Docs", "href": "https://..."}`.
+- Image: `{"src": "img/hero.png", "alt": "What the image shows"}`. Use `"alt": ""` only for
+  pure decoration (backdrops, capsules). `src` paths are relative to the output folder.
+- Media tile (intro): an image plus an optional `"video": "video/name.mp4"`; the image is the poster.
+- Claim: `{"title", "body", "source"}` where `source` is a repo-relative file, with no
+  line numbers. Claims live in `features.items`, `walkthrough.steps`, `showcase.items`,
+  `grid.highlights` and `grid.items`.
+
+## Sections
+
+- `nav`: `logo` (image), `links` (links), `button` (link).
+- `hero`: `headline`, `lead`, `primary`, `secondary`, `platforms` (list of `{"label", "href"?}`),
+  `backdrop`, `image`, `device` (images).
+- `intro`: `title`, `body`, `media` (media tiles).
+- `features`: `title`, `lead`, `items` (claims), `link`.
+- `walkthrough`: `id`, `title`, `lead`, `steps` (claims with `code` instead of `body`),
+  `diagram` (image), `links`.
+- `fullbleed`: `image`.
+- `platforms`: `title`, `lead`, `groups` (`{"title", "items": [{"label", "href"?}]}`), `image`.
+- `callout`: `lead`, `body`, `link`, `image`.
+- `showcase`: `items` (claims with `image`), `capsule` (image).
+- `grid`: `title`, `lead`, `highlights` (claims), `items` (claims).
+- `cta`: `title`, `icon` (image). Its buttons repeat the hero's.
+- `footer`: `maker`, `copyright`, `links`.
+
+## The lint
+
+`build_page.py --strict` exits 1 when it finds any of these:
+
+- a headline (hero or section title) over eight words;
+- a body or lead over sixty words (it says how many);
+- a filler word such as seamless, blazing, robust or leverage;
+- a claim with no `source`, a source that isn't in the repo (with `--repo`), or a source
+  with a line number;
+- an image path that doesn't exist in the output folder, or an image without `alt`.

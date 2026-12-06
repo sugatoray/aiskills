@@ -375,6 +375,16 @@ npx skills add sugatoray/aiskills --skill commentdrop
 
 For Claude Code, use `/plugin marketplace add sugatoray/aiskills` and `/plugin install image-styles-skills@sugatoray`. Choose one installation route.
 
+### 🌐 Web
+
+Skills for building web pages from a project's own material. `rexify` turns a repository into a launch-style landing page: cited copy, original mockups rendered with headless Chromium, optional looping videos, and one static page. See the [web guide](skills/web/README.md).
+
+```sh
+npx skills add sugatoray/aiskills --skill rexify
+```
+
+For Claude Code, use `/plugin marketplace add sugatoray/aiskills` and `/plugin install web-skills@sugatoray`. Choose one installation route.
+
 ## Working on this repository
 
 The skills in `skills/` can be linked into `.agents/skills/` and `.claude/skills/`, so agents working in this repository use the source directly: an edit to a skill takes effect without reinstalling it. The scrolls family and `create-issues-update-pr` are linked. To link more, or check the links:

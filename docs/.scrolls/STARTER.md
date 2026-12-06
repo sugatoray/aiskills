@@ -32,7 +32,7 @@ This root scroll set is a **router**. It holds what is repo-wide (cross-family c
 | development / review (`skills/development/review/`) | `src/skills/development/review/docs/.scrolls/` |
 | development / repo-related (`skills/development/repo-related/`) | `src/skills/development/repo-related/docs/.scrolls/` |
 
-Families without a scroll set yet (diagrams, docs, newsletters, personas, stata) are recorded here until one is set up. A new scroll set gets a row in this table.
+Families without a scroll set yet (diagrams, docs, newsletters, personas, stata, web) are recorded here until one is set up. A new scroll set gets a row in this table.
 
 ## Development strategy
 
@@ -41,7 +41,7 @@ Families without a scroll set yet (diagrams, docs, newsletters, personas, stata)
 ## Quick orientation
 **aiskills** is a collection of agent skills, mostly Markdown plus some Python and shell, published to Claude Code through a plugin marketplace and to npm as a package.
 
-- **`skills/<group>/<skill>/`** holds the skills themselves: a `SKILL.md` and optional `scripts/`, `assets/`, `tests/` and `meta/`. The groups are development, diagrams, docs, image-styles, newsletters, personas, productivity, scrolls, stata and video-related.
+- **`skills/<group>/<skill>/`** holds the skills themselves: a `SKILL.md` and optional `scripts/`, `assets/`, `tests/` and `meta/`. The groups are development, diagrams, docs, image-styles, newsletters, personas, productivity, scrolls, stata, video-related and web.
 - **`.claude-plugin/marketplace.json`** registers the skills as Claude Code plugins.
 - **`src/`** holds per-family working memory, with its own scrolls under `src/skills/scrolls/`, `src/skills/development/review/`, `src/skills/development/repo-related/`, `src/skills/productivity/`, `src/skills/video-related/`, `src/skills/image-styles/` and `src/packages/aiskills/`. The npm package `@sugatoray-ai/aiskills` lives in `src/packages/aiskills`; its release steps are in `src/packages/aiskills/docs/meta/MAINTAINERS.md`.
 - **`scripts/`** and the root **`Makefile`** hold repository maintenance. Run `make help` for the targets, for example `make link-skills SKILL=<path>`, which symlinks skills into `.agents/skills/` and `.claude/skills/`.

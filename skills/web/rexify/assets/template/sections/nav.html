@@ -1,0 +1,9 @@
+<header class="nav" data-section="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="#top">{{#nav.logo}}<img src="{{src}}" alt="{{alt}}" width="24" height="24">{{/nav.logo}}<span>{{name}}</span></a>
+    <nav class="nav__links" aria-label="Main">
+      {{#nav.links}}<a href="{{href}}">{{label}}</a>{{/nav.links}}
+      {{#nav.button}}<a class="btn btn--small btn--primary" href="{{href}}">{{label}}</a>{{/nav.button}}
+    </nav>
+  </div>
+</header>

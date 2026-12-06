@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- rexify mockup: three frosted cards floating over a blurred colour field, for a
+     feature trio or a set of panels. Replace each data-fill card with a real feature. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="1600x900">
+<title>glass cards mockup</title>
+<style>
+  :root {
+    --bg: #0f110f; --panel: #1b1f1b; --panel-2: #232823; --line: rgba(236,240,232,.10);
+    --text: #eceee8; --muted: #9aa198; --accent: #8bd5a0; --accent-ink: #0b130d;
+    --font-sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --glass-fill: rgba(255,255,255,.06); --glass-line: rgba(255,255,255,.14);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: var(--bg); overflow: hidden; display: grid; place-items: center;
+         font-family: var(--font-sans); color: var(--text); position: relative; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .8; }
+  .b1 { width: 620px; height: 620px; left: 8%; top: 10%; background: #2f7a52; }
+  .b2 { width: 520px; height: 520px; right: 10%; bottom: 4%; background: #3b5c8f; }
+  .b3 { width: 360px; height: 360px; left: 45%; top: 0; background: #8a6a2f; }
+  .row { position: relative; display: grid; grid-template-columns: repeat(3, 340px); gap: 32px; }
+  .card { height: 420px; padding: 30px; border-radius: 24px; background: var(--glass-fill);
+          border: 1px solid var(--glass-line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+          display: grid; align-content: end; gap: 10px; }
+  .card:nth-child(2) { transform: translateY(-36px); }
+  .card i { width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,.16);
+            margin-bottom: auto; display: block; }
+  .card b { font-size: 24px; letter-spacing: -.01em; }
+  .card span { color: #c9cec6; font-size: 16px; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="row">
+    <div class="card" data-fill="card-1"><i></i><b>First feature</b><span>One line on what it does.</span></div>
+    <div class="card" data-fill="card-2"><i></i><b>Second feature</b><span>One line on what it does.</span></div>
+    <div class="card" data-fill="card-3"><i></i><b>Third feature</b><span>One line on what it does.</span></div>
+  </div>
+</body>
+</html>

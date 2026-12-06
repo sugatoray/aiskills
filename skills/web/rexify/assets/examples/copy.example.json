@@ -1,0 +1,103 @@
+{
+  "name": "Tidewatch",
+  "tagline": "Log folders, minus the noise.",
+  "theme": {"accent": "#6ee7b7"},
+  "nav": {
+    "links": [
+      {"label": "Docs", "href": "https://example.com/tidewatch/docs"},
+      {"label": "Changelog", "href": "https://example.com/tidewatch/changelog"}
+    ],
+    "button": {"label": "Install", "href": "#install"}
+  },
+  "hero": {
+    "headline": "Every log line that matters",
+    "lead": "Tidewatch follows log folders and shows only the lines you care about.",
+    "primary": {"label": "Install", "href": "#install"},
+    "secondary": {"label": "Docs", "href": "https://example.com/tidewatch/docs"},
+    "platforms": [{"label": "macOS"}, {"label": "Linux"}, {"label": "Windows"}],
+    "backdrop": {"src": "img/wallpaper.png", "alt": ""},
+    "image": {"src": "img/hero.png", "alt": "Tidewatch streaming matched lines in a terminal window"},
+    "device": {"src": "img/phone.png", "alt": "Tidewatch alerts on a phone"}
+  },
+  "intro": {
+    "title": "Watch folders, not files",
+    "body": "Point Tidewatch at a folder and it follows every log inside it. Matching lines stream to one place, so you stop tailing five terminals at once.",
+    "media": [
+      {"src": "img/intro-watch.png", "alt": "Lines from three log files merged into one stream"},
+      {"src": "img/intro-replay.png", "alt": "A saved log replayed with matches highlighted", "video": "video/intro-replay.mp4"}
+    ]
+  },
+  "features": {
+    "title": "Two commands do most of the work",
+    "lead": "Everything starts from watch or replay.",
+    "items": [
+      {"title": "watch", "body": "Follows a folder of logs and streams the lines that match your pattern as they are written.", "source": "README.md"},
+      {"title": "replay", "body": "Plays an old log file back through the same filters, so you can test a pattern before you rely on it.", "source": "README.md"}
+    ],
+    "link": {"label": "Read the usage guide", "href": "https://example.com/tidewatch/docs/usage"}
+  },
+  "walkthrough": {
+    "id": "install",
+    "title": "From install to first match",
+    "lead": "Three commands, straight from the README.",
+    "steps": [
+      {"title": "Install the command line tool", "code": "npm install -g tidewatch", "source": "package.json"},
+      {"title": "Watch a folder for errors", "code": "tidewatch watch ./logs --match error", "source": "README.md"},
+      {"title": "Replay a saved log", "code": "tidewatch replay ./logs/app.log", "source": "README.md"}
+    ],
+    "diagram": {"src": "img/flow.png", "alt": "Log files flow into Tidewatch, which filters them into one stream"},
+    "links": [
+      {"label": "CLI reference", "href": "https://example.com/tidewatch/docs/cli"},
+      {"label": "Patterns", "href": "https://example.com/tidewatch/docs/patterns"}
+    ]
+  },
+  "fullbleed": {"image": {"src": "img/wide.png", "alt": "Tidewatch running beside an editor on a wide screen"}},
+  "platforms": {
+    "title": "Runs where your logs are",
+    "lead": "Release builds are made for three systems.",
+    "groups": [
+      {"title": "Release builds", "items": [{"label": "macOS"}, {"label": "Linux"}, {"label": "Windows"}]},
+      {"title": "Requires", "items": [{"label": "Node 20 or later"}]}
+    ],
+    "image": {"src": "img/devices.png", "alt": ""}
+  },
+  "callout": {
+    "lead": "Small, readable and MIT licensed.",
+    "body": "Tidewatch is one command with no service to run. Read the source, change it, ship it with your own tools.",
+    "link": {"label": "Browse the source", "href": "https://example.com/tidewatch"},
+    "image": {"src": "img/code.png", "alt": "The Tidewatch command entry point"}
+  },
+  "showcase": {
+    "items": [
+      {"title": "Every folder, one stream", "body": "New files in a watched folder join the stream as soon as they appear.", "image": {"src": "img/stream.png", "alt": "A merged stream of log lines"}, "source": "README.md"},
+      {"title": "Test before you trust", "body": "Replay yesterday's log to see exactly what a pattern would have caught.", "image": {"src": "img/replay.png", "alt": "Replay output with matches marked"}, "source": "README.md"}
+    ],
+    "capsule": {"src": "img/capsule.png", "alt": ""}
+  },
+  "grid": {
+    "title": "The details",
+    "lead": "Small choices that keep it out of your way.",
+    "highlights": [
+      {"title": "Global install", "body": "One npm install puts the tidewatch command on your path.", "source": "package.json"},
+      {"title": "Plain patterns", "body": "Match on a word such as error, with no query language to learn.", "source": "README.md"}
+    ],
+    "items": [
+      {"title": "Folders", "body": "Watch a whole folder, not one file.", "source": "README.md"},
+      {"title": "Replay", "body": "Run any saved log back through a pattern.", "source": "README.md"},
+      {"title": "One command", "body": "Everything lives under tidewatch.", "source": "package.json"},
+      {"title": "Node 20", "body": "Runs on any machine with Node 20.", "source": "README.md"},
+      {"title": "MIT", "body": "Use and change it freely.", "source": "package.json"},
+      {"title": "Three systems", "body": "Release builds for macOS, Linux and Windows.", "source": ".github/workflows/release.yml"}
+    ]
+  },
+  "cta": {"title": "Start watching", "icon": {"src": "img/icon.png", "alt": "Tidewatch icon"}},
+  "footer": {
+    "maker": "Tidewatch contributors",
+    "copyright": "© 2026 Tidewatch contributors",
+    "links": [
+      {"label": "Changelog", "href": "https://example.com/tidewatch/changelog"},
+      {"label": "Press kit", "href": "https://example.com/tidewatch/press"},
+      {"label": "Privacy", "href": "https://example.com/tidewatch/privacy"}
+    ]
+  }
+}

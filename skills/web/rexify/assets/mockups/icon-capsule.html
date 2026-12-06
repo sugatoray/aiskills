@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- rexify mockup: an app icon in a soft rounded capsule, for the nav, a callout or a
+     social card. Replace the data-fill glyph with the project's own icon (an <img> or
+     inline SVG) or its initials. Never use another project's icon. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="1024x1024">
+<title>icon capsule mockup</title>
+<style>
+  :root {
+    --bg: #0f110f; --panel: #1b1f1b; --panel-2: #232823; --line: rgba(236,240,232,.10);
+    --text: #eceee8; --muted: #9aa198; --accent: #8bd5a0; --accent-ink: #0b130d;
+    --font-sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --glass-fill: rgba(255,255,255,.06); --glass-line: rgba(255,255,255,.14);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: radial-gradient(70% 70% at 50% 40%, #233026 0%, var(--bg) 75%);
+         display: grid; place-items: center; font-family: var(--font-sans); }
+  .icon { width: 560px; height: 560px; border-radius: 128px; display: grid; place-items: center;
+          background: linear-gradient(150deg, #2a3a2e 0%, #121612 100%);
+          box-shadow: 0 60px 140px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.12),
+                      inset 0 0 0 1px rgba(255,255,255,.08); }
+  .glyph { font-size: 240px; font-weight: 700; letter-spacing: -.06em; color: var(--accent);
+           text-shadow: 0 0 60px rgba(139,213,160,.35); }
+</style>
+</head>
+<body>
+  <div class="icon"><span class="glyph" data-fill="glyph">Ex</span></div>
+</body>
+</html>

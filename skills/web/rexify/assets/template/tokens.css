@@ -1,0 +1,59 @@
+/* rexify design tokens. Shared by the page (page.css) and the mockups.
+   Change these, or set "theme" in copy.json, to restyle everything at once. */
+:root {
+  /* surfaces: a near-black with a slight green cast, raised panels a step lighter */
+  --bg: #0f110f;
+  --bg-raised: #161916;
+  --panel: #1b1f1b;
+  --panel-2: #232823;
+  --line: rgba(236, 240, 232, 0.10);
+  --line-strong: rgba(236, 240, 232, 0.18);
+
+  /* text */
+  --text: #eceee8;
+  --muted: #9aa198;
+  --faint: #6b7269;
+
+  /* one accent, used for the primary button, links and focus */
+  --accent: #8bd5a0;
+  --accent-ink: #0b130d;
+
+  /* product imagery is often light: frames sit on the dark shell */
+  --frame-bg: #f6f6f3;
+
+  /* type: system stacks, nothing fetched */
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --size-hero: clamp(2.6rem, 6.2vw, 5.4rem);
+  --size-h2: clamp(1.8rem, 3.4vw, 2.8rem);
+  --size-h3: 1.15rem;
+  --size-body: 1.0625rem;
+  --size-small: 0.875rem;
+  --leading-tight: 1.04;
+  --leading-body: 1.6;
+  --tracking-tight: -0.035em;
+
+  /* space and shape */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --content: 1120px;
+  --prose: 640px;
+
+  /* depth */
+  --shadow-window: 0 40px 120px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --glass-fill: rgba(255, 255, 255, 0.06);
+  --glass-line: rgba(255, 255, 255, 0.14);
+  --glass-blur: 18px;
+}

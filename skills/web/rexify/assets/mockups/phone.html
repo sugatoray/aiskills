@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- rexify mockup: a phone frame for a mobile screen or a companion app.
+     Replace the data-fill screen content with the project's own screen, or put a real
+     screenshot in the .screen as an <img>. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="900x1200">
+<title>phone mockup</title>
+<style>
+  :root {
+    --bg: #0f110f; --panel: #1b1f1b; --panel-2: #232823; --line: rgba(236,240,232,.10);
+    --text: #eceee8; --muted: #9aa198; --accent: #8bd5a0; --accent-ink: #0b130d;
+    --font-sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --glass-fill: rgba(255,255,255,.06); --glass-line: rgba(255,255,255,.14);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: radial-gradient(90% 70% at 50% 20%, #2b3a2f 0%, var(--bg) 70%);
+         display: grid; place-items: center; font-family: var(--font-sans); color: var(--text); }
+  .phone { width: 420px; height: 860px; border-radius: 58px; padding: 14px; background: #050605;
+           box-shadow: 0 50px 120px rgba(0,0,0,.6), inset 0 0 0 2px #2c312c; }
+  .screen { width: 100%; height: 100%; border-radius: 46px; background: var(--panel); overflow: hidden;
+            display: grid; grid-template-rows: 54px auto 1fr; }
+  .notch { width: 120px; height: 30px; border-radius: 20px; background: #050605; margin: 12px auto 0; }
+  .head { padding: 18px 26px 8px; }
+  .head h1 { font-size: 30px; letter-spacing: -.02em; }
+  .head p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+  .list { padding: 12px 18px; display: grid; gap: 10px; align-content: start; }
+  .card { padding: 16px 18px; border-radius: 18px; background: var(--panel-2); border: 1px solid var(--line); }
+  .card b { display: block; font-size: 16px; }
+  .card span { color: var(--muted); font-size: 14px; }
+  .card.on { border-color: var(--accent); }
+</style>
+</head>
+<body>
+  <div class="phone"><div class="screen">
+    <div class="notch"></div>
+    <div class="head" data-fill="screen-title"><h1>Today</h1><p>Sample subtitle</p></div>
+    <div class="list" data-fill="screen-body">
+      <div class="card on"><b>First sample item</b><span>a short detail</span></div>
+      <div class="card"><b>Second sample item</b><span>a short detail</span></div>
+      <div class="card"><b>Third sample item</b><span>a short detail</span></div>
+    </div>
+  </div></div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<section class="hero" id="top" data-section="hero">
+  <div class="hero__copy">
+    <h1 class="hero__title">{{hero.headline}}</h1>
+    {{#hero.lead}}<p class="hero__lead">{{hero.lead}}</p>{{/hero.lead}}
+    <div class="buttons">
+      <a class="btn btn--primary" href="{{hero.primary.href}}">{{hero.primary.label}}</a>
+      {{#hero.secondary}}<a class="btn btn--ghost" href="{{href}}">{{label}}</a>{{/hero.secondary}}
+    </div>
+    <ul class="platform-row" aria-label="Platforms">{{#hero.platforms}}<li>{{#href}}<a href="{{href}}">{{label}}</a>{{/href}}{{^href}}{{label}}{{/href}}</li>{{/hero.platforms}}</ul>
+  </div>
+  {{#hero.image}}<figure class="hero__stage">
+    {{#hero.backdrop}}<img class="hero__backdrop" src="{{src}}" alt="{{alt}}">{{/hero.backdrop}}
+    <img class="hero__shot" src="{{hero.image.src}}" alt="{{hero.image.alt}}">
+    {{#hero.device}}<img class="hero__device" src="{{src}}" alt="{{alt}}">{{/hero.device}}
+  </figure>{{/hero.image}}
+</section>

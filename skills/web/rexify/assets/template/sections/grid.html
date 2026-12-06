@@ -1,0 +1,10 @@
+<section class="block grid" data-section="grid">
+  <div class="block__head">
+    <h2>{{grid.title}}</h2>
+    {{#grid.lead}}<p>{{grid.lead}}</p>{{/grid.lead}}
+  </div>
+  <div class="two-up">{{#grid.highlights}}<article class="card"><h3>{{title}}</h3><p>{{body}}</p></article>{{/grid.highlights}}</div>
+  <dl class="detail-grid">
+    {{#grid.items}}<div><dt>{{title}}</dt><dd>{{body}}</dd></div>{{/grid.items}}
+  </dl>
+</section>

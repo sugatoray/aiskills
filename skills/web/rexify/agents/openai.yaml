@@ -1,0 +1,6 @@
+interface:
+  display_name: "Rexify"
+  short_description: "Launch-style landing pages built from a repo"
+  default_prompt: "Use $rexify to build a landing page for this repository."
+policy:
+  allow_implicit_invocation: true
