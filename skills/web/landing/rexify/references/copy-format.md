@@ -48,7 +48,12 @@ counts both parts of the hero headline against the eight-word limit.
   `image` may carry a `video`, played on the stage with `src` as its poster. `backdrop` may
   carry `light`, a version of the wallpaper for light mode (`"light": "img/wallpaper-light.png"`);
   each mode then shows its own, and the lint checks that file too.
-- `intro`: `title`, `body`, `media` (media tiles).
+- `intro`: `title`, `body`, `media` (media tiles). `"relay": true` makes two video tiles take
+  turns instead of moving side by side: each plays once, then hands over, and a bridge
+  between them names the steps (each tile's `"step"`, e.g. "You type", "aiskills does"),
+  lighting the one playing and dimming the resting tile, which shows its poster. Put the
+  cause first and the effect second. With reduced motion nothing plays. The lint asks for
+  exactly two tiles, each with a `video` and a `step`.
 - `features`: `title`, `lead`, `items` (claims), `link`.
 - `walkthrough`: `id`, `title`, `lead`, `steps` (claims with `code` instead of `body`),
   `diagram` (image), `links`.

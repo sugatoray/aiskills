@@ -876,6 +876,122 @@ class ArtDirectionFixesTest(unittest.TestCase):
         self.assertRegex(phone, r"\.panels \.callout__art \{[^}]*object-fit: cover")
 
 
+def relay_copy():
+    copy = example_copy()
+    copy["intro"]["relay"] = True
+    copy["intro"]["media"] = [
+        {"src": "img/a.png", "alt": "A terminal", "video": "video/a.mp4", "step": "You type"},
+        {"src": "img/b.png", "alt": "What it does", "video": "video/b.mp4", "step": "It runs"},
+    ]
+    return copy
+
+
+class RelayTest(unittest.TestCase):
+    """intro.relay: two loops take turns instead of moving side by side, with a bridge
+    between them naming each step; the step playing is lit, the resting tile is dimmed."""
+
+    def setUp(self):
+        self.b = load("build_page")
+        self.dir = tempfile.TemporaryDirectory()
+        self.out = os.path.join(self.dir.name, "landing")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def intro(self, copy):
+        self.b.build(copy, self.out, layout="panels")
+        with open(os.path.join(self.out, "index.html"), encoding="utf-8") as f:
+            page = f.read()
+        return page[page.index('data-section="intro"'):page.index("</section>", page.index('data-section="intro"'))], page
+
+    def test_relay_row_has_a_bridge_with_the_steps(self):
+        intro, page = self.intro(relay_copy())
+        self.assertIn('class="media-row media-row--relay" data-relay', intro)
+        bridge = re.search(r'<ol class="relay"[^>]*>(.*?)</ol>', intro, re.S)
+        self.assertIsNotNone(bridge, "a bridge between the tiles")
+        self.assertEqual(re.findall(r"<li[^>]*data-step[^>]*>.*?<span class=\"relay__label\">(.*?)</span>", bridge.group(1)),
+                         ["You type", "It runs"])
+        self.assertLess(intro.index('src="video/a.mp4"'), intro.index('<ol class="relay"'))
+        self.assertLess(intro.index('<ol class="relay"'), intro.index('src="video/b.mp4"'), "the bridge sits between the tiles")
+
+    def test_relay_videos_wait_their_turn(self):
+        intro, page = self.intro(relay_copy())
+        for v in re.findall(r"<video[^>]*>", intro):
+            self.assertNotIn(" loop", v, "each plays once per turn")
+            self.assertNotIn(" autoplay", v, "the relay script starts them")
+            self.assertIn("muted", v)
+        self.assertIn("data-relay", page[page.index("<script", page.index('data-section="intro"')):])
+
+    def test_without_relay_the_row_is_unchanged(self):
+        intro, page = self.intro(example_copy())
+        self.assertNotIn("data-relay", page)
+        self.assertNotIn('class="relay"', intro)
+
+    def test_relay_is_linted(self):
+        copy = relay_copy()
+        del copy["intro"]["media"][1]["step"]
+        copy["intro"]["media"].append({"src": "img/c.png", "alt": "c"})
+        self.b.build(copy, self.out, layout="panels")
+        problems = [p for p in self.b.lint(copy, self.out) if "relay" in p]
+        self.assertTrue(any("two" in p for p in problems), problems)
+        copy = relay_copy()
+        del copy["intro"]["media"][1]["step"]
+        problems = [p for p in self.b.lint(copy, self.out) if "relay" in p]
+        self.assertTrue(any("step" in p for p in problems), problems)
+
+    def test_relay_is_styled(self):
+        with open(os.path.join(TEMPLATE_DIR, "page.css"), encoding="utf-8") as f:
+            css = f.read()
+        self.assertRegex(css, r"\.media-row--relay \{[^}]*grid-template-columns: 1fr auto 1fr")
+        self.assertRegex(css, r"\[data-active\]", "the step playing is lit")
+        self.assertRegex(css, r"@media \(max-width: 760px\)[\s\S]*\.media-row--relay")
+
+    @unittest.skipUnless(has_playwright() and shutil.which("ffmpeg"), "needs Playwright and ffmpeg")
+    def test_one_tile_moves_at_a_time(self):
+        copy = relay_copy()
+        for src in example_images(example_copy()):
+            write_tree(self.out, {src: TINY_PNG})
+        write_tree(self.out, {"img/a.png": TINY_PNG, "img/b.png": TINY_PNG})
+        os.makedirs(os.path.join(self.out, "video"), exist_ok=True)
+        for name in ("a", "b"):
+            r = run("ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=10:duration=1",
+                    "-pix_fmt", "yuv420p", "-c:v", "libvpx-vp9", os.path.join(self.out, "video", f"{name}.mp4"))
+            self.assertEqual(r.returncode, 0, r.stderr)
+        self.b.build(copy, self.out, layout="panels")
+        page = os.path.join(self.out, "index.html")
+        js = (
+            "const { chromium } = require('playwright');"
+            "(async () => { const b = await chromium.launch(); const out = {};"
+            " for (const motion of ['no-preference', 'reduce']) {"
+            "  const ctx = await b.newContext({ reducedMotion: motion, viewport: { width: 1200, height: 900 } });"
+            "  const p = await ctx.newPage(); const errors = []; p.on('pageerror', e => errors.push(String(e)));"
+            f"  await p.goto('file://' + {json.dumps(page)});"
+            "  await p.evaluate(() => document.querySelector('[data-relay]').scrollIntoView());"
+            "  const look = () => p.evaluate(() => ({"
+            "    playing: [...document.querySelectorAll('[data-relay] video')].map(v => !v.paused),"
+            "    tiles: [...document.querySelectorAll('[data-relay] .frame')].map(f => f.hasAttribute('data-active')),"
+            "    steps: [...document.querySelectorAll('[data-step]')].map(s => s.hasAttribute('data-active')) }));"
+            "  await p.waitForTimeout(400); const first = await look();"
+            "  await p.waitForTimeout(1400); const second = await look();"
+            "  out[motion] = { first, second, errors }; await ctx.close(); }"
+            " console.log(JSON.stringify(out)); await b.close(); })()"
+            ".catch(e => { console.error(e); process.exit(1); });"
+        )
+        r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout)
+        go = out["no-preference"]
+        self.assertEqual(go["errors"], [])
+        self.assertEqual(go["first"]["playing"], [True, False], "the first plays, the second waits")
+        self.assertEqual(go["first"]["steps"], [True, False])
+        self.assertEqual(go["first"]["tiles"], [True, False])
+        self.assertEqual(go["second"]["playing"], [False, True], "then it hands over")
+        self.assertEqual(go["second"]["steps"], [False, True])
+        still = out["reduce"]
+        self.assertEqual(still["second"]["playing"], [False, False], "reduced motion: nothing plays")
+        self.assertEqual(still["second"]["tiles"], [False, False], "and nothing is dimmed")
+
+
 PERSONA = os.path.join(SCRIPTS, "persona.py")
 ART_DIRECTION = os.path.join(SKILL, "references", "art-direction.md")
 

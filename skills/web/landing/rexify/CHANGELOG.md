@@ -51,6 +51,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   reduced motion, contrast) hold for any persona.
 - `flow.html`: one command told as a loop: typed, its parts bracketed, the package saved
   to one folder, the matched items filling it one by one, and each target registering.
+- `intro.relay`: two intro loops take turns, with a bridge between them naming each step;
+  the step playing is lit and fills as it plays, the resting tile dims to its poster, and
+  nothing plays with reduced motion.
 - `hero.backdrop.light`: a light-mode wallpaper for panels pages; each mode shows its own.
 - Two-tone headings: `hero.headline_dim` and `title_dim` on intro, features, walkthrough,
   platforms and grid, set in the muted colour; the headline lint counts both parts.

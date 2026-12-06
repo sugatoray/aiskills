@@ -115,8 +115,8 @@ node scripts/render.js landing/mockups/flow.html --at 8.4 --scale 2 --out landin
 ```
 
 Beside another moving tile (a terminal loop), the eye has two things to follow. Pair it
-with a still of the terminal (`--at` with its last frame) when the two sit side by side,
-or let it fill the panel alone.
+with a still of the terminal (`--at` with its last frame), let it fill the panel alone, or
+set `intro.relay` so the two take turns (`copy-format.md`).
 
 ## Cutouts for the 3D layer
 

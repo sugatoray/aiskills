@@ -196,6 +196,12 @@ def context(copy, depth=False, layout="stack", mode="dark", switch=True):
     ctx["footer"] = dict(ctx.get("footer") or {})
     ctx["footer"].setdefault("maker", ctx["name"])
     ctx["hero_icon"] = hero.get("icon") or ctx["cta"].get("icon")
+    intro = ctx.get("intro")
+    if isinstance(intro, dict) and intro.get("relay"):
+        # two loops that take turns, with a bridge naming each step between them
+        media = list(intro.get("media") or [])
+        intro["relay_first"], intro["relay_rest"] = media[:1], media[1:]
+        intro["relay_steps"] = [{"n": i + 1, "step": m.get("step", "")} for i, m in enumerate(media)]
     # A backdrop's light version gets its own key: "light" alone would also match the
     # page-wide light flag when the backdrop has none.
     backdrop = hero.get("backdrop")
@@ -310,6 +316,14 @@ def lint(copy, out_dir, repo=None):
                 problems.append(f"{where}: no source; name the repo file that backs this claim")
             elif repo and not os.path.exists(os.path.join(repo, re.split(r"[:#]", source, maxsplit=1)[0])):
                 problems.append(f"{where}: source {source} not found in the repo")
+    intro = copy.get("intro") or {}
+    if intro.get("relay"):
+        media = intro.get("media") or []
+        if len(media) != 2 or not all(m.get("video") for m in media):
+            problems.append("intro.relay: needs exactly two media tiles, each with a video")
+        for i, m in enumerate(media):
+            if not m.get("step"):
+                problems.append(f"intro.media[{i}]: a relay tile needs a step label (\"step\")")
     for path, img in images(copy):
         for key in ("src", "poster", "video", "light"):
             src = img.get(key)
