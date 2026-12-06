@@ -92,6 +92,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `scripts/persona.py`
 - `scripts/render.js`
 - `scripts/review.js`
+- `tests/test_options.py`
 - `tests/test_scripts.py`
 
 See also: [All skills](README.md) · [README](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/README.md) · [CHANGELOG](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/CHANGELOG.md) · [Skill groups](../concepts/skill-groups.md)

@@ -179,8 +179,10 @@ def fullbleed_context(fullbleed, depth):
     return fb
 
 
-def context(copy, depth=False, layout="stack", mode="dark", switch=True):
+def context(copy, depth=False, layout="stack", mode="dark", switch=True, mobile=True):
     ctx = copymod.deepcopy(copy)
+    if not mobile:
+        (ctx.get("hero") or {}).pop("device", None)
     ctx["depth"] = bool(depth)
     ctx["panels"] = layout == "panels"
     ctx["light"] = mode == "light"
@@ -225,10 +227,12 @@ def write_extras(out_dir, template_dir, names, wanted):
             os.remove(target)
 
 
-def build(copy, out_dir, template_dir=TEMPLATE_DIR, depth=False, layout="stack", mode="dark", switch=True):
+def build(copy, out_dir, template_dir=TEMPLATE_DIR, depth=False, layout="stack", mode="dark", switch=True,
+          mobile=True):
     """Write index.html and styles.css (depth.css and depth.js with depth=True, panels.css
     with layout="panels"); return the sections rendered, in order. A panels page carries a
-    dark/light switch in its nav unless switch=False."""
+    dark/light switch in its nav unless switch=False. mobile=False leaves hero.device out:
+    no phone pane, so a panels hero has two panes."""
     if layout not in LAYOUTS:
         raise ValueError(f"layout {layout!r}: use one of {', '.join(LAYOUTS)}")
     if mode not in MODES:
@@ -239,7 +243,7 @@ def build(copy, out_dir, template_dir=TEMPLATE_DIR, depth=False, layout="stack",
         raise ValueError("--layout panels gets its depth from images and video; build it without --depth")
     require(copy)
     extra_css = theme_css(copy.get("theme"))
-    ctx = context(copy, depth, layout, mode, switch)
+    ctx = context(copy, depth, layout, mode, switch, mobile)
     sections, parts = [], []
     for name in SECTION_ORDER:
         if name not in ALWAYS and not copy.get(name):
@@ -290,8 +294,11 @@ def words(text):
     return len(re.findall(r"\S+", text))
 
 
-def lint(copy, out_dir, repo=None):
+def lint(copy, out_dir, repo=None, mobile=True):
     problems = []
+    if not mobile and (copy.get("hero") or {}).get("device"):
+        copy = copymod.deepcopy(copy)
+        copy["hero"].pop("device")
     hero = copy.get("hero") or {}
     headline = " ".join(filter(None, [hero.get("headline"), hero.get("headline_dim")]))
     n = words(headline)
@@ -338,6 +345,15 @@ def lint(copy, out_dir, repo=None):
     return problems
 
 
+def truth(value):
+    low = value.strip().lower()
+    if low in ("true", "yes", "1", "on"):
+        return True
+    if low in ("false", "no", "0", "off"):
+        return False
+    raise argparse.ArgumentTypeError(f"{value!r}: use true or false")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("copy", help="copy.json")
@@ -352,12 +368,14 @@ def main(argv=None):
                    help="dark (default) or light; light needs --layout panels")
     p.add_argument("--no-switch", dest="switch", action="store_false",
                    help="leave out the dark/light switch a panels page puts in its nav")
+    p.add_argument("--mobile", type=truth, default=True, metavar="true|false",
+                   help="false leaves out the device demo (hero.device), for a project with no phone story")
     args = p.parse_args(argv)
     with open(args.copy, encoding="utf-8") as f:
         copy = json.load(f)
     try:
         sections = build(copy, args.out, depth=args.depth, layout=args.layout, mode=args.mode,
-                         switch=args.switch)
+                         switch=args.switch, mobile=args.mobile)
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
@@ -365,7 +383,7 @@ def main(argv=None):
     if args.layout == "panels":
         layer = f" (in {args.mode} panels: panels.css)"
     print(f"wrote {os.path.join(args.out, 'index.html')}: {', '.join(sections)}{layer}")
-    problems = lint(copy, args.out, args.repo)
+    problems = lint(copy, args.out, args.repo, mobile=args.mobile)
     for problem in problems:
         print(f"lint: {problem}")
     if not problems:

@@ -44,6 +44,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `--mode light` gives a white page with light copy panels. A switch in the nav lets the
   visitor flip between the two; the built mode is the default, the choice is kept for the
   next visit and applied before the page is drawn. `--no-switch` leaves it out.
+- `--mobile=false` leaves the device demo (`hero.device`) out of the page, and the lint
+  stops asking for its image: a project with nothing to show on a phone gets a two-pane
+  hero (pitch and stage).
 - `--persona` and `references/art-direction.md`: the page is designed as a persona. The
   default is a design lead who makes the product the hero, with decision rules and a
   review checklist; `scripts/persona.py` writes the brief to `landing/persona.md`. A

@@ -21,7 +21,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 
 ## Options
 
-`/rexify [PATH-TO-REPO] [--out landing/] [--sections ...] [--renderer playwright|sandom] [--loops] [--depth] [--layout stack|panels] [--mode dark|light] [--no-switch] [--persona NAME|FILE|ROLE]`
+`/rexify [PATH-TO-REPO] [--out landing/] [--sections ...] [--renderer playwright|sandom] [--loops] [--depth] [--layout stack|panels] [--mode dark|light] [--no-switch] [--mobile=false] [--persona NAME|FILE|ROLE]`
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 | `--layout` | `stack` | `panels`: a page of rounded panels with a three-pane hero, deeper product panels and a closing row; it gets depth from a macro loop and an icon tile, not `--depth`. See `references/panels.md`. |
 | `--mode` | `dark` | `light` gives the panels a white page and light copy panels (the product panels stay dark). Needs `--layout panels`. |
 | `--no-switch` | off | Leaves out the dark/light switch a panels page puts in its nav. |
+| `--mobile` | `true` | `--mobile=false` leaves out the device demo (`hero.device`): no phone pane, so the panels hero has two panes, a pitch and a stage. Use it when the project has nothing to show on a phone. |
 | `--persona` | `references/art-direction.md` | Who designs the page. The default is a design lead who makes the product the hero. A Markdown file (`--persona=my-brief.md`) replaces it; any other text is read as a role (`--persona="editorial magazine art director"`) and becomes a brief for that role. The facts, copy rules and house checks hold whoever it is. |
 
 ## Rules that always hold

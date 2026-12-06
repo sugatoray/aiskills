@@ -45,7 +45,7 @@ as a thick glossy tile. So it does not take `--depth`; asking for both stops the
 | Where | Stack (default) | Panels |
 | --- | --- | --- |
 | Page | Dark, sections stacked down a column. | Near-black (or white with `--mode light`), every section a panel with a 14px radius and a 6px gutter. |
-| Hero | Centred headline over the product shot. | Three panes: a pitch (icon, headline, lead, buttons) at the bottom left; a stage with the backdrop and the shot cropped off its right edge, or its video; an aside with `hero.device` (a phone, or the icon tile). Without a device, two panes. |
+| Hero | Centred headline over the product shot. | Three panes: a pitch (icon, headline, lead, buttons) at the bottom left; a stage with the backdrop and the shot cropped off its right edge, or its video; an aside with `hero.device` (a phone, or the icon tile). Without a device, or with `--mobile=false`, two panes. |
 | Intro, walkthrough, fullbleed | On the dark page. | Product panels: near-black in both modes, a step deeper than the copy panels. |
 | Features, highlights | Cards. | Quiet columns on the panel, not cards inside a card. |
 | Grid details | Two columns with rules. | Centred, in fours, or in threes when the count divides by three, under a hairline. |

@@ -44,7 +44,7 @@ counts both parts of the hero headline against the eight-word limit.
   `backdrop`, `image`, `device` (images). With `--depth` only: `panel` (a second window that
   floats in front, lower left) and `badge` (a small icon tile, upper right), both cutouts.
   With `--layout panels`: `icon` (the app icon above the headline; the `cta.icon` stands
-  in when it is missing), `device` gets a pane of its own (a phone or an icon tile), and
+  in when it is missing), `device` gets a pane of its own (a phone or an icon tile; `--mobile=false` leaves it out), and
   `image` may carry a `video`, played on the stage with `src` as its poster. `backdrop` may
   carry `light`, a version of the wallpaper for light mode (`"light": "img/wallpaper-light.png"`);
   each mode then shows its own, and the lint checks that file too.

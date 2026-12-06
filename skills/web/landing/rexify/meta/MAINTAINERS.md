@@ -18,7 +18,8 @@ For people developing this skill, not read when answering a `/rexify` request (t
   replaceable parts with `data-fill`. Never put a real product's name, logo or text here.
 - `../assets/examples/copy.example.json`: fictional, uses example.com.
 - `../references/`: loaded on demand by the agent.
-- `../tests/test_scripts.py`: all tests.
+- `../tests/test_scripts.py`: scripts, template, mockups and layout.
+- `../tests/test_options.py`: page options (`--mobile`, the dark/light switch, `--persona`); imports its helpers from `test_scripts.py`.
 
 ## Template engine trap
 
