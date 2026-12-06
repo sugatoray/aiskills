@@ -1,0 +1,66 @@
+# Changelog
+
+All notable changes to this skill are documented here.
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [0.1.0] - 2026-12-06
+
+### Added
+
+- `/rexify` instructions: read the repo, pitch, write cited copy, render mockups, build,
+  lint and review a landing page.
+- `scripts/analyse_repo.py`: facts with sources from manifests, README, CI workflows and
+  image folders.
+- `scripts/build_page.py`: a twelve-section template renderer with copy lint (headline
+  length, wordy blocks, filler words, missing or unknown sources, missing images or alt).
+- `scripts/render.js`: HTML mockups to PNG with Playwright by default, an opt-in Sandom
+  path used only with a WebGPU adapter, and looping MP4s from a virtual clock (`setT(t)`).
+- `scripts/compare.js`: pixel-diff check of an HTML twin against a real screenshot.
+- `scripts/review.js`: screenshots and checks at three widths.
+- Ten original mockups, CSS tokens, a fictional example, and references.
+- `--depth`: an optional 3D layer (`assets/template/depth.css`, `depth.js`). The hero
+  becomes a tilted rig of layered cutouts (`hero.image`, `hero.panel`, `hero.badge`) that
+  stands up as you scroll; `fullbleed.deck` fans three images; the callout art stands at
+  an angle; cards tilt toward the pointer. Glows follow the theme accent, the hero and
+  callout lie flat below 760px (a screenshot shrunk onto a 3D plane breaks up on phones),
+  and nothing moves with reduced motion. Without `--depth` the page is
+  unchanged.
+- `render.js --cutout SELECTOR` (one element on a transparent background, for layering)
+  and `--at SECONDS` (a still at a moment of the `setT` clock).
+- `review.js` also fails on script errors.
+- Focus blur on the `--depth` hero: the main window fades into a blurred twin toward its
+  far edge while tilted, and clears as it stands up.
+- `macro.html`, an eighth mockup: the UI laid flat under a locked, low-angle camera with a
+  fixed focus band. Rows change state and slide between groups from `data-at` timelines,
+  the changing row lifted over the others, on the virtual clock with a seamless
+  `LOOP_SECONDS`. `fullbleed.image` can carry a `video`.
+- `icon-tile.html`, a ninth mockup: the app icon as a thick, glossy tile at an angle, with a
+  side built from stacked layers and a ground shadow, for cutting out. `icon-capsule.html`
+  gains the same glossy face.
+- `--layout panels` (`assets/template/panels.css`): a page of rounded panels with a
+  three-pane hero (`hero.icon`, a stage that can play `hero.image.video`, and `hero.device`
+  on its own pane), dark product panels, two-up callout and showcase, a centred detail grid
+  and a one-row cta. It does not combine with `--depth`. Panels are dark by default;
+  `--mode light` gives a white page with light copy panels. A switch in the nav lets the
+  visitor flip between the two; the built mode is the default, the choice is kept for the
+  next visit and applied before the page is drawn. `--no-switch` leaves it out.
+- `--persona` and `references/art-direction.md`: the page is designed as a persona. The
+  default is a design lead who makes the product the hero, with decision rules and a
+  review checklist; `scripts/persona.py` writes the brief to `landing/persona.md`. A
+  Markdown file or a role replaces it, and the house checks (facts, alt text, widths,
+  reduced motion, contrast) hold for any persona.
+- `flow.html`: one command told as a loop: typed, its parts bracketed, the package saved
+  to one folder, the matched items filling it one by one, and each target registering.
+- `hero.backdrop.light`: a light-mode wallpaper for panels pages; each mode shows its own.
+- Two-tone headings: `hero.headline_dim` and `title_dim` on intro, features, walkthrough,
+  platforms and grid, set in the muted colour; the headline lint counts both parts.
+
+### Fixed
+
+- Intro tiles of different shapes (a 16:9 loop beside a 16:10 terminal) fill their frames
+  instead of leaving a strip under the shorter one.
+- From the default persona's review of the demo: the dark/light switch is a quiet icon that
+  no longer competes with the primary button; in light mode the walkthrough is a light
+  panel; on phones the callout's code card is cropped to reading size instead of shrunk.
+- Long commands in the walkthrough wrap on narrow screens instead of running past the
+  edge of their box.

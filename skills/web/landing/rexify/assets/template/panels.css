@@ -1,0 +1,260 @@
+/* panels.css: the panel layout, written next to the page by
+   `build_page.py --layout panels`. It sits on top of styles.css.
+
+   Every section is a rounded panel with a narrow gutter between them. Copy panels carry
+   the words; product panels (intro, walkthrough, full-bleed shot) are a step deeper and
+   carry the product. Headings are quiet: weight and colour do the work, with the second,
+   muted phrase (title_dim, headline_dim) running on from the first. The accent stays for
+   links and focus; the primary button is a plain pill in the text colour.
+
+   Dark is the default. `--mode light` adds .panels--light: a white page with light copy
+   panels, while the product panels stay dark. The switch in the nav toggles the same class
+   (and keeps the visitor's choice); `--no-switch` leaves it out.
+
+   Colours are set as tokens on the panel that owns them, so a panel's text, lines and code
+   blocks follow it without per-element rules. */
+
+.panels {
+  --bg: #050506;
+  --bg-raised: #18191c;
+  --panel: #111214;
+  --panel-2: #1a1b1e;
+  --line: rgba(236, 236, 234, 0.09);
+  --line-strong: rgba(236, 236, 234, 0.16);
+  --text: #ececea;
+  --muted: rgba(236, 236, 234, 0.58);
+  --faint: rgba(236, 236, 234, 0.40);
+  --glass-fill: rgba(255, 255, 255, 0.06);
+  --glass-line: rgba(255, 255, 255, 0.12);
+  --shadow-window: 0 0 0 0.5px rgba(255, 255, 255, 0.10), 0 40px 100px -30px rgba(0, 0, 0, 0.85);
+  /* surfaces that change with the mode */
+  --btn-bg: #ececea;
+  --btn-ink: #111214;
+  --pill: rgba(255, 255, 255, 0.08);
+  --pill-hover: rgba(255, 255, 255, 0.13);
+  --chip: rgba(255, 255, 255, 0.07);
+  --nav-bg: color-mix(in srgb, #050506 78%, transparent);
+  --tone-bg: #0a0b0c;
+  --tone-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --gutter: 6px;
+  --pane-radius: 14px;
+  --pane-pad: clamp(24px, 4.5vw, 65px);
+  --size-hero: clamp(2rem, 2.7vw, 2.75rem);
+  --size-h2: clamp(1.3rem, 1.75vw, 1.65rem);
+  --tracking-tight: -0.03em;
+  background: var(--bg);
+  color: var(--text);
+  padding: 0 var(--gutter) var(--gutter);
+}
+html:has(body.panels) { background: #050506; color-scheme: dark; }
+
+/* light mode: a white page, light copy panels, ink buttons */
+.panels--light {
+  --bg: #ffffff;
+  --bg-raised: #ebebe8;
+  --panel: #f2f2f0;
+  --panel-2: #e6e6e3;
+  --line: rgba(24, 29, 22, 0.10);
+  --line-strong: rgba(24, 29, 22, 0.18);
+  --text: #181d16;
+  --muted: rgba(24, 29, 22, 0.56);
+  --faint: rgba(24, 29, 22, 0.42);
+  --glass-fill: rgba(24, 29, 22, 0.05);
+  --glass-line: rgba(24, 29, 22, 0.10);
+  --shadow-window: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 28px 70px -24px rgba(0, 0, 0, 0.40);
+  --btn-bg: #181d16;
+  --btn-ink: #ffffff;
+  --pill: rgba(24, 29, 22, 0.07);
+  --pill-hover: rgba(24, 29, 22, 0.11);
+  --chip: #ffffff;
+  --nav-bg: color-mix(in srgb, #ffffff 82%, transparent);
+  --tone-bg: #18191a;
+  --tone-edge: none;
+}
+html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
+
+.panels h1, .panels h2, .panels h3 { font-weight: 500; }
+.panels h2 { line-height: 1.22; }
+.panels .dim { color: var(--muted); }
+.panels p, .panels dd { text-wrap: pretty; }
+
+/* product panels: near-black in both modes, a step deeper than the copy panels */
+.panels .intro, .panels .walkthrough, .panels .fullbleed, .panels .showcase .capsule {
+  --bg-raised: #1d1f1e;
+  --panel: var(--tone-bg);
+  --panel-2: #232523;
+  --text: #ececea;
+  --muted: rgba(236, 236, 234, 0.60);
+  --faint: rgba(236, 236, 234, 0.42);
+  --line: rgba(236, 236, 234, 0.10);
+  --line-strong: rgba(236, 236, 234, 0.18);
+  --glass-fill: rgba(255, 255, 255, 0.06);
+  --shadow-window: 0 40px 120px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  background: var(--panel);
+  box-shadow: var(--tone-edge);
+}
+
+/* in light mode the walkthrough is copy (commands and words), not product imagery, so it
+   joins the light panels instead of making a dark slab on a white page */
+.panels--light .walkthrough {
+  --bg-raised: #ebebe8;
+  --panel: #f2f2f0;
+  --panel-2: #e6e6e3;
+  --text: #181d16;
+  --muted: rgba(24, 29, 22, 0.56);
+  --faint: rgba(24, 29, 22, 0.42);
+  --line: rgba(24, 29, 22, 0.10);
+  --line-strong: rgba(24, 29, 22, 0.18);
+  --glass-fill: rgba(24, 29, 22, 0.05);
+  box-shadow: none;
+}
+
+/* every section is a panel */
+.panels > section { margin: 0 0 var(--gutter); border-radius: var(--pane-radius); background: var(--panel); }
+.panels .block { max-width: none; padding: clamp(56px, 7vw, 96px) var(--pane-pad); gap: clamp(32px, 4vw, 56px); }
+.panels .block__head { max-width: 760px; gap: var(--space-3); }
+.panels .block__head p { font-size: var(--size-h2); line-height: 1.3; letter-spacing: -0.01em; }
+
+/* buttons: an ink pill and a quiet grey one */
+.panels .btn { font-weight: 500; padding: 0.7rem 1.3rem; }
+.panels .btn--primary { background: var(--btn-bg); color: var(--btn-ink); }
+.panels .btn--ghost { background: var(--pill); border-color: transparent; color: var(--text); }
+.panels .btn--ghost:hover { background: var(--pill-hover); }
+.panels .more a { color: var(--text); font-weight: 500; text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong); }
+
+/* nav: glass across the top */
+.panels .nav { margin: 0 calc(-1 * var(--gutter)) var(--gutter); border-bottom: 0;
+  background: var(--nav-bg); }
+.panels .nav__inner { max-width: none; padding: 12px calc(var(--pane-pad) + var(--gutter)); }
+.panels .nav__brand { font-weight: 500; }
+
+/* the dark/light switch: a quiet icon in the nav, never competing with the primary button;
+   the sun offers light, the moon offers dark */
+.mode-switch { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0;
+  border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer;
+  transition: background-color .2s; }
+.mode-switch:hover { background: var(--pill); color: var(--text); }
+.mode-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mode-switch svg { grid-area: 1 / 1; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, transform .35s; }
+.mode-switch__moon { opacity: 0; transform: rotate(-40deg) scale(.6); }
+.panels--light .mode-switch__sun { opacity: 0; transform: rotate(40deg) scale(.6); }
+.panels--light .mode-switch__moon { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .mode-switch svg { transition: none; } }
+
+/* ---------- hero: pitch, stage and aside, side by side ---------- */
+.panels .hero--panels { display: grid; grid-template-columns: minmax(320px, 27fr) 44fr 27fr; gap: var(--gutter);
+  padding: 0; background: none; text-align: left; overflow: visible;
+  min-height: clamp(560px, calc(100svh - 64px), 900px); }
+.panels .hero--panels:not(:has(.pane--aside)) { grid-template-columns: minmax(340px, 1fr) 1.9fr; }
+.pane { position: relative; margin: 0; border-radius: var(--pane-radius); overflow: hidden; background: var(--panel); }
+.pane--pitch { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 18px;
+  padding: 64px var(--pane-pad); }
+.pane--pitch .hero__icon { width: 64px; height: 64px; margin-bottom: 14px; border-radius: 22%;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.18)); }
+.pane--pitch .hero__title { font-size: var(--size-hero); line-height: 1.06; }
+.pane--pitch .hero__lead { font-size: 1.05rem; line-height: 1.5; max-width: 34ch; }
+.pane--pitch .buttons { justify-content: flex-start; margin-top: 6px; }
+.pane--pitch .platform-row { justify-content: flex-start; }
+.pane__backdrop { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.pane__backdrop--turned { transform: scaleX(-1); }
+/* a backdrop with a light version: each mode shows its own (the other is lazy-loaded) */
+.pane__backdrop--light { display: none; }
+.panels--light .pane__backdrop--dark { display: none; }
+.panels--light .pane__backdrop--light { display: block; }
+.pane--stage, .pane--aside { display: grid; place-items: center; background: var(--panel-2); }
+/* the window runs off the stage's right edge, like a photograph cropped close */
+.pane--stage .pane__shot { position: absolute; left: 9%; top: 50%; width: 128%; max-width: none; height: auto;
+  transform: translateY(-50%); border-radius: 12px; box-shadow: var(--shadow-window); }
+.hero--panels:not(:has(.pane--aside)) .pane--stage .pane__shot { width: 104%; left: 7%; }
+.pane--aside .pane__device { position: relative; width: 72%; max-height: 86%; object-fit: contain;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.30)); }
+
+/* ---------- product panels ---------- */
+.panels .fullbleed { margin: 0 0 var(--gutter); overflow: hidden; }
+.panels .fullbleed img, .panels .fullbleed video { width: 100%; height: auto; }
+.panels .frame { border-radius: 12px; }
+
+/* features and highlights: quiet columns on the panel, not cards inside a card */
+.panels .card { padding: 0; border: 0; border-radius: 0; background: none; gap: var(--space-2); }
+.panels .card h3 { font-size: 1rem; }
+.panels .card p { font-size: 0.95rem; line-height: 1.5; }
+.panels .two-up { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-8) var(--space-12); }
+
+/* walkthrough: commands on the dark panel */
+.panels .step::before { background: var(--panel-2); }
+
+/* the detail grid: centred, four across */
+.panels .detail-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12) var(--space-8); text-align: center;
+  padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--line); }
+/* six or nine details sit in threes, not a row of four and an orphan two */
+.panels .detail-grid:has(> :nth-child(3n):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.panels .detail-grid div { border-top: 0; padding-top: 0; }
+.panels .detail-grid dt { font-weight: 500; }
+.panels .detail-grid dd { line-height: 1.45; }
+
+/* platforms: chips on the light panel */
+.panels .platforms__group li { border: 0; background: var(--chip); }
+.panels .platforms__group h3 { letter-spacing: 0.04em; }
+
+/* callout: copy on one panel, the art on a dark one beside it */
+.panels .callout { grid-template-columns: 1fr 1fr; gap: var(--gutter); padding: 0; background: none; align-items: stretch; }
+.panels .callout__text { align-content: end; padding: clamp(56px, 6vw, 80px) var(--pane-pad); border-radius: var(--pane-radius);
+  background: var(--panel); }
+.panels .callout__lead { font-size: var(--size-h2); font-weight: 500; }
+.panels .callout__text p:not(.callout__lead):not(.more) { font-size: 1.05rem; }
+.panels .callout__art { width: 100%; height: 100%; object-fit: contain; padding: 9%; border-radius: var(--pane-radius);
+  background: radial-gradient(80% 70% at 50% 40%, #2a2d2c, #141516); }
+
+/* showcase: two-up panels, picture above, words below */
+.panels .showcase { max-width: none; margin: 0 0 var(--gutter); padding: 0; gap: var(--gutter); background: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.panels .showcase__item { display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
+  padding: 64px var(--pane-pad) 56px; border-radius: var(--pane-radius); background: var(--panel); }
+.panels .showcase__item .showcase__text, .panels .showcase__item:nth-child(even) .showcase__text { order: 2; }
+.panels .showcase__item .frame { border: 0; box-shadow: var(--shadow-window); }
+.panels .showcase__text h2 { font-size: var(--size-h2); }
+.panels .showcase .capsule { grid-column: 1 / -1; max-width: none; padding: clamp(32px, 6vw, 80px);
+  border-radius: var(--pane-radius); }
+.panels .showcase .capsule img { margin: 0 auto; max-width: 720px; width: 100%; }
+
+/* closing row: icon, title, buttons, on the page itself */
+.panels .cta { display: grid; grid-template-columns: auto 1fr auto; align-items: center; justify-items: start; text-align: left;
+  gap: 24px; padding: clamp(56px, 8vw, 110px) var(--pane-pad); background: none; }
+.panels .cta h2 { font-size: clamp(1.6rem, 2.4vw, 2.2rem); max-width: none; }
+.panels .cta__icon { width: 72px; height: 72px; border-radius: 22%; box-shadow: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.18)); }
+.panels .cta .buttons { justify-content: flex-end; }
+
+.panels .footer { border-top: 1px solid var(--line); margin: 0 var(--pane-pad); }
+.panels .footer__inner { max-width: none; padding: var(--space-8) 0; }
+
+/* ---------- tablets: the pitch and stage side by side, the aside below ---------- */
+@media (max-width: 1100px) {
+  .panels .hero--panels, .panels .hero--panels:not(:has(.pane--aside)) { grid-template-columns: 1fr 1.3fr; min-height: 0; }
+  .pane--stage { min-height: 520px; }
+  .pane--aside { grid-column: 1 / -1; min-height: 520px; }
+  .pane--aside .pane__device { width: auto; height: 440px; }
+  .panels .detail-grid, .panels .detail-grid:has(> :nth-child(3n):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- phones: one column of panels ---------- */
+@media (max-width: 760px) {
+  .panels .hero--panels, .panels .hero--panels:not(:has(.pane--aside)) { grid-template-columns: 1fr; }
+  .pane--pitch { padding: 56px 24px 40px; }
+  .pane--stage { min-height: 300px; }
+  .pane--stage .pane__shot, .hero--panels:not(:has(.pane--aside)) .pane--stage .pane__shot { width: 150%; left: 8%; }
+  .pane--aside { min-height: 440px; }
+  .pane--aside .pane__device { height: 380px; }
+  .panels .callout, .panels .showcase { grid-template-columns: 1fr; }
+  /* the code card shrunk to a phone is unreadable: crop it to its left, at reading size */
+  .panels .callout__art { height: min(78vw, 320px); padding: 0; object-fit: cover; object-position: 0 50%; }
+  .panels .showcase__item { padding: 40px 24px; }
+  .panels .cta { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .panels .cta .buttons { justify-content: center; }
+  .panels .detail-grid, .panels .detail-grid:has(> :nth-child(3n):last-child) { grid-template-columns: 1fr 1fr; gap: var(--space-8) var(--space-4); }
+  /* a wide shot shrunk to a phone is unreadable: crop it to a taller frame instead */
+  .panels .fullbleed img, .panels .fullbleed video { height: min(92vw, 380px); object-fit: cover; object-position: 30% 50%; }
+}

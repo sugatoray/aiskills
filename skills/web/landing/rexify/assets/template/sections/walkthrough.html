@@ -1,0 +1,14 @@
+<section class="block walkthrough"{{#walkthrough.id}} id="{{walkthrough.id}}"{{/walkthrough.id}} data-section="walkthrough">
+  <div class="block__head">
+    <h2>{{walkthrough.title}}{{#walkthrough.title_dim}} <span class="dim">{{walkthrough.title_dim}}</span>{{/walkthrough.title_dim}}</h2>
+    {{#walkthrough.lead}}<p>{{walkthrough.lead}}</p>{{/walkthrough.lead}}
+  </div>
+  <ol class="steps">
+    {{#walkthrough.steps}}<li class="step">
+      <p class="step__title">{{title}}</p>
+      <pre class="code"><code>{{code}}</code></pre>
+    </li>{{/walkthrough.steps}}
+  </ol>
+  {{#walkthrough.diagram}}<figure class="frame frame--glass"><img src="{{src}}" alt="{{alt}}" loading="lazy"></figure>{{/walkthrough.diagram}}
+  <p class="more">{{#walkthrough.links}}<a href="{{href}}">{{label}} <span aria-hidden="true">&rarr;</span></a>{{/walkthrough.links}}</p>
+</section>

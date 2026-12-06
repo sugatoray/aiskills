@@ -1,0 +1,8 @@
+<section class="block callout" data-section="callout">
+  <div class="callout__text">
+    <p class="callout__lead">{{callout.lead}}</p>
+    {{#callout.body}}<p>{{callout.body}}</p>{{/callout.body}}
+    {{#callout.link}}<p class="more"><a href="{{href}}">{{label}} <span aria-hidden="true">&rarr;</span></a></p>{{/callout.link}}
+  </div>
+  {{#callout.image}}{{#depth}}<div class="callout__scene" data-depth><div class="callout__plate" aria-hidden="true"></div><img class="callout__art" src="{{src}}" alt="{{alt}}" loading="lazy"></div>{{/depth}}{{^depth}}<img class="callout__art" src="{{src}}" alt="{{alt}}" loading="lazy">{{/depth}}{{/callout.image}}
+</section>

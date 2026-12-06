@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- rexify mockup: an app icon as a glossy rounded tile (its face takes --accent and --accent-2), for the nav, a callout or a
+     social card. Replace the data-fill glyph with the project's own icon (an <img> or
+     inline SVG) or its initials. Never use another project's icon. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="1024x1024">
+<title>icon capsule mockup</title>
+<style>
+  :root {
+    --bg: #0f110f; --panel: #1b1f1b; --panel-2: #232823; --line: rgba(236,240,232,.10);
+    --text: #eceee8; --muted: #9aa198; --accent: #8bd5a0; --accent-2: #6f6bff; --accent-ink: #0b130d;
+    --font-sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --glass-fill: rgba(255,255,255,.06); --glass-line: rgba(255,255,255,.14);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: radial-gradient(70% 70% at 50% 40%, #233026 0%, var(--bg) 75%);
+         display: grid; place-items: center; font-family: var(--font-sans); }
+  /* a glossy face: the accent sweeping into a second hue, a highlight from the top left,
+     a lit rim and a darker lower edge, so it reads as a solid, polished tile */
+  .icon { position: relative; width: 560px; height: 560px; border-radius: 128px; display: grid; place-items: center;
+          background: radial-gradient(120% 75% at 28% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 56%),
+                      linear-gradient(150deg, color-mix(in srgb, var(--accent) 55%, #fff) 0%, var(--accent) 38%, var(--accent-2) 100%);
+          box-shadow: 0 60px 140px rgba(0,0,0,.6), 0 18px 40px rgba(0,0,0,.35),
+                      inset 0 0 0 3px rgba(255,255,255,.38), inset 0 14px 30px rgba(255,255,255,.28),
+                      inset 0 -26px 48px rgba(0,0,0,.22); }
+  .glyph { font-size: 250px; font-weight: 800; letter-spacing: -.07em; color: #fff;
+           text-shadow: 0 2px 0 rgba(255,255,255,.5), 6px 18px 26px rgba(0,0,0,.28); }
+</style>
+</head>
+<body>
+  <div class="icon"><span class="glyph" data-fill="glyph">Ex</span></div>
+</body>
+</html>

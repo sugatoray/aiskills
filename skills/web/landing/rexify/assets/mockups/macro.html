@@ -1,0 +1,210 @@
+<!doctype html>
+<!-- rexify mockup: a macro shot. The project's UI is laid flat on a plane and seen at a low
+     angle by a locked camera, sharp in a fixed band of focus and soft beyond it, like a
+     close-up photograph. Nothing moves the camera: the product does the moving. Rows change
+     state, slide between groups and light up as they change, so a loop tells a small story.
+
+     Replace the data-fill template with the project's own screen. Each row's data-at lists
+     its states as "seconds|group|status|label" separated by ";". The group is the data-group
+     of one of the group headings; the heading order is the list order. Keep events at least
+     a second apart so every move settles before the next. The template is cloned into a
+     blurred copy and a sharp copy masked to the focus band.
+
+     It runs on a virtual clock: window.setT(t) draws the moment t seconds in, and
+     window.LOOP_SECONDS is one seamless loop (the story ends where it began), so
+     `render.js --loop` can record it exactly and `--at` can take a still. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="1600x700">
+<title>macro mockup</title>
+<style>
+  :root {
+    --bg: #0b0d10; --panel: #15181c; --panel-2: #1c2026; --line: rgba(236,240,232,.10);
+    --text: #eceee8; --muted: #9aa198; --accent: #8bd5a0; --warn: #f2a65a;
+    --font-sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: radial-gradient(80% 90% at 50% 60%, #171b20 0%, var(--bg) 70%);
+         overflow: hidden; font-family: var(--font-sans); color: var(--text); }
+
+  /* the locked camera: a low angle across the plane, a little turned */
+  .stage { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 20%; }
+  .cam { position: absolute; left: 50%; top: 50%; width: 1500px; height: 1100px;
+         margin: -550px 0 0 -750px; transform-style: preserve-3d;
+         transform: translate3d(290px, -100px, 170px) rotateX(55deg) rotateZ(-19deg); }
+  .plane { position: absolute; inset: 0; border-radius: 36px; background: var(--panel);
+           border: 1px solid var(--line); padding: 48px 56px; overflow: hidden; }
+  .soft { filter: blur(7px) brightness(.8); }
+  /* the fixed focus band, across the plane's depth */
+  .sharp { -webkit-mask-image: linear-gradient(to bottom, transparent 10%, #000 23%, #000 50%, transparent 64%);
+                   mask-image: linear-gradient(to bottom, transparent 10%, #000 23%, #000 50%, transparent 64%); }
+  .sheen { position: absolute; inset: 0; pointer-events: none; border-radius: 36px;
+           background: radial-gradient(45% 35% at 38% 55%, rgba(255,255,255,.06), transparent 70%); }
+
+  /* the app: a list of rows in groups, a detail pane beside it */
+  .bar { display: flex; gap: 14px; align-items: center; margin-bottom: 40px; }
+  .dot { width: 26px; height: 26px; border-radius: 50%; background: #3a3f46; }
+  .bar b { margin-left: 22px; font-size: 30px; color: var(--muted); font-weight: 500; }
+  .body { display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; height: 900px; }
+  .list { position: relative; }
+  .list > * { position: absolute; left: 0; right: 0; top: 0; }
+  .group { font-size: 28px; color: var(--muted); padding: 22px 0 16px 8px; }
+  .row { display: grid; grid-template-columns: 60px 1fr auto; gap: 24px; align-items: center;
+         padding: 22px 26px; border-radius: 24px; background: var(--panel-2);
+         box-shadow: 0 0 0 2px rgba(255,255,255,var(--lit, 0)),
+                     0 calc(40px * var(--lift, 0)) calc(80px * var(--lift, 0)) rgba(0,0,0,calc(.55 * var(--lift, 0))); }
+  .row b { display: block; font-size: 36px; font-weight: 600; letter-spacing: -.01em; }
+  .row span { display: block; font: 26px var(--font-mono); color: var(--muted); margin-top: 6px; }
+  .row em { font: normal 26px var(--font-mono); color: var(--muted); }
+  .row i { position: relative; width: 60px; height: 60px; border-radius: 18px; background: #2b3038; }
+  .row i::after { content: ""; position: absolute; inset: 14px; border-radius: 50%;
+                  border: 5px solid transparent; transform: rotate(var(--spin, 0deg)); }
+  .row[data-state="working"] i::after { border-color: var(--accent); border-right-color: transparent; }
+  .row[data-state="needs"] i { background: var(--warn); }
+  .row[data-state="needs"] span { color: var(--warn); }
+  .row[data-state="done"] i { background: color-mix(in srgb, var(--accent) 70%, #2b3038); }
+  .row[data-state="done"] b { color: var(--muted); }
+  .pane { border-left: 1px solid var(--line); padding-left: 40px; font: 26px/1.7 var(--font-mono); color: var(--muted); }
+  .pane b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+  <template id="content" data-fill="plane">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><b>sample-app</b></div>
+    <div class="body">
+      <div class="list">
+        <p class="group" data-group="needs">Needs you</p>
+        <p class="group" data-group="working">Running</p>
+        <p class="group" data-group="done">Done</p>
+        <div class="row" data-at="0|working|Applying manifests|3m; 2.4|needs|Waiting for approval|now; 6|working|Rolling out|now; 9.6|done|Deployed|now"><i></i><div><b>Deploy the new region</b><span data-status></span></div><em data-label></em></div>
+        <div class="row" data-at="1.2|working|step 3 of 5|1m; 7.2|done|Published|now"><i></i><div><b>Build the docs site</b><span data-status></span></div><em data-label></em></div>
+        <div class="row" data-at="3.6|done|212 passed|now; 12|working|Running tests|now"><i></i><div><b>Run the test suite</b><span data-status></span></div><em data-label></em></div>
+        <div class="row" data-at="10.8|working|Syncing 18 files|now; 14.4|done|Synced|now"><i></i><div><b>Sync the mirror</b><span data-status></span></div><em data-label></em></div>
+        <div class="row" data-at="4.8|needs|Disk almost full|now; 8.4|working|Cleaning up|now; 13.2|done|Backed up|now"><i></i><div><b>Nightly backup</b><span data-status></span></div><em data-label></em></div>
+      </div>
+      <div class="pane">
+        <p><b>Deploy the new region</b></p>
+        <p>&gt; plan: 4 services</p>
+        <p>&gt; apply manifests</p>
+        <p>&gt; wait for approval</p>
+        <p>&gt; roll out, one zone at a time</p>
+        <p>&gt; check health</p>
+      </div>
+    </div>
+  </template>
+
+  <div class="stage">
+    <div class="cam" id="cam">
+      <div class="plane soft" id="soft" aria-hidden="true"></div>
+      <div class="plane sharp" id="sharp"></div>
+      <div class="sheen"></div>
+    </div>
+  </div>
+
+  <script>
+    const tpl = document.getElementById("content");
+    const copies = ["soft", "sharp"].map((id) => {
+      const el = document.getElementById(id);
+      el.appendChild(tpl.content.cloneNode(true));
+      return {
+        heads: [...el.querySelectorAll("[data-group]")],
+        rows: [...el.querySelectorAll("[data-at]")],
+      };
+    });
+
+    // One loop. Every event repeats each loop, so the last frame is the first.
+    window.LOOP_SECONDS = 15.6;
+    const L = window.LOOP_SECONDS;
+    const MOVE = 0.8;   // seconds a row takes to slide to its new place
+    const GAP = 16;     // pixels between rows
+    const SPIN = 6;     // whole turns of the working spinner per loop, so it loops cleanly
+
+    // Rows are measured with text in them: an empty status line has no height.
+    for (const r of copies[1].rows) {
+      const first = r.dataset.at.split(";")[0].split("|");
+      r.querySelector("[data-status]").textContent = (first[2] || "").trim() || " ";
+      r.querySelector("[data-label]").textContent = (first[3] || "").trim();
+    }
+    const order = copies[1].heads.map((h) => h.dataset.group);
+    const headH = copies[1].heads.map((h) => h.offsetHeight);
+    const rowH = copies[1].rows.map((r) => r.offsetHeight);
+    const story = copies[1].rows.map((r) => r.dataset.at.split(";").map((part) => {
+      const [at, group, status, label] = part.split("|").map((s) => s.trim());
+      return { at: parseFloat(at), group, status, label: label || "" };
+    }).sort((a, b) => a.at - b.at));
+    const allTimes = [...new Set(story.flat().map((e) => e.at))].sort((a, b) => a - b);
+
+    // Time within the loop. (t % L + L) % L would turn 7.7 into 7.6999…, a hair before an
+    // event, and the list would lag its own labels; add L only when the remainder is negative.
+    const mod = (t) => { const m = t % L; return m < 0 ? m + L : m; };
+    const EPS = 1e-6;
+    const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+
+    // The row's latest event at or before t (from the loop before, if none yet), and its next.
+    function eventAt(events, t) {
+      let i = events.length - 1;
+      while (i >= 0 && events[i].at > t + EPS) i--;
+      const cur = i >= 0 ? events[i] : events[events.length - 1];
+      const nxt = events[(i + 1) % events.length];
+      const since = mod(t - cur.at);
+      const until = mod(nxt.at - t) || L;
+      return { cur, since, until };
+    }
+
+    // Where every heading and row sits when each row is in the given group.
+    function layout(groups) {
+      let y = 0;
+      const heads = [], rows = [];
+      order.forEach((g, gi) => {
+        const members = groups.map((gr, ri) => (gr === g ? ri : -1)).filter((ri) => ri >= 0);
+        heads[gi] = { y, shown: members.length ? 1 : 0 };
+        if (!members.length) return;
+        y += headH[gi];
+        for (const ri of members) { rows[ri] = y; y += rowH[ri] + GAP; }
+      });
+      return { heads, rows };
+    }
+    const groupsAt = (t) => story.map((events) => eventAt(events, mod(t)).cur.group);
+
+    // Pure function of t: same t, same frame.
+    window.setT = function (t) {
+      t = mod(t);
+      // the latest change anywhere, and how far the list has moved since
+      let last = allTimes.filter((x) => x <= t + EPS).pop();
+      if (last === undefined) last = allTimes[allTimes.length - 1] - L;
+      const k = ease(clamp((t - last) / MOVE));
+      const from = layout(groupsAt(last - 1e-3)), to = layout(groupsAt(last));
+      const spin = (360 * SPIN * t) / L;
+
+      for (const copy of copies) {
+        copy.heads.forEach((h, i) => {
+          const y = from.heads[i].y + (to.heads[i].y - from.heads[i].y) * k;
+          h.style.transform = `translateY(${y.toFixed(2)}px)`;
+          h.style.opacity = (from.heads[i].shown + (to.heads[i].shown - from.heads[i].shown) * k).toFixed(3);
+        });
+        copy.rows.forEach((r, i) => {
+          const y = from.rows[i] + (to.rows[i] - from.rows[i]) * k;
+          const { cur, since, until } = eventAt(story[i], t);
+          // the row that changed is picked up and carried over the others to its new place
+          const lift = Math.abs(cur.at - mod(last)) < EPS && since < MOVE ? Math.sin(Math.PI * clamp(since / MOVE)) : 0;
+          r.style.transform = `translateY(${y.toFixed(2)}px) scale(${(1 + 0.025 * lift).toFixed(4)})`;
+          r.style.zIndex = lift > 0 ? "2" : "1";
+          r.style.setProperty("--lift", lift.toFixed(3));
+          r.dataset.state = cur.group;
+          const status = r.querySelector("[data-status]");
+          status.textContent = cur.status;
+          status.style.opacity = Math.min(clamp(since / 0.35), clamp(until / 0.25)).toFixed(3);
+          r.querySelector("[data-label]").textContent = cur.label;
+          r.style.setProperty("--lit", (0.35 * clamp(1 - since / 1.4)).toFixed(3));
+          r.style.setProperty("--spin", `${spin.toFixed(2)}deg`);
+        });
+      }
+    };
+    window.setT(0);
+  </script>
+</body>
+</html>

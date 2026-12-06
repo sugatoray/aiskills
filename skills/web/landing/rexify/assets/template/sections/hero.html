@@ -1,0 +1,45 @@
+{{#panels}}<section class="hero hero--panels" id="top" data-section="hero">
+  <div class="pane pane--pitch">
+    {{#hero_icon}}<img class="hero__icon" src="{{src}}" alt="{{alt}}" width="64" height="64">{{/hero_icon}}
+    <h1 class="hero__title">{{hero.headline}}{{#hero.headline_dim}} <span class="dim">{{hero.headline_dim}}</span>{{/hero.headline_dim}}</h1>
+    {{#hero.lead}}<p class="hero__lead">{{hero.lead}}</p>{{/hero.lead}}
+    <div class="buttons">
+      <a class="btn btn--primary" href="{{hero.primary.href}}">{{hero.primary.label}}</a>
+      {{#hero.secondary}}<a class="btn btn--ghost" href="{{href}}">{{label}}</a>{{/hero.secondary}}
+    </div>
+    <ul class="platform-row" aria-label="Platforms">{{#hero.platforms}}<li>{{#href}}<a href="{{href}}">{{label}}</a>{{/href}}{{^href}}{{label}}{{/href}}</li>{{/hero.platforms}}</ul>
+  </div>
+  {{#hero.image}}<figure class="pane pane--stage">
+    {{#hero.backdrop}}{{#light_src}}<img class="pane__backdrop pane__backdrop--dark" src="{{src}}" alt="{{alt}}"><img class="pane__backdrop pane__backdrop--light" src="{{light_src}}" alt="{{alt}}" loading="lazy">{{/light_src}}{{^light_src}}<img class="pane__backdrop" src="{{src}}" alt="{{alt}}">{{/light_src}}{{/hero.backdrop}}
+    {{#video}}<video class="pane__shot" src="{{video}}" poster="{{src}}" autoplay muted loop playsinline aria-label="{{alt}}"></video>{{/video}}{{^video}}<img class="pane__shot" src="{{src}}" alt="{{alt}}">{{/video}}
+  </figure>{{/hero.image}}
+  {{#hero.device}}<figure class="pane pane--aside">
+    {{#hero.backdrop}}{{#light_src}}<img class="pane__backdrop pane__backdrop--turned pane__backdrop--dark" src="{{src}}" alt=""><img class="pane__backdrop pane__backdrop--turned pane__backdrop--light" src="{{light_src}}" alt="" loading="lazy">{{/light_src}}{{^light_src}}<img class="pane__backdrop pane__backdrop--turned" src="{{src}}" alt="">{{/light_src}}{{/hero.backdrop}}
+    <img class="pane__device" src="{{src}}" alt="{{alt}}">
+  </figure>{{/hero.device}}
+</section>{{/panels}}{{^panels}}<section class="hero" id="top" data-section="hero">
+  <div class="hero__copy">
+    <h1 class="hero__title">{{hero.headline}}{{#hero.headline_dim}} <span class="dim">{{hero.headline_dim}}</span>{{/hero.headline_dim}}</h1>
+    {{#hero.lead}}<p class="hero__lead">{{hero.lead}}</p>{{/hero.lead}}
+    <div class="buttons">
+      <a class="btn btn--primary" href="{{hero.primary.href}}">{{hero.primary.label}}</a>
+      {{#hero.secondary}}<a class="btn btn--ghost" href="{{href}}">{{label}}</a>{{/hero.secondary}}
+    </div>
+    <ul class="platform-row" aria-label="Platforms">{{#hero.platforms}}<li>{{#href}}<a href="{{href}}">{{label}}</a>{{/href}}{{^href}}{{label}}{{/href}}</li>{{/hero.platforms}}</ul>
+  </div>
+  {{#hero.image}}{{#depth}}<figure class="hero__stage stage3d" data-depth="hero">
+    {{#hero.backdrop}}<img class="hero__backdrop" src="{{src}}" alt="{{alt}}">{{/hero.backdrop}}
+    <div class="floor-glow" aria-hidden="true"></div>
+    <div class="rig">
+      <img class="layer layer--soft" src="{{hero.image.src}}" alt="" aria-hidden="true">
+      <img class="layer layer--main" src="{{hero.image.src}}" alt="{{hero.image.alt}}">
+      {{#hero.panel}}<img class="layer layer--panel" src="{{src}}" alt="{{alt}}">{{/hero.panel}}
+      {{#hero.badge}}<img class="layer layer--badge" src="{{src}}" alt="{{alt}}">{{/hero.badge}}
+    </div>
+    {{#hero.device}}<img class="hero__device" src="{{src}}" alt="{{alt}}">{{/hero.device}}
+  </figure>{{/depth}}{{^depth}}<figure class="hero__stage">
+    {{#hero.backdrop}}<img class="hero__backdrop" src="{{src}}" alt="{{alt}}">{{/hero.backdrop}}
+    <img class="hero__shot" src="{{hero.image.src}}" alt="{{hero.image.alt}}">
+    {{#hero.device}}<img class="hero__device" src="{{src}}" alt="{{alt}}">{{/hero.device}}
+  </figure>{{/depth}}{{/hero.image}}
+</section>{{/panels}}

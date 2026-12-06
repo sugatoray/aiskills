@@ -27,7 +27,7 @@ aiskills install -G scrolls -a claude-code
 
 ## Features
 
-- **Skills in one package**: <!-- count:skills -->20<!-- /count --> skills in <!-- count:groups -->10<!-- /count --> groups, at the version you installed.
+- **Skills in one package**: <!-- count:skills -->21<!-- /count --> skills in <!-- count:groups -->11<!-- /count --> groups, at the version you installed.
 - **Nothing happens behind your back**: `npm install` runs no install step. Your agents change only when you run `aiskills install`, so it works the same under npm, pnpm and bun.
 - **Counted on skills.sh**: installs through `aiskills` count towards each skill's installs on skills.sh, like `npx skills add` does; off with `--no-stats`. See [The skills.sh install count](concepts/install-count.md).
 - **Pick what you want**: by skill (`-s`), by group (`-G scrolls`), by agent (`-a codex`), with glob patterns (`-s 'scrolls-*'`), from a list (`-i`), or for the agents you picked last time (`-l`).
@@ -53,7 +53,7 @@ aiskills install -G scrolls -a claude-code
 ### Skills
 
 <!-- skills:start -->
-- [Bundled skills](skills/README.md): all <!-- count:skills -->20<!-- /count --> skills in the package, in <!-- count:groups -->10<!-- /count --> groups, with what each does.
+- [Bundled skills](skills/README.md): all <!-- count:skills -->21<!-- /count --> skills in the package, in <!-- count:groups -->11<!-- /count --> groups, with what each does.
 - [agent-sessions-insight](skills/agent-sessions-insight.md): Analyze how often and for what kinds of work the user uses their coding agents (Claude Code, Codex CLI, Pi, OpenCode, GitHub Copilot CLI, Devin CLI, Grok…
 - [artwallbg](skills/artwallbg.md): Create a vivid illustrated image of a subject in front of a huge spray-painted wall.
 - [commentdrop](skills/commentdrop.md): Add simulated social-media comment overlays to a still image in the floating comment-drop style used in video editing.
@@ -63,6 +63,7 @@ aiskills install -G scrolls -a claude-code
 - [meeting-agenda](skills/meeting-agenda.md): Turn a meeting agenda into a self-contained HTML slide deck with a countdown timer per item: one slide per item (large 01, 02… number, title, optional…
 - [network-flow](skills/network-flow.md): Create working interactive network and architecture diagrams with moving packets, orthogonal connections, scenario playback, and selectable nodes.
 - [prodigy](skills/prodigy.md): Act as the top performer in a given role or field and produce a five-part playbook: (1) how they understand the problem, constraints, stakeholders and…
+- [rexify](skills/rexify.md): Build a polished, single-page product landing page for a software project from its own source code: a dark, image-led launch page with a big headline,…
 - [run-code-review](skills/run-code-review.md): Runs a thorough, evidence-based code review of a pull request, branch, diff, set of files or whole repository, at the bar a senior or staff engineer holds…
 - [scrolls-compact](skills/scrolls-compact.md): Compacts the history in a docs/.scrolls/ (or docs/scrolls/) project-memory system at a point in time, and saves a git checkpoint of everything it condenses.
 - [scrolls-explainer](skills/scrolls-explainer.md): Shows, copies or rebuilds scrolls-explainer.html: an interactive, offline page that explains how the scrolls skill family works (/scrolls-setup,…
