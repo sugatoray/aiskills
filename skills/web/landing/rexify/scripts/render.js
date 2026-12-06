@@ -4,7 +4,7 @@
 //   node render.js MOCKUP.html [MORE.html ...] [--out-dir DIR | --out FILE.png]
 //        [--width W --height H] [--scale S] [--renderer playwright|sandom] [--log FILE]
 //        [--cutout SELECTOR] [--at SECONDS]
-//   node render.js MOCKUP.html --loop --duration SECONDS [--fps 24] [--out-dir DIR]
+//   node render.js MOCKUP.html --loop --duration SECONDS [--fps 24] [--start SECONDS] [--out-dir DIR]
 //
 // Size: --width/--height, else the page's <meta name="rexify:size" content="WxH">, else 1600x1000.
 // --scale 2 gives a 2x image (default 1).
@@ -19,6 +19,10 @@
 //
 // --cutout SELECTOR: a still of that one element on a transparent background, without
 // its outer shadow (inset shadows stay), for the layered hero of `build_page.py --depth`.
+// --start SECONDS: the moment frame 0 (and the poster) shows; frame i is setT(start + i / fps).
+// Without it, the page's window.LOOP_START if it names one, else 0. A seamless loop can open
+// anywhere: a hero loop opens on its finished picture, so the poster and the first frame
+// agree and the stage is never empty when the page loads.
 // --at SECONDS: call window.setT(SECONDS) before a still, e.g. a terminal after it has typed.
 //
 // Every output prints one JSON line: {"file", "out", "renderer", "note"} (plus "cutout" when
@@ -79,6 +83,7 @@ function parseArgs(argv) {
     else if (a === "--fps") opts.fps = Number(next());
     else if (a === "--cutout") opts.cutout = next();
     else if (a === "--at") opts.at = Number(next());
+    else if (a === "--start") opts.start = Number(next());
     else if (a === "-h" || a === "--help") opts.help = true;
     else if (a.startsWith("--")) throw new Error(`unknown option ${a}`);
     else opts.files.push(a);
@@ -88,6 +93,8 @@ function parseArgs(argv) {
   if (opts.out && opts.files.length > 1) throw new Error("--out takes one input; use --out-dir for several");
   if (opts.loop && !(opts.duration > 0)) throw new Error("--loop needs --duration SECONDS");
   if (opts.loop && (opts.cutout || opts.at !== undefined)) throw new Error("--cutout and --at make stills; leave out --loop");
+  if (opts.start !== undefined && !opts.loop) throw new Error("--start sets where a loop opens; use it with --loop");
+  if (opts.start !== undefined && !(opts.start >= 0)) throw new Error("--start must be zero or more seconds");
   if (opts.at !== undefined && !(opts.at >= 0)) throw new Error("--at must be zero or more seconds");
   for (const k of ["width", "height", "scale", "fps"]) {
     if (opts[k] !== undefined && !(opts[k] > 0)) throw new Error(`--${k} must be a positive number`);
@@ -211,10 +218,12 @@ async function renderLoop(browser, file, opts) {
     throw new Error(`${file}: --loop needs window.setT(t) in the page (a pure function of t, in seconds)`);
   }
   const frames = Math.round(opts.duration * opts.fps);
+  const start = opts.start !== undefined ? opts.start
+    : Number(await page.evaluate(() => (typeof window.LOOP_START === "number" ? window.LOOP_START : 0))) || 0;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rexify-loop-"));
   try {
     for (let i = 0; i < frames; i++) {
-      const t = i / opts.fps;
+      const t = start + i / opts.fps;
       await page.evaluate((tt) => window.setT(tt), t);
       const shot = path.join(tmp, `f${String(i).padStart(5, "0")}.png`);
       await page.screenshot({ path: shot, type: "png" });
@@ -231,7 +240,7 @@ async function renderLoop(browser, file, opts) {
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-  report({ file, out, poster, renderer: "playwright", note: `${frames} frames at ${opts.fps} fps` }, opts);
+  report({ file, out, poster, renderer: "playwright", note: `${frames} frames at ${opts.fps} fps` + (start ? `, from ${start}s` : "") }, opts);
 }
 
 async function main(argv) {

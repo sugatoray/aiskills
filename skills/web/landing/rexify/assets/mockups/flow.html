@@ -147,6 +147,9 @@
     T.lines = T.full + 0.3;                        // lines out to the targets
     T.reg = T.lines + 0.6;                         // each target registers in turn
     T.out0 = 10.6; T.out1 = 11.4;                  // hold, then clear back to the prompt
+    // the loop opens on the finished picture, 1.5s before it clears: render.js --loop starts
+    // here, so the poster and the first frame agree and the hero never opens on an empty stage
+    window.LOOP_START = T.out0 - 1.5;
 
     const clamp = (v) => Math.max(0, Math.min(1, v));
     const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);

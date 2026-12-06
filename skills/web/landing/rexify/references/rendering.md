@@ -106,13 +106,21 @@ then clears back to the empty prompt, so it loops.
 Fill it from the README only: the command's three `data-part` spans (`package`: what is
 installed, `pick`: the pattern, `targets`: where it registers), the package name, the
 folder it saves to, the real names the pattern matches (up to ten fit) and one target per
-name in the command. Render it as a loop and take the poster at about 0.7 of the loop,
-when everything is in:
+name in the command. The mockup names its `window.LOOP_START`, the finished picture 1.5
+seconds before it clears, and `render.js --loop` opens the loop there: the first frame is
+the finished picture, it clears, then the story plays and ends where it began. Take the
+poster at the same moment, so the page never jumps from a full poster to an empty stage:
 
 ```sh
 node scripts/render.js landing/mockups/flow.html --loop --duration 12 --fps 30 --out landing/video/flow.mp4
-node scripts/render.js landing/mockups/flow.html --at 8.4 --scale 2 --out landing/img/flow.png
+node scripts/render.js landing/mockups/flow.html --at 9.1 --scale 2 --out landing/img/flow.png
 ```
+
+### Where a loop opens
+
+`--loop --start SECONDS` sets the moment frame 0 (and `NAME.poster.png`) shows; without it,
+the page's `window.LOOP_START` if it names one, else 0. A seamless loop can open anywhere, so
+open a hero loop on its payoff, not on a blank first beat.
 
 Beside another moving tile (a terminal loop), the eye has two things to follow. Pair it
 with a still of the terminal (`--at` with its last frame), let it fill the panel alone, or

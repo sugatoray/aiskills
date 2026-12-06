@@ -8,16 +8,20 @@ Run with the rest, from the repository root:
 import json
 import os
 import re
+import shutil
 import tempfile
 import unittest
 
 from test_scripts import (  # noqa: E402
+    FLOW,
+    RENDER,
     REVIEW,
     SKILL,
     example_copy,
     example_images,
     has_playwright,
     load,
+    png_first_pixel,
     probe_page,
     run,
     solid_png,
@@ -294,6 +298,80 @@ class LegibilityReviewTest(LaptopBase):
         run("node", REVIEW, os.path.join(self.out, "index.html"), "--out-dir", shots)
         with open(os.path.join(shots, "review.json")) as f:
             self.assertEqual([w["width"] for w in json.load(f)["widths"]], [1440, 1280, 1024, 390])
+
+
+# A page whose colour is its clock: red = 100 * t, so a frame's first pixel tells its time.
+CLOCK_PAGE = ("<!doctype html><body style='margin:0'><script>{start}window.setT = t => {{"
+              " document.body.style.background = `rgb(${{Math.round(100 * t)}},0,0)`; }};</script></body>")
+
+
+@unittest.skipUnless(HAS_PLAYWRIGHT and shutil.which("ffmpeg"), "needs Playwright and ffmpeg")
+class LoopStartTest(unittest.TestCase):
+    """A loop can open on any moment: --start (or the page's LOOP_START) is frame 0 and
+    the poster, so a hero loop opens on its finished picture instead of an empty stage."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.d = self.dir.name
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def loop(self, start_js="", *args):
+        page = os.path.join(self.d, "clock.html")
+        with open(page, "w") as f:
+            f.write(CLOCK_PAGE.format(start=start_js))
+        r = run("node", RENDER, page, "--loop", "--duration", "1", "--fps", "4", "--width", "64", "--height", "36",
+                "--out-dir", self.d, *args)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return png_first_pixel(os.path.join(self.d, "clock.poster.png"))[0]
+
+    def test_frame_zero_by_default(self):
+        self.assertEqual(self.loop(), 0)
+
+    def test_start_moves_frame_zero(self):
+        self.assertEqual(self.loop("", "--start", "1.5"), 150)
+
+    def test_the_page_can_name_its_start(self):
+        self.assertEqual(self.loop("window.LOOP_START = 2;"), 200)
+        self.assertEqual(self.loop("window.LOOP_START = 2;", "--start", "0.5"), 50, "--start wins")
+
+    def test_start_needs_a_loop_and_a_time(self):
+        page = os.path.join(self.d, "p.html")
+        with open(page, "w") as f:
+            f.write(CLOCK_PAGE.format(start=""))
+        self.assertNotEqual(run("node", RENDER, page, "--start", "1").returncode, 0)
+        self.assertNotEqual(run("node", RENDER, page, "--loop", "--duration", "1", "--start", "-1").returncode, 0)
+
+
+@unittest.skipUnless(HAS_PLAYWRIGHT, "needs Node, Playwright and Chromium")
+class FlowStartTest(unittest.TestCase):
+    def test_the_flow_opens_on_its_finished_picture(self):
+        r = probe_page(FLOW, """
+            const L = window.LOOP_SECONDS, S = window.LOOP_START;
+            const shown = (el) => +getComputedStyle(el).opacity > 0.5;
+            window.setT(S);
+            const items = [...document.querySelectorAll('[data-fill="items"] > *')];
+            const targets = [...document.querySelectorAll('[data-fill="targets"] > *')];
+            return { L, S, items: items.filter(shown).length, total: items.length,
+              registered: targets.filter(e => e.dataset.state === 'registered').length, targets: targets.length,
+              pkg: shown(document.querySelector('[data-fill="package"]')),
+              typed: document.querySelector('[data-typed]').textContent,
+              full: document.querySelector('[data-fill="command"]').dataset.command };""", 1600, 900)
+        self.assertIsInstance(r["S"], (int, float), "flow.html names its LOOP_START")
+        self.assertTrue(0 <= r["S"] < r["L"])
+        self.assertTrue(r["pkg"])
+        self.assertEqual(r["items"], r["total"], "every skill is in the folder")
+        self.assertEqual(r["registered"], r["targets"], "every agent has registered")
+        self.assertEqual(r["typed"], r["full"], "the whole command is typed")
+
+
+class StartDocsTest(unittest.TestCase):
+    def test_rendering_documents_start(self):
+        with open(os.path.join(SKILL, "references", "rendering.md"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("--start", text)
+        self.assertIn("LOOP_START", text)
 
 
 class PersonaChecksTest(unittest.TestCase):

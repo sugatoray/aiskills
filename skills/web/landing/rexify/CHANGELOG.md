@@ -53,6 +53,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `review.js` checks 1280 too and fails a product shot (`data-shot`) whose text would read
   below 11 pixels, from its `text_px` and `design_width`; the lint flags a shot shown twice.
   The default persona's checklist adds both.
+- `render.js --loop --start SECONDS` (or the page's `window.LOOP_START`) opens a loop at
+  that moment, poster included; `flow.html` opens on its finished picture, so a hero never
+  starts on an empty stage.
 - `--mobile=false` leaves the device demo (`hero.device`) out of the page, and the lint
   stops asking for its image: a project with nothing to show on a phone gets a two-pane
   hero (pitch and stage).
