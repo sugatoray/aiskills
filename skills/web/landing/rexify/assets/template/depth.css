@@ -99,16 +99,20 @@
   transform: rotateX(18deg) rotateY(-14deg); transition: transform .7s var(--depth-ease); }
 .depth .cta:hover .cta__icon { transform: none; }
 
-/* ---------- small screens: shallower angles, layers pulled in so nothing crowds ---------- */
+/* ---------- small screens: the hero layers lie flat, pulled in so nothing crowds ----------
+   A wide screenshot shrunk several times onto a 3D plane loses its smoothing, and its
+   text breaks up on phones. So the rig stays 2D here, without the focus blur. */
 @media (max-width: 760px) {
-  .rig { width: 92%; transform: rotateX(calc(16deg - 16deg * var(--p, 0))); }
-  .layer--panel { width: 64%; left: -4%; bottom: -30%; transform: translateZ(60px); }
-  .layer--badge { width: 20%; right: -2%; top: -18%; transform: translateZ(90px); }
+  .rig { width: 92%; transform: none; will-change: auto; }
+  .layer--soft { display: none; }
+  .layer--main { -webkit-mask-image: none; mask-image: none; }
+  .layer--panel { width: 64%; left: -4%; bottom: -30%; transform: none; }
+  .layer--badge { width: 20%; right: -2%; top: -18%; transform: rotate(8deg); }
   .stage3d { padding-bottom: 18%; }
   .fullbleed .deck__item { width: 70%; }
   .deck__item--l, .deck__item--r { opacity: .55; }
   .depth .intro .frame:first-child:not(:last-child), .depth .intro .frame:last-child:not(:first-child) { transform: none; }
-  .callout__scene .callout__art { transform: rotateY(-10deg) rotateX(6deg); }
+  .callout__scene .callout__art { transform: none; }
 }
 
 /* ---------- reduced motion: a still, gentle depth; nothing moves ---------- */

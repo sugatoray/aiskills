@@ -526,6 +526,19 @@ class DepthBuildTest(unittest.TestCase):
             with open(os.path.join(TEMPLATE_DIR, name), encoding="utf-8") as f:
                 self.assertNotRegex(f.read(), r"https?://|@import", name)
 
+    def test_phones_get_flat_layers_not_3d(self):
+        """A big image shrunk on a 3D plane loses its smoothing, so text breaks up on phones.
+        Below 760px the layers stay 2D: no rotateX, translateZ or rotateY, and no focus blur."""
+        with open(os.path.join(TEMPLATE_DIR, "depth.css"), encoding="utf-8") as f:
+            css = f.read()
+        m = re.search(r"@media \(max-width: 760px\) \{(.*?)\n\}", css, re.S)
+        self.assertIsNotNone(m, "a small-screen block")
+        small = m.group(1)
+        self.assertRegex(small, r"\.rig\s*\{[^}]*transform:\s*none")
+        self.assertRegex(small, r"\.layer--soft\s*\{[^}]*display:\s*none")
+        self.assertRegex(small, r"\.layer--main\s*\{[^}]*mask-image:\s*none")
+        self.assertNotRegex(small, r"rotateX|rotateY|translateZ", "only 2D transforms on phones")
+
     def test_depth_respects_reduced_motion(self):
         with open(os.path.join(TEMPLATE_DIR, "depth.css"), encoding="utf-8") as f:
             self.assertIn("prefers-reduced-motion", f.read())

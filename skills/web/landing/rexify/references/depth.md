@@ -61,8 +61,10 @@ A deck takes either cutouts or framed images; framed ones look like screens on a
   `requestAnimationFrame` per scroll, and `--mx`/`--my` on cards under a fine pointer. It
   loads nothing and needs no library.
 - With `prefers-reduced-motion`, the page keeps a still, gentle tilt and nothing moves.
-- Below 760 pixels wide, angles are shallower, the panel and badge tuck in, and the deck's
-  side images fade back so they don't crowd the centre.
+- Below 760 pixels wide, the hero lies flat: no tilt and no focus blur, because a wide
+  screenshot shrunk onto a 3D plane loses its smoothing and its text breaks up on phones.
+  The callout art lies flat too. The panel and badge tuck in, and the deck's side images
+  fade back so they don't crowd the centre.
 - `review.js` fails on script errors, so a broken `depth.js` shows up in the review.
 
 ## Check it
