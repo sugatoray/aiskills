@@ -95,6 +95,21 @@ html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
   box-shadow: var(--tone-edge);
 }
 
+/* in light mode the walkthrough is copy (commands and words), not product imagery, so it
+   joins the light panels instead of making a dark slab on a white page */
+.panels--light .walkthrough {
+  --bg-raised: #ebebe8;
+  --panel: #f2f2f0;
+  --panel-2: #e6e6e3;
+  --text: #181d16;
+  --muted: rgba(24, 29, 22, 0.56);
+  --faint: rgba(24, 29, 22, 0.42);
+  --line: rgba(24, 29, 22, 0.10);
+  --line-strong: rgba(24, 29, 22, 0.18);
+  --glass-fill: rgba(24, 29, 22, 0.05);
+  box-shadow: none;
+}
+
 /* every section is a panel */
 .panels > section { margin: 0 0 var(--gutter); border-radius: var(--pane-radius); background: var(--panel); }
 .panels .block { max-width: none; padding: clamp(56px, 7vw, 96px) var(--pane-pad); gap: clamp(32px, 4vw, 56px); }
@@ -115,11 +130,12 @@ html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
 .panels .nav__inner { max-width: none; padding: 12px calc(var(--pane-pad) + var(--gutter)); }
 .panels .nav__brand { font-weight: 500; }
 
-/* the dark/light switch: a round pill in the nav; the sun offers light, the moon offers dark */
+/* the dark/light switch: a quiet icon in the nav, never competing with the primary button;
+   the sun offers light, the moon offers dark */
 .mode-switch { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0;
-  border-radius: 999px; background: var(--pill); color: var(--text); cursor: pointer;
+  border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer;
   transition: background-color .2s; }
-.mode-switch:hover { background: var(--pill-hover); }
+.mode-switch:hover { background: var(--pill); color: var(--text); }
 .mode-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mode-switch svg { grid-area: 1 / 1; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, transform .35s; }
@@ -144,6 +160,10 @@ html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
 .pane--pitch .platform-row { justify-content: flex-start; }
 .pane__backdrop { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .pane__backdrop--turned { transform: scaleX(-1); }
+/* a backdrop with a light version: each mode shows its own (the other is lazy-loaded) */
+.pane__backdrop--light { display: none; }
+.panels--light .pane__backdrop--dark { display: none; }
+.panels--light .pane__backdrop--light { display: block; }
 .pane--stage, .pane--aside { display: grid; place-items: center; background: var(--panel-2); }
 /* the window runs off the stage's right edge, like a photograph cropped close */
 .pane--stage .pane__shot { position: absolute; left: 9%; top: 50%; width: 128%; max-width: none; height: auto;
@@ -229,7 +249,8 @@ html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
   .pane--aside { min-height: 440px; }
   .pane--aside .pane__device { height: 380px; }
   .panels .callout, .panels .showcase { grid-template-columns: 1fr; }
-  .panels .callout__art { padding: 12%; }
+  /* the code card shrunk to a phone is unreadable: crop it to its left, at reading size */
+  .panels .callout__art { height: min(78vw, 320px); padding: 0; object-fit: cover; object-position: 0 50%; }
   .panels .showcase__item { padding: 40px 24px; }
   .panels .cta { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .panels .cta .buttons { justify-content: center; }

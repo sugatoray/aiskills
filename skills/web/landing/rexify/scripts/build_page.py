@@ -196,6 +196,11 @@ def context(copy, depth=False, layout="stack", mode="dark", switch=True):
     ctx["footer"] = dict(ctx.get("footer") or {})
     ctx["footer"].setdefault("maker", ctx["name"])
     ctx["hero_icon"] = hero.get("icon") or ctx["cta"].get("icon")
+    # A backdrop's light version gets its own key: "light" alone would also match the
+    # page-wide light flag when the backdrop has none.
+    backdrop = hero.get("backdrop")
+    if isinstance(backdrop, dict):
+        hero["backdrop"] = dict(backdrop, light_src=backdrop.get("light") or "")
     image = hero.get("image") or {}
     ctx["og_image"] = image.get("src")
     ctx["page_title"] = f"{ctx['name']}: {ctx['tagline']}" if ctx.get("tagline") else ctx["name"]
@@ -306,7 +311,7 @@ def lint(copy, out_dir, repo=None):
             elif repo and not os.path.exists(os.path.join(repo, re.split(r"[:#]", source, maxsplit=1)[0])):
                 problems.append(f"{where}: source {source} not found in the repo")
     for path, img in images(copy):
-        for key in ("src", "poster", "video"):
+        for key in ("src", "poster", "video", "light"):
             src = img.get(key)
             if not src:
                 continue

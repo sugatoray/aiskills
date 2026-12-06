@@ -808,6 +808,156 @@ class ModeSwitchTest(unittest.TestCase):
         self.assertEqual((out["back"]["light"], out["back"]["theme"]), (False, "#050506"))
 
 
+class ArtDirectionFixesTest(unittest.TestCase):
+    """What the default persona's review found on the demo: the switch competed with the
+    primary button, light mode kept the dark wallpaper and a dark walkthrough slab, and the
+    callout's code shrank past reading on phones."""
+
+    def setUp(self):
+        self.b = load("build_page")
+        self.dir = tempfile.TemporaryDirectory()
+        self.out = os.path.join(self.dir.name, "landing")
+        with open(os.path.join(TEMPLATE_DIR, "panels.css"), encoding="utf-8") as f:
+            self.css = f.read()
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def index(self):
+        with open(os.path.join(self.out, "index.html"), encoding="utf-8") as f:
+            return f.read()
+
+    def test_switch_is_quiet_until_hovered(self):
+        rule = re.search(r"\.mode-switch \{[^}]*\}", self.css).group(0)
+        self.assertIn("background: transparent", rule, "it must not compete with the primary button")
+        self.assertRegex(self.css, r"\.mode-switch:hover \{[^}]*var\(--pill")
+
+    def light_copy(self):
+        copy = example_copy()
+        copy["hero"]["backdrop"]["light"] = "img/wallpaper-light.png"
+        return copy
+
+    def test_backdrop_can_have_a_light_version(self):
+        self.b.build(self.light_copy(), self.out, layout="panels")
+        page = self.index()
+        hero = page[page.index('data-section="hero"'):page.index('data-section="intro"')]
+        self.assertRegex(hero, r'<img class="pane__backdrop pane__backdrop--light"[^>]*src="img/wallpaper-light.png"[^>]*loading="lazy"')
+        self.assertRegex(hero, r'<img class="pane__backdrop pane__backdrop--dark"[^>]*src="img/wallpaper.png"')
+        self.assertRegex(self.css, r"\.pane__backdrop--light \{[^}]*display: none")
+        self.assertRegex(self.css, r"\.panels--light \.pane__backdrop--dark \{[^}]*display: none")
+        self.assertRegex(self.css, r"\.panels--light \.pane__backdrop--light \{[^}]*display: block")
+
+    def test_backdrop_without_a_light_version_is_unchanged(self):
+        self.b.build(example_copy(), self.out, layout="panels")
+        self.assertNotIn("pane__backdrop--light", self.index())
+
+    def test_light_backdrop_is_linted(self):
+        copy = self.light_copy()
+        for src in example_images(example_copy()):
+            write_tree(self.out, {src: TINY_PNG})
+        self.b.build(copy, self.out, layout="panels")
+        problems = self.b.lint(copy, self.out)
+        self.assertTrue(any("wallpaper-light.png" in p for p in problems), problems)
+        write_tree(self.out, {"img/wallpaper-light.png": TINY_PNG})
+        self.assertEqual([p for p in self.b.lint(copy, self.out) if "wallpaper" in p], [])
+
+    def test_light_walkthrough_is_a_light_panel(self):
+        self.assertRegex(self.css, r"\.panels--light \.walkthrough \{[^}]*--panel: #f",
+                         "commands are copy, not product imagery: no dark slab on a light page")
+
+    def test_phone_crops_the_callout_art_to_a_readable_size(self):
+        phone = self.css[self.css.index("@media (max-width: 760px)"):]
+        self.assertRegex(phone, r"\.panels \.callout__art \{[^}]*object-fit: cover")
+
+
+PERSONA = os.path.join(SCRIPTS, "persona.py")
+ART_DIRECTION = os.path.join(SKILL, "references", "art-direction.md")
+
+
+class PersonaTest(unittest.TestCase):
+    """--persona: who designs the page. The default is references/art-direction.md; a file or
+    a role replaces it, and the house checks hold whoever it is."""
+
+    def setUp(self):
+        self.p = load("persona")
+        self.dir = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def art_direction(self):
+        with open(ART_DIRECTION, encoding="utf-8") as f:
+            return f.read()
+
+    def test_art_direction_defines_the_default_persona(self):
+        text = self.art_direction()
+        for heading in ("## Who you are", "## How you work", "## Non-negotiables",
+                        "## Decision rules", "## Review checklist", "## House checks"):
+            self.assertIn(heading, text)
+        checks = self.p.section(text, "Review checklist")
+        self.assertGreaterEqual(len(re.findall(r"(?m)^- ", checks)), 6, "a checklist to review against")
+
+    def test_default_is_the_art_direction(self):
+        brief = self.p.resolve(None)
+        self.assertEqual(brief.source, ART_DIRECTION)
+        self.assertEqual(brief.kind, "default")
+        self.assertEqual(brief.text, self.art_direction())
+        for name in ("default", "art-direction"):
+            self.assertEqual(self.p.resolve(name).kind, "default")
+
+    def test_a_persona_file_replaces_it_but_keeps_the_house_checks(self):
+        path = os.path.join(self.dir.name, "brutalist.md")
+        with open(path, "w") as f:
+            f.write("# Brutalist\n\n## Review checklist\n\n- Raw grid, no rounded corners.\n")
+        brief = self.p.resolve(path)
+        self.assertEqual((brief.kind, brief.source), ("file", path))
+        self.assertIn("Raw grid", brief.text)
+        self.assertNotIn("## Who you are", brief.text, "the default persona is replaced, not mixed in")
+        self.assertIn("## House checks", brief.text)
+        self.assertEqual(brief.warnings, [])
+
+    def test_a_file_without_a_checklist_is_warned_about(self):
+        path = os.path.join(self.dir.name, "vague.md")
+        with open(path, "w") as f:
+            f.write("# Vague\n\nMake it nice.\n")
+        brief = self.p.resolve(path)
+        self.assertTrue(any("Review checklist" in w for w in brief.warnings))
+
+    def test_a_missing_file_is_an_error(self):
+        with self.assertRaisesRegex(ValueError, "not found"):
+            self.p.resolve(os.path.join(self.dir.name, "nope.md"))
+
+    def test_a_role_becomes_a_brief_to_finish(self):
+        brief = self.p.resolve("editorial magazine art director")
+        self.assertEqual(brief.kind, "role")
+        self.assertIn("editorial magazine art director", brief.text)
+        self.assertIn("## Review checklist", brief.text, "the role writes its own checks before designing")
+        self.assertIn("/prodigy", brief.text)
+        self.assertIn("## House checks", brief.text)
+        self.assertNotIn("## Who you are", brief.text)
+
+    def test_cli_writes_the_brief(self):
+        out = os.path.join(self.dir.name, "landing", "persona.md")
+        r = run("python3", PERSONA, "--out", out)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("art-direction.md", r.stdout)
+        with open(out, encoding="utf-8") as f:
+            self.assertEqual(f.read(), self.art_direction())
+        r = run("python3", PERSONA, "--persona=minimalist Swiss typographer", "--out", out)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("role", r.stdout)
+        r = run("python3", PERSONA, "--persona", os.path.join(self.dir.name, "nope.md"), "--out", out)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("not found", r.stderr)
+
+    def test_skill_documents_the_option(self):
+        with open(os.path.join(SKILL, "SKILL.md"), encoding="utf-8") as f:
+            skill = f.read()
+        self.assertIn("`--persona`", skill)
+        self.assertIn("references/art-direction.md", skill)
+        self.assertIn("scripts/persona.py", skill)
+
+
 class FullbleedVideoTest(unittest.TestCase):
     """A fullbleed image may carry a looping video (a macro shot), like an intro tile."""
 

@@ -21,7 +21,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 
 ## Options
 
-`/rexify [PATH-TO-REPO] [--out landing/] [--sections ...] [--renderer playwright|sandom] [--loops] [--depth] [--layout stack|panels] [--mode dark|light] [--no-switch]`
+`/rexify [PATH-TO-REPO] [--out landing/] [--sections ...] [--renderer playwright|sandom] [--loops] [--depth] [--layout stack|panels] [--mode dark|light] [--no-switch] [--persona NAME|FILE|ROLE]`
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 | `--layout` | `stack` | `panels`: a page of rounded panels with a three-pane hero, deeper product panels and a closing row; it gets depth from a macro loop and an icon tile, not `--depth`. See `references/panels.md`. |
 | `--mode` | `dark` | `light` gives the panels a white page and light copy panels (the product panels stay dark). Needs `--layout panels`. |
 | `--no-switch` | off | Leaves out the dark/light switch a panels page puts in its nav. |
+| `--persona` | `references/art-direction.md` | Who designs the page. The default is a design lead who makes the product the hero. A Markdown file (`--persona=my-brief.md`) replaces it; any other text is read as a role (`--persona="editorial magazine art director"`) and becomes a brief for that role. The facts, copy rules and house checks hold whoever it is. |
 
 ## Rules that always hold
 
@@ -49,6 +50,10 @@ Keep this file as the entry point. Read the references when a step needs them.
 
 ## Workflow
 
+0. **Load the persona.** Run `scripts/persona.py --out landing/persona.md` (with
+   `--persona` if given) and read the brief: by default `references/art-direction.md`. Design
+   every later step as that persona. For a role, write its review checklist into the brief
+   before designing.
 1. **Read the repo.** Run `scripts/analyse_repo.py REPO --out landing/facts.json`.
    It collects name, description, licence, install commands, CLI commands, code
    examples, platforms (from CI), languages and existing screenshots, each with its
@@ -83,8 +88,9 @@ Keep this file as the entry point. Read the references when a step needs them.
    then build again.
 7. **Review.** `node scripts/review.js landing/index.html --out-dir landing/review`. It
    screenshots 1440, 1024 and 390 pixel widths and fails on broken images, missing alt
-   text, sideways scroll or script errors. Look at the screenshots yourself against
-   `references/visual-language.md`, fix, and run it again.
+   text, sideways scroll or script errors. Look at the screenshots yourself against the
+   review checklist and house checks in `landing/persona.md` (and
+   `references/visual-language.md`), fix, and run it again.
 8. **Hand over.** Tell the user where the page is, which sections it has, which images
    are mockups rather than real screenshots, and anything you could not check (for
    example, no browser available to render or review).
@@ -98,7 +104,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 
 ## Files
 
-- `scripts/analyse_repo.py`, `scripts/build_page.py`: stdlib Python.
+- `scripts/analyse_repo.py`, `scripts/build_page.py`, `scripts/persona.py`: stdlib Python.
 - `scripts/render.js`, `scripts/compare.js`, `scripts/review.js`: Node, Playwright.
 - `assets/template/`: page shell, section partials, `tokens.css`, `page.css`, and the
   optional 3D layer `depth.css` and `depth.js`, and the panel layout `panels.css`.
@@ -108,4 +114,4 @@ Keep this file as the entry point. Read the references when a step needs them.
 - `assets/examples/copy.example.json`: a complete, fictional example.
 - `references/sections.md`, `references/copy-format.md`, `references/facts-schema.md`,
   `references/rendering.md`, `references/visual-language.md`, `references/depth.md`,
-  `references/panels.md`.
+  `references/panels.md`, `references/art-direction.md` (the default persona).

@@ -44,10 +44,19 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `--mode light` gives a white page with light copy panels. A switch in the nav lets the
   visitor flip between the two; the built mode is the default, the choice is kept for the
   next visit and applied before the page is drawn. `--no-switch` leaves it out.
+- `--persona` and `references/art-direction.md`: the page is designed as a persona. The
+  default is a design lead who makes the product the hero, with decision rules and a
+  review checklist; `scripts/persona.py` writes the brief to `landing/persona.md`. A
+  Markdown file or a role replaces it, and the house checks (facts, alt text, widths,
+  reduced motion, contrast) hold for any persona.
+- `hero.backdrop.light`: a light-mode wallpaper for panels pages; each mode shows its own.
 - Two-tone headings: `hero.headline_dim` and `title_dim` on intro, features, walkthrough,
   platforms and grid, set in the muted colour; the headline lint counts both parts.
 
 ### Fixed
 
+- From the default persona's review of the demo: the dark/light switch is a quiet icon that
+  no longer competes with the primary button; in light mode the walkthrough is a light
+  panel; on phones the callout's code card is cropped to reading size instead of shrunk.
 - Long commands in the walkthrough wrap on narrow screens instead of running past the
   edge of their box.

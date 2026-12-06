@@ -18,8 +18,8 @@ python3 scripts/build_page.py landing/copy.json --out landing --layout panels --
 
 ### The switch
 
-A panels page carries a dark/light switch in the nav: a round button with a sun (on the
-dark page) or a moon (on the light one). The mode you build is what a first-time visitor
+A panels page carries a dark/light switch in the nav: a quiet icon (no fill until hovered,
+so it never competes with the primary button), a sun on the dark page and a moon on the light one. The mode you build is what a first-time visitor
 sees; a visitor who flips it keeps their choice (in `localStorage`) on the next visit. A
 small inline script at the top of `<body>` applies a saved choice before anything is
 drawn, so the page never flashes the other mode. It also updates `theme-color`. The
@@ -27,9 +27,11 @@ button has one label, "Light mode", and `aria-pressed` tells assistive tech whic
 on. The page does not follow the system setting: the built mode stays the default.
 `--no-switch` leaves the button and the script out.
 
-Because a visitor can flip the page, choose images that read in both modes, or at least
-on the built one: the product panels stay dark either way, so the shots inside them are
-safe.
+Because a visitor can flip the page, give the hero backdrop a light version
+(`hero.backdrop.light`): the dark wallpaper shows on the dark page and a pastel one on the
+light page, and the one not shown is lazy-loaded. Product shots can stay as they are: the
+intro, the full-bleed shot and the showcase capsule stay dark in both modes. The
+walkthrough is words and commands, so in light mode it is a light panel, not a dark slab.
 
 Pick images to suit: the dark wallpaper behind the hero on a dark page, a pastel one on a
 light page. Pick an accent that reads on the page: a bright one on dark, a deeper one on

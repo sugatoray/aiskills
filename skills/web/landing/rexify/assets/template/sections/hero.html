@@ -10,11 +10,11 @@
     <ul class="platform-row" aria-label="Platforms">{{#hero.platforms}}<li>{{#href}}<a href="{{href}}">{{label}}</a>{{/href}}{{^href}}{{label}}{{/href}}</li>{{/hero.platforms}}</ul>
   </div>
   {{#hero.image}}<figure class="pane pane--stage">
-    {{#hero.backdrop}}<img class="pane__backdrop" src="{{src}}" alt="{{alt}}">{{/hero.backdrop}}
+    {{#hero.backdrop}}{{#light_src}}<img class="pane__backdrop pane__backdrop--dark" src="{{src}}" alt="{{alt}}"><img class="pane__backdrop pane__backdrop--light" src="{{light_src}}" alt="{{alt}}" loading="lazy">{{/light_src}}{{^light_src}}<img class="pane__backdrop" src="{{src}}" alt="{{alt}}">{{/light_src}}{{/hero.backdrop}}
     {{#video}}<video class="pane__shot" src="{{video}}" poster="{{src}}" autoplay muted loop playsinline aria-label="{{alt}}"></video>{{/video}}{{^video}}<img class="pane__shot" src="{{src}}" alt="{{alt}}">{{/video}}
   </figure>{{/hero.image}}
   {{#hero.device}}<figure class="pane pane--aside">
-    {{#hero.backdrop}}<img class="pane__backdrop pane__backdrop--turned" src="{{src}}" alt="">{{/hero.backdrop}}
+    {{#hero.backdrop}}{{#light_src}}<img class="pane__backdrop pane__backdrop--turned pane__backdrop--dark" src="{{src}}" alt=""><img class="pane__backdrop pane__backdrop--turned pane__backdrop--light" src="{{light_src}}" alt="" loading="lazy">{{/light_src}}{{^light_src}}<img class="pane__backdrop pane__backdrop--turned" src="{{src}}" alt="">{{/light_src}}{{/hero.backdrop}}
     <img class="pane__device" src="{{src}}" alt="{{alt}}">
   </figure>{{/hero.device}}
 </section>{{/panels}}{{^panels}}<section class="hero" id="top" data-section="hero">

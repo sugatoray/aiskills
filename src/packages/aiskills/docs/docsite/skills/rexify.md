@@ -77,6 +77,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `assets/template/sections/walkthrough.html`
 - `assets/template/tokens.css`
 - `meta/MAINTAINERS.md`
+- `references/art-direction.md`
 - `references/copy-format.md`
 - `references/depth.md`
 - `references/facts-schema.md`
@@ -87,6 +88,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `scripts/analyse_repo.py`
 - `scripts/build_page.py`
 - `scripts/compare.js`
+- `scripts/persona.py`
 - `scripts/render.js`
 - `scripts/review.js`
 - `tests/test_scripts.py`
