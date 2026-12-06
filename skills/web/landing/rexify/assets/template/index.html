@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{page_title}}</title>
   <meta name="description" content="{{page_description}}">
-  <meta name="theme-color" content="{{#panels}}#ffffff{{/panels}}{{^panels}}#0f110f{{/panels}}">
+  <meta name="theme-color" content="{{#light}}#ffffff{{/light}}{{^light}}{{#panels}}#050506{{/panels}}{{^panels}}#0f110f{{/panels}}{{/light}}">
   <meta property="og:title" content="{{page_title}}">
   <meta property="og:description" content="{{page_description}}">
 {{#og_image}}  <meta property="og:image" content="{{og_image}}">
@@ -13,7 +13,7 @@
 {{#depth}}  <link rel="stylesheet" href="depth.css">
 {{/depth}}{{#panels}}  <link rel="stylesheet" href="panels.css">
 {{/panels}}</head>
-<body{{#depth}} class="depth"{{/depth}}{{#panels}} class="panels"{{/panels}}>
+<body{{#depth}} class="depth"{{/depth}}{{#panels}} class="panels{{#light}} panels--light{{/light}}"{{/panels}}>
 {{{sections}}}
 {{#depth}}<script src="depth.js"></script>
 {{/depth}}</body>

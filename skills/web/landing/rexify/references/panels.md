@@ -1,8 +1,24 @@
 # The panel layout (`--layout panels`)
 
-`build_page.py --layout panels` builds the same sections as a light page of rounded panels.
+`build_page.py --layout panels` builds the same sections as a page of rounded panels.
 It writes `panels.css` next to `index.html`, links it after `styles.css` and puts
 `class="panels"` on `<body>`. A later build with the default layout (`stack`) removes it.
+
+## Dark or light
+
+Panels are dark by default: a near-black page, copy panels a step lighter, and product
+panels a step deeper with a hairline edge. `--mode light` adds `panels--light` to
+`<body>`: a white page with light grey copy panels and ink buttons, while the product
+panels stay dark. `--mode light` needs `--layout panels`; the stacked page is always dark.
+
+```sh
+python3 scripts/build_page.py landing/copy.json --out landing --layout panels               # dark
+python3 scripts/build_page.py landing/copy.json --out landing --layout panels --mode light  # light
+```
+
+Pick images to suit: the dark wallpaper behind the hero on a dark page, a pastel one on a
+light page. Pick an accent that reads on the page: a bright one on dark, a deeper one on
+white.
 
 It gets its depth from imagery, not from CSS 3D: a macro loop in a dark panel and the icon
 as a thick glossy tile. So it does not take `--depth`; asking for both stops the build.
@@ -11,20 +27,19 @@ as a thick glossy tile. So it does not take `--depth`; asking for both stops the
 
 | Where | Stack (default) | Panels |
 | --- | --- | --- |
-| Page | Dark, sections stacked down a column. | White, every section a panel with a 14px radius and a 6px gutter. |
+| Page | Dark, sections stacked down a column. | Near-black (or white with `--mode light`), every section a panel with a 14px radius and a 6px gutter. |
 | Hero | Centred headline over the product shot. | Three panes: a pitch (icon, headline, lead, buttons) at the bottom left; a stage with the backdrop and the shot cropped off its right edge, or its video; an aside with `hero.device` (a phone, or the icon tile). Without a device, two panes. |
-| Intro, walkthrough, fullbleed | On the dark page. | Dark panels on the light page: the product sits on near-black. |
+| Intro, walkthrough, fullbleed | On the dark page. | Product panels: near-black in both modes, a step deeper than the copy panels. |
 | Features, highlights | Cards. | Quiet columns on the panel, not cards inside a card. |
 | Grid details | Two columns with rules. | Centred, in fours, or in threes when the count divides by three, under a hairline. |
 | Callout | Text beside the image. | Two panels: the copy, and the art on a dark panel. |
 | Showcase | Alternating rows. | Two-up panels, picture above and words below. |
 | CTA | Centred block. | One row: icon, title, buttons. |
-| Buttons | Accent fill. | An ink pill and a grey pill; the accent stays for links and focus. |
+| Buttons | Accent fill. | A pill in the text colour and a quiet grey one; the accent stays for links and focus. |
 
 Headings are quiet (weight 500, small sizes); the muted continuation (`headline_dim`,
 `title_dim`) carries the second half of each line. `theme.background` is not used, since
-the page is light; `theme.accent` still sets links and focus, so pick an accent that reads
-on white.
+the mode sets the page colour; `theme.accent` still sets links and focus.
 
 ## Copy
 
@@ -39,7 +54,8 @@ on white.
 
 - `hero.icon` is optional; `cta.icon` stands in when it is missing.
 - `hero.image.video` plays on the stage, with `src` as its poster.
-- A light backdrop suits a light page: recolour `wallpaper.html` to soft pastels.
+- A dark backdrop suits the dark page; for `--mode light`, recolour `wallpaper.html` to
+  soft pastels.
 
 ## Images
 

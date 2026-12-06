@@ -1,29 +1,40 @@
-/* panels.css: the light panel layout, written next to the page by
+/* panels.css: the panel layout, written next to the page by
    `build_page.py --layout panels`. It sits on top of styles.css.
 
-   The page is white, and every section is a rounded panel with a narrow gutter between
-   them. Light panels carry the copy; dark tone panels (intro, walkthrough, full-bleed shot)
+   Every section is a rounded panel with a narrow gutter between them. Copy panels carry
+   the words; product panels (intro, walkthrough, full-bleed shot) are a step deeper and
    carry the product. Headings are quiet: weight and colour do the work, with the second,
    muted phrase (title_dim, headline_dim) running on from the first. The accent stays for
-   links and focus; the primary button is ink.
+   links and focus; the primary button is a plain pill in the text colour.
 
-   Colours are set as tokens on the panel that owns them, so a dark panel's text, lines and
-   code blocks follow it without per-element rules. */
+   Dark is the default. `--mode light` adds .panels--light: a white page with light copy
+   panels, while the product panels stay dark.
+
+   Colours are set as tokens on the panel that owns them, so a panel's text, lines and code
+   blocks follow it without per-element rules. */
 
 .panels {
-  --bg: #ffffff;
-  --bg-raised: #ebebe8;
-  --panel: #f2f2f0;
-  --panel-2: #e6e6e3;
-  --line: rgba(24, 29, 22, 0.10);
-  --line-strong: rgba(24, 29, 22, 0.18);
-  --text: #181d16;
-  --muted: rgba(24, 29, 22, 0.56);
-  --faint: rgba(24, 29, 22, 0.42);
-  --ink: #181d16;
-  --glass-fill: rgba(24, 29, 22, 0.05);
-  --glass-line: rgba(24, 29, 22, 0.10);
-  --shadow-window: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 28px 70px -24px rgba(0, 0, 0, 0.40);
+  --bg: #050506;
+  --bg-raised: #18191c;
+  --panel: #111214;
+  --panel-2: #1a1b1e;
+  --line: rgba(236, 236, 234, 0.09);
+  --line-strong: rgba(236, 236, 234, 0.16);
+  --text: #ececea;
+  --muted: rgba(236, 236, 234, 0.58);
+  --faint: rgba(236, 236, 234, 0.40);
+  --glass-fill: rgba(255, 255, 255, 0.06);
+  --glass-line: rgba(255, 255, 255, 0.12);
+  --shadow-window: 0 0 0 0.5px rgba(255, 255, 255, 0.10), 0 40px 100px -30px rgba(0, 0, 0, 0.85);
+  /* surfaces that change with the mode */
+  --btn-bg: #ececea;
+  --btn-ink: #111214;
+  --pill: rgba(255, 255, 255, 0.08);
+  --pill-hover: rgba(255, 255, 255, 0.13);
+  --chip: rgba(255, 255, 255, 0.07);
+  --nav-bg: color-mix(in srgb, #050506 78%, transparent);
+  --tone-bg: #0a0b0c;
+  --tone-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   --gutter: 6px;
   --pane-radius: 14px;
   --pane-pad: clamp(24px, 4.5vw, 65px);
@@ -34,17 +45,43 @@
   color: var(--text);
   padding: 0 var(--gutter) var(--gutter);
 }
-html:has(body.panels) { background: #ffffff; color-scheme: light; }
+html:has(body.panels) { background: #050506; color-scheme: dark; }
+
+/* light mode: a white page, light copy panels, ink buttons */
+.panels--light {
+  --bg: #ffffff;
+  --bg-raised: #ebebe8;
+  --panel: #f2f2f0;
+  --panel-2: #e6e6e3;
+  --line: rgba(24, 29, 22, 0.10);
+  --line-strong: rgba(24, 29, 22, 0.18);
+  --text: #181d16;
+  --muted: rgba(24, 29, 22, 0.56);
+  --faint: rgba(24, 29, 22, 0.42);
+  --glass-fill: rgba(24, 29, 22, 0.05);
+  --glass-line: rgba(24, 29, 22, 0.10);
+  --shadow-window: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 28px 70px -24px rgba(0, 0, 0, 0.40);
+  --btn-bg: #181d16;
+  --btn-ink: #ffffff;
+  --pill: rgba(24, 29, 22, 0.07);
+  --pill-hover: rgba(24, 29, 22, 0.11);
+  --chip: #ffffff;
+  --nav-bg: color-mix(in srgb, #ffffff 82%, transparent);
+  --tone-bg: #18191a;
+  --tone-edge: none;
+}
+html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
+
 .panels h1, .panels h2, .panels h3 { font-weight: 500; }
 .panels h2 { line-height: 1.22; }
 .panels .dim { color: var(--muted); }
 .panels p, .panels dd { text-wrap: pretty; }
 
-/* dark tone panels: the product sits on near-black */
+/* product panels: near-black in both modes, a step deeper than the copy panels */
 .panels .intro, .panels .walkthrough, .panels .fullbleed, .panels .showcase .capsule {
-  --bg-raised: #202220;
-  --panel: #18191a;
-  --panel-2: #262826;
+  --bg-raised: #1d1f1e;
+  --panel: var(--tone-bg);
+  --panel-2: #232523;
   --text: #ececea;
   --muted: rgba(236, 236, 234, 0.60);
   --faint: rgba(236, 236, 234, 0.42);
@@ -54,6 +91,7 @@ html:has(body.panels) { background: #ffffff; color-scheme: light; }
   --shadow-window: 0 40px 120px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.35);
   color: var(--text);
   background: var(--panel);
+  box-shadow: var(--tone-edge);
 }
 
 /* every section is a panel */
@@ -64,15 +102,15 @@ html:has(body.panels) { background: #ffffff; color-scheme: light; }
 
 /* buttons: an ink pill and a quiet grey one */
 .panels .btn { font-weight: 500; padding: 0.7rem 1.3rem; }
-.panels .btn--primary { background: var(--ink); color: #ffffff; }
-.panels .btn--ghost { background: rgba(24, 29, 22, 0.07); border-color: transparent; color: var(--text); }
-.panels .btn--ghost:hover { background: rgba(24, 29, 22, 0.11); }
+.panels .btn--primary { background: var(--btn-bg); color: var(--btn-ink); }
+.panels .btn--ghost { background: var(--pill); border-color: transparent; color: var(--text); }
+.panels .btn--ghost:hover { background: var(--pill-hover); }
 .panels .more a { color: var(--text); font-weight: 500; text-decoration: underline; text-underline-offset: 3px;
   text-decoration-color: var(--line-strong); }
 
-/* nav: light glass across the top */
+/* nav: glass across the top */
 .panels .nav { margin: 0 calc(-1 * var(--gutter)) var(--gutter); border-bottom: 0;
-  background: color-mix(in srgb, #ffffff 82%, transparent); }
+  background: var(--nav-bg); }
 .panels .nav__inner { max-width: none; padding: 12px calc(var(--pane-pad) + var(--gutter)); }
 .panels .nav__brand { font-weight: 500; }
 
@@ -124,7 +162,7 @@ html:has(body.panels) { background: #ffffff; color-scheme: light; }
 .panels .detail-grid dd { line-height: 1.45; }
 
 /* platforms: chips on the light panel */
-.panels .platforms__group li { border: 0; background: #ffffff; }
+.panels .platforms__group li { border: 0; background: var(--chip); }
 .panels .platforms__group h3 { letter-spacing: 0.04em; }
 
 /* callout: copy on one panel, the art on a dark one beside it */

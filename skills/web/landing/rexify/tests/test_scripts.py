@@ -590,7 +590,7 @@ class PanelsLayoutTest(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(self.out, "panels.css")))
         page = self.index()
         self.assertLess(page.index('href="styles.css"'), page.index('href="panels.css"'), "panels.css comes after styles.css")
-        self.assertIn('class="panels"', re.search(r"<body[^>]*>", page).group(0))
+        self.assertRegex(re.search(r"<body[^>]*>", page).group(0), r'class="panels(\s|")')
 
     def test_stack_rebuild_removes_panels_css(self):
         self.b.build(example_copy(), self.out, layout="panels")
@@ -642,13 +642,38 @@ class PanelsLayoutTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "layout"):
             self.b.build(example_copy(), self.out, layout="grid")
 
-    def test_panels_css_is_light_with_dark_tone_panels(self):
+    def body(self):
+        return re.search(r"<body[^>]*>", self.index()).group(0)
+
+    def test_panels_are_dark_by_default(self):
+        self.b.build(example_copy(), self.out, layout="panels")
+        self.assertNotIn("panels--light", self.body())
+        self.assertIn('name="theme-color" content="#', self.index())
+        self.assertNotIn('content="#ffffff"', self.index())
+
+    def test_light_mode_is_a_choice(self):
+        self.b.build(example_copy(), self.out, layout="panels", mode="light")
+        self.assertIn('class="panels panels--light"', self.body())
+        self.assertIn('name="theme-color" content="#ffffff"', self.index())
+
+    def test_light_mode_needs_panels(self):
+        with self.assertRaisesRegex(ValueError, "panels"):
+            self.b.build(example_copy(), self.out, mode="light")
+
+    def test_unknown_mode_is_an_error(self):
+        with self.assertRaisesRegex(ValueError, "mode"):
+            self.b.build(example_copy(), self.out, layout="panels", mode="sepia")
+
+    def test_panels_css_has_a_dark_default_and_a_light_mode(self):
         with open(os.path.join(TEMPLATE_DIR, "panels.css"), encoding="utf-8") as f:
             css = f.read()
-        self.assertRegex(css, r"\.panels\s*\{[^}]*--bg:\s*#f", "a light page")
-        self.assertRegex(css, r"\.panels \.intro[^{]*\{[^}]*--text:", "the intro is a dark panel with its own colours")
+        self.assertRegex(css, r"\.panels\s*\{[^}]*--bg:\s*#0", "a dark page by default")
+        self.assertRegex(css, r"\.panels--light\s*\{[^}]*--bg:\s*#f", "a light page when asked")
+        self.assertRegex(css, r"\.panels \.intro[^{]*\{[^}]*--text:", "the intro is a product panel with its own colours")
         self.assertRegex(css, r"\.panels \.walkthrough[^{]*\{[^}]*--text:")
         self.assertRegex(css, r"@media \(max-width: 760px\)", "panels stack on phones")
+        self.assertNotRegex(css.split("@media")[0].split(".panels--light")[0], r"background:\s*#fff",
+                            "no light surfaces hard-coded into the dark default")
 
     def panels_css(self):
         with open(os.path.join(TEMPLATE_DIR, "panels.css"), encoding="utf-8") as f:
@@ -674,6 +699,10 @@ class PanelsLayoutTest(unittest.TestCase):
                 "--layout", "panels", "--depth")
         self.assertEqual(r.returncode, 2)
         self.assertIn("panels", r.stderr)
+        r = run("python3", os.path.join(SCRIPTS, "build_page.py"), copy_path, "--out", self.out,
+                "--layout", "panels", "--mode", "light")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("light", r.stdout)
 
 
 class FullbleedVideoTest(unittest.TestCase):
@@ -1084,10 +1113,11 @@ class ReviewTest(unittest.TestCase):
         copy = example_copy()
         for src in example_images(copy):
             write_tree(self.out, {src: TINY_PNG})
-        self.b.build(copy, self.out, layout="panels")
-        r, report, _ = self.review()
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertTrue(report["ok"], report)
+        for mode in ("dark", "light"):
+            self.b.build(copy, self.out, layout="panels", mode=mode)
+            r, report, _ = self.review()
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertTrue(report["ok"], (mode, report))
 
     def test_script_error_is_reported(self):
         copy = example_copy()

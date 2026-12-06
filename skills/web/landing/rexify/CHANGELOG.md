@@ -37,10 +37,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `icon-tile.html`, a ninth mockup: the app icon as a thick, glossy tile at an angle, with a
   side built from stacked layers and a ground shadow, for cutting out. `icon-capsule.html`
   gains the same glossy face.
-- `--layout panels` (`assets/template/panels.css`): a light page of rounded panels with a
+- `--layout panels` (`assets/template/panels.css`): a page of rounded panels with a
   three-pane hero (`hero.icon`, a stage that can play `hero.image.video`, and `hero.device`
   on its own pane), dark product panels, two-up callout and showcase, a centred detail grid
-  and a one-row cta. It does not combine with `--depth`.
+  and a one-row cta. It does not combine with `--depth`. Panels are dark by default;
+  `--mode light` gives a white page with light copy panels.
 - Two-tone headings: `hero.headline_dim` and `title_dim` on intro, features, walkthrough,
   platforms and grid, set in the muted colour; the headline lint counts both parts.
 

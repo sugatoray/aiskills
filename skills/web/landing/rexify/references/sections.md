@@ -39,6 +39,7 @@ intro tiles and the closing icon gain hover depth. See `depth.md`.
 
 ## With `--layout panels`
 
-The same sections on a light page, each a rounded panel: the hero splits into a pitch, a
-stage and an aside; intro, walkthrough and fullbleed turn dark; the callout and showcase
+The same sections, each a rounded panel (dark by default, `--mode light` for a white
+page): the hero splits into a pitch, a stage and an aside; intro, walkthrough and
+fullbleed become deeper product panels; the callout and showcase
 become two-up pairs; the grid centres its details; the cta becomes one row. See `panels.md`.

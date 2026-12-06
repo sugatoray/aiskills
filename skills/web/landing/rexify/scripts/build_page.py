@@ -3,7 +3,7 @@
 
 Usage:
     python3 build_page.py copy.json --out landing/ [--repo PATH] [--strict] [--depth]
-                          [--layout stack|panels]
+                          [--layout stack|panels] [--mode dark|light]
 
 Writes landing/index.html and landing/styles.css, then lints the copy: headline
 length, block length, filler words, claims without a `source` in the repo,
@@ -16,11 +16,12 @@ hero becomes a tilted rig of layered cutouts (hero.image, hero.panel, hero.badge
 fullbleed.deck fans three images, and the callout art stands at an angle. Without
 it the page is flat; panel and badge are left out and a deck shows its centre image.
 
---layout panels writes panels.css beside the page: a light page of rounded panels with a
+--layout panels writes panels.css beside the page: a page of rounded panels with a
 three-pane hero (pitch, stage, and hero.device on its own pane), dark tone panels for the
 intro, walkthrough and full-bleed shot, and a closing row. It gets its depth from images
 and video (a macro shot, an icon tile), so it does not take --depth. The default, stack,
-is the dark page of stacked sections.
+is the dark page of stacked sections. Panels are dark by default; --mode light gives a
+white page with light panels (the product panels stay dark).
 
 The copy format is in references/copy-format.md; a full example is
 assets/examples/copy.example.json. Standard library only.
@@ -54,6 +55,7 @@ THEME_VARS = {"accent": "--accent", "accent_text": "--accent-ink", "background":
 DEPTH_FILES = ("depth.css", "depth.js")
 LAYOUTS = ("stack", "panels")
 PANELS_FILES = ("panels.css",)
+MODES = ("dark", "light")
 
 
 # ---------------------------------------------------------------- template --
@@ -177,10 +179,11 @@ def fullbleed_context(fullbleed, depth):
     return fb
 
 
-def context(copy, depth=False, layout="stack"):
+def context(copy, depth=False, layout="stack", mode="dark"):
     ctx = copymod.deepcopy(copy)
     ctx["depth"] = bool(depth)
     ctx["panels"] = layout == "panels"
+    ctx["light"] = mode == "light"
     if ctx.get("fullbleed"):
         ctx["fullbleed"] = fullbleed_context(ctx["fullbleed"], depth)
     hero = ctx["hero"]
@@ -210,16 +213,20 @@ def write_extras(out_dir, template_dir, names, wanted):
             os.remove(target)
 
 
-def build(copy, out_dir, template_dir=TEMPLATE_DIR, depth=False, layout="stack"):
+def build(copy, out_dir, template_dir=TEMPLATE_DIR, depth=False, layout="stack", mode="dark"):
     """Write index.html and styles.css (depth.css and depth.js with depth=True, panels.css
     with layout="panels"); return the sections rendered, in order."""
     if layout not in LAYOUTS:
         raise ValueError(f"layout {layout!r}: use one of {', '.join(LAYOUTS)}")
+    if mode not in MODES:
+        raise ValueError(f"mode {mode!r}: use one of {', '.join(MODES)}")
+    if mode == "light" and layout != "panels":
+        raise ValueError("--mode light needs --layout panels; the stacked page is dark")
     if depth and layout == "panels":
         raise ValueError("--layout panels gets its depth from images and video; build it without --depth")
     require(copy)
     extra_css = theme_css(copy.get("theme"))
-    ctx = context(copy, depth, layout)
+    ctx = context(copy, depth, layout, mode)
     sections, parts = [], []
     for name in SECTION_ORDER:
         if name not in ALWAYS and not copy.get(name):
@@ -319,18 +326,20 @@ def main(argv=None):
     p.add_argument("--depth", action="store_true",
                    help="add the 3D layer: layered hero, fanned deck, angled callout, tilting cards")
     p.add_argument("--layout", choices=LAYOUTS, default="stack",
-                   help="stack (dark, stacked sections) or panels (a light page of rounded panels)")
+                   help="stack (stacked sections) or panels (a page of rounded panels)")
+    p.add_argument("--mode", choices=MODES, default="dark",
+                   help="dark (default) or light; light needs --layout panels")
     args = p.parse_args(argv)
     with open(args.copy, encoding="utf-8") as f:
         copy = json.load(f)
     try:
-        sections = build(copy, args.out, depth=args.depth, layout=args.layout)
+        sections = build(copy, args.out, depth=args.depth, layout=args.layout, mode=args.mode)
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     layer = " (with the 3D layer: depth.css, depth.js)" if args.depth else ""
     if args.layout == "panels":
-        layer = " (in panels: panels.css)"
+        layer = f" (in {args.mode} panels: panels.css)"
     print(f"wrote {os.path.join(args.out, 'index.html')}: {', '.join(sections)}{layer}")
     problems = lint(copy, args.out, args.repo)
     for problem in problems:
