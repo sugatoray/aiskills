@@ -23,7 +23,9 @@ rendered fresh from HTML mockups.
 4. Builds the page from the template and lints the copy (`scripts/build_page.py --strict`).
    With `--depth`, it adds a 3D layer: the hero's windows sit at different depths on a
    tilted stage that stands up as you scroll, a deck of three views fans open, the
-   callout art stands at an angle, and cards tilt toward the pointer.
+   callout art stands at an angle, and cards tilt toward the pointer. With
+   `--layout panels`, it builds a light page of rounded panels instead: a three-pane hero,
+   dark product panels, a macro loop and a glossy icon tile.
 5. Reviews it at 1440, 1024 and 390 pixels wide (`scripts/review.js`).
 
 For a product with a real UI, it can build an HTML "twin" of the interface and check it
@@ -53,10 +55,12 @@ To install from a branch, append `#<branch>` to the repository. For Claude Code,
 
 - `SKILL.md`: the instructions an agent follows.
 - `scripts/`: analysis and page building (Python), rendering, twin check and review (Node).
-- `assets/template/`: page shell, section partials, CSS tokens, and the optional 3D layer
-  (`depth.css`, `depth.js`).
-- `assets/mockups/`: window, terminal (looping), phone, code card, glass cards, icon
-  capsule, wallpaper, and a macro shot (a close-up at a low angle with a focus band, looping).
+- `assets/template/`: page shell, section partials, CSS tokens, the optional 3D layer
+  (`depth.css`, `depth.js`) and the light panel layout (`panels.css`).
+- `assets/mockups/`: window, terminal (looping), phone, code card, glass cards, glossy icon
+  capsule, icon tile (thick and glossy, at an angle), wallpaper, and a macro shot (a locked
+  close-up of a list whose rows change state, looping).
 - `assets/examples/copy.example.json`: a complete, fictional example.
-- `references/`: sections, copy format, facts schema, rendering, visual language, depth.
+- `references/`: sections, copy format, facts schema, rendering, visual language, depth,
+  panels.
 - `tests/`: `python3 -m unittest discover -s skills/web/landing/rexify/tests -p 'test_*.py'`.

@@ -52,6 +52,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `assets/mockups/code-card.html`
 - `assets/mockups/glass-cards.html`
 - `assets/mockups/icon-capsule.html`
+- `assets/mockups/icon-tile.html`
 - `assets/mockups/macro.html`
 - `assets/mockups/phone.html`
 - `assets/mockups/terminal.html`
@@ -61,6 +62,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `assets/template/depth.js`
 - `assets/template/index.html`
 - `assets/template/page.css`
+- `assets/template/panels.css`
 - `assets/template/sections/callout.html`
 - `assets/template/sections/cta.html`
 - `assets/template/sections/features.html`
@@ -78,6 +80,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `references/copy-format.md`
 - `references/depth.md`
 - `references/facts-schema.md`
+- `references/panels.md`
 - `references/rendering.md`
 - `references/sections.md`
 - `references/visual-language.md`

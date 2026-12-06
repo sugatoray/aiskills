@@ -43,6 +43,9 @@ counts both parts of the hero headline against the eight-word limit.
 - `hero`: `headline`, `headline_dim`, `lead`, `primary`, `secondary`, `platforms` (list of `{"label", "href"?}`),
   `backdrop`, `image`, `device` (images). With `--depth` only: `panel` (a second window that
   floats in front, lower left) and `badge` (a small icon tile, upper right), both cutouts.
+  With `--layout panels`: `icon` (the app icon above the headline; the `cta.icon` stands
+  in when it is missing), `device` gets a pane of its own (a phone or an icon tile), and
+  `image` may carry a `video`, played on the stage with `src` as its poster.
 - `intro`: `title`, `body`, `media` (media tiles).
 - `features`: `title`, `lead`, `items` (claims), `link`.
 - `walkthrough`: `id`, `title`, `lead`, `steps` (claims with `code` instead of `body`),

@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- rexify mockup: the app icon as a thick, glossy tile, seen from above at an angle, with a
+     soft shadow on the ground beneath it. For a hero panel, a callout or a social card; cut
+     it out with `render.js --cutout .icon-tile` to float it over anything.
+
+     Replace the data-fill glyph with the project's own mark (an <img>, inline SVG or its
+     initials). Never use another project's icon. The face takes --accent and --accent-2, so
+     the tile follows the page's theme. The side is a stack of thin layers (built below), so
+     it has real depth; change --thickness to make the tile thicker or thinner. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="1024x1024">
+<title>icon tile mockup</title>
+<style>
+  :root {
+    --bg: #0f110f; --accent: #8bd5a0; --accent-2: #6f6bff;
+    --font-sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --size: 600px; --radius: 142px; --thickness: 72px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: radial-gradient(70% 70% at 50% 45%, #23282a 0%, var(--bg) 75%);
+         display: grid; place-items: center; font-family: var(--font-sans); overflow: hidden; }
+
+  .icon-tile { position: relative; width: 1024px; height: 1024px; perspective: 2200px; perspective-origin: 50% 0%;
+               display: grid; place-items: center; }
+  .rig { position: relative; width: var(--size); height: var(--size); transform-style: preserve-3d;
+         transform: translateY(-30px) rotateX(54deg) rotateZ(-42deg); }
+  .rig > * { position: absolute; inset: 0; border-radius: var(--radius); }
+
+  /* the shadow the tile casts on the ground, offset away from the light (top left) */
+  .ground { background: rgba(0, 0, 0, .55); filter: blur(42px);
+            transform: translate3d(34px, 34px, calc(-1 * var(--thickness) - 40px)) scale(1.04); }
+
+  /* the side: thin layers, darker toward the ground, so the edge reads as a solid slab */
+  .wall { transform: translateZ(calc(-1 * var(--thickness) * var(--k)));
+          background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 82%, #000) 0%,
+                      color-mix(in srgb, var(--accent-2) 88%, #000) 70%);
+          filter: saturate(1.25) brightness(calc(1 - .5 * var(--k))); }
+
+  /* the face: the accent sweeping into a second hue, a gloss from the light, a lit rim */
+  .face { overflow: hidden; transform-style: preserve-3d;
+          background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 55%, #fff) 0%,
+                      var(--accent) 38%, var(--accent-2) 100%);
+          box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .38),
+                      inset 0 14px 30px rgba(255, 255, 255, .30),
+                      inset 0 -26px 48px rgba(0, 0, 0, .22); }
+  .face::before { content: ""; position: absolute; inset: 0; border-radius: inherit;
+                  background: radial-gradient(110% 70% at 28% 0%, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 58%); }
+  .face::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+                 background: radial-gradient(90% 60% at 80% 110%, rgba(0, 0, 0, .18), transparent 60%); }
+
+  /* the mark stands a little proud of the face and casts a soft shadow onto it */
+  .mark { display: grid; place-items: center; transform: translateZ(14px); }
+  .glyph { font-size: 276px; font-weight: 800; letter-spacing: -.07em; line-height: 1;
+           color: #fff; text-shadow: 0 2px 0 rgba(255, 255, 255, .5), 6px 18px 26px rgba(0, 0, 0, .28); }
+  .glyph img, .glyph svg { width: 62%; height: auto; filter: drop-shadow(6px 18px 22px rgba(0, 0, 0, .28)); }
+</style>
+</head>
+<body>
+  <div class="icon-tile">
+    <div class="rig" id="rig">
+      <div class="ground" aria-hidden="true"></div>
+      <div class="face"></div>
+      <div class="mark"><span class="glyph" data-fill="glyph">Ex</span></div>
+    </div>
+  </div>
+  <script>
+    // Build the side from thin layers between the ground and the face.
+    const rig = document.getElementById("rig");
+    const face = rig.querySelector(".face");
+    const LAYERS = 32;
+    for (let i = LAYERS; i >= 1; i--) {
+      const wall = document.createElement("div");
+      wall.className = "wall";
+      wall.setAttribute("aria-hidden", "true");
+      wall.style.setProperty("--k", (i / LAYERS).toFixed(4));
+      rig.insertBefore(wall, face);
+    }
+  </script>
+</body>
+</html>

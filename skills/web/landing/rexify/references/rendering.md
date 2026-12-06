@@ -56,20 +56,44 @@ the result doesn't depend on machine speed.
 
 ## Macro shots
 
-`macro.html` is a close-up: the project's screen laid flat, seen at a low angle, sharp in a
-band of focus and soft in front of and behind it, with the camera drifting slowly.
+`macro.html` is a close-up: the project's screen laid flat and seen at a low angle by a
+locked camera, sharp in a fixed band of focus and soft in front of and behind it. The
+camera never moves. What moves is the product: rows change state, slide between groups
+and light up as they change, so one loop tells a small, true story about what the
+project does. A shot that only drifts back and forth says nothing.
 
 - Fill its `<template data-fill="plane">` with the project's own screen. It is written once
   and cloned into a blurred copy and a sharp copy masked to the focus band.
-- `window.LOOP_SECONDS` is one seamless loop (8 seconds): the frame at that time matches
-  the frame at 0, so `--loop --duration 8` repeats without a jump.
-- `--at 2` gives a still for the poster or for a page without video.
+- Group headings carry `data-group`; their order is the list order. Each row's `data-at`
+  lists its states as `seconds|group|status|label`, separated by `;`, for example
+  `0|saving|to ~/.config/app|9 skills; 4.4|registering|claude-code, codex|9 skills`.
+  A changing row is lifted over the others as it moves; a heading with no rows fades out.
+- Keep events at least a second apart, so each move settles before the next. Put the
+  interesting group first: the focus band sits on the upper part of the list.
+- Write only what the project does. For a CLI, show its real steps and nouns (the files it
+  writes, the agents or targets it names), and say in the alt text that it is an
+  illustration. Commands in the side pane come from the README.
+- `window.LOOP_SECONDS` is one seamless loop: every event repeats each loop, so the frame
+  at `LOOP_SECONDS` matches the frame at 0. Set it to cover the last event plus a beat.
 - Use it as `fullbleed.image`, with `video` for the loop.
 
 ```sh
-node scripts/render.js landing/mockups/macro.html --loop --duration 8 --fps 24 --out-dir landing/video
-node scripts/render.js landing/mockups/macro.html --at 2 --scale 2 --out landing/img/macro.png
+node scripts/render.js landing/mockups/macro.html --loop --duration 15.6 --fps 24 --out-dir landing/video
+node scripts/render.js landing/mockups/macro.html --at 3 --scale 2 --out landing/img/macro.png
 ```
+
+## Icon tile
+
+`icon-tile.html` is the app icon as a thick, glossy tile seen from above at an angle, with
+its shadow on the ground. The face takes `--accent` and `--accent-2`; the side is a stack
+of thin layers, so it has real depth. Cut it out to float it on any panel:
+
+```sh
+node scripts/render.js landing/mockups/icon-tile.html --cutout .icon-tile --out landing/img/tile.png
+```
+
+`icon-capsule.html` is the same glossy face seen straight on, for the nav and the cta
+(`--cutout .icon`).
 
 ## Cutouts for the 3D layer
 
@@ -86,7 +110,7 @@ node scripts/render.js landing/mockups/icon-capsule.html --cutout .icon --out la
   background. Its outer shadow is dropped (the page draws its own); inset shadows stay.
 - `--at SECONDS` calls `setT(SECONDS)` first, so a terminal still shows the typed result.
 - The main element in each mockup: `.window`, `.term`, `.phone`, `.card` (code card),
-  `.icon`. The wallpaper and glass cards are backdrops, not cutouts.
+  `.icon`, `.icon-tile`. The wallpaper and glass cards are backdrops, not cutouts.
 - Size the element to its content before cutting it out (for a terminal, `height: auto`),
   or the image keeps empty space at the bottom.
 
@@ -95,5 +119,5 @@ node scripts/render.js landing/mockups/icon-capsule.html --cutout .icon --out la
 A further step, not built here: place each rendered 2D frame on a plane in a three.js
 scene, move a virtual camera with depth of field, still driven by the same `t`, and render
 those frames to video. `--depth` gives the page live CSS depth; this would give the
-same look inside the looping videos. `macro.html` already does a fixed-angle version of it
-in CSS.
+same look inside the looping videos. `macro.html` already does a locked-camera version of
+it in CSS.

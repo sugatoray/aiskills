@@ -36,3 +36,9 @@ link lands on the steps. The nav button is set separately in `nav.button`.
 The same sections, with depth: the hero becomes a tilted rig of layered cutouts, a
 `fullbleed.deck` fans three images, the callout image stands at an angle, and cards, steps,
 intro tiles and the closing icon gain hover depth. See `depth.md`.
+
+## With `--layout panels`
+
+The same sections on a light page, each a rounded panel: the hero splits into a pitch, a
+stage and an aside; intro, walkthrough and fullbleed turn dark; the callout and showcase
+become two-up pairs; the grid centres its details; the cta becomes one row. See `panels.md`.

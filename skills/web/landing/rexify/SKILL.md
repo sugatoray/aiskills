@@ -21,7 +21,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 
 ## Options
 
-`/rexify [PATH-TO-REPO] [--out landing/] [--sections ...] [--renderer playwright|sandom] [--loops] [--depth]`
+`/rexify [PATH-TO-REPO] [--out landing/] [--sections ...] [--renderer playwright|sandom] [--loops] [--depth] [--layout stack|panels]`
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -31,6 +31,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 | `--renderer` | `playwright` | `sandom` is used only when a WebGPU adapter is found; otherwise Playwright, with a note. |
 | `--loops` | off | Also render short looping MP4s for the intro media (needs ffmpeg). |
 | `--depth` | off | Add the 3D layer: a tilted hero of layered cutouts that stands up on scroll, a fanned deck, an angled callout and tilting cards. See `references/depth.md`. |
+| `--layout` | `stack` | `panels`: a light page of rounded panels with a three-pane hero, dark product panels and a closing row; it gets depth from a macro loop and an icon tile, not `--depth`. See `references/panels.md`. |
 
 ## Rules that always hold
 
@@ -68,10 +69,13 @@ Keep this file as the entry point. Read the references when a step needs them.
    `node scripts/render.js landing/mockups/terminal.html --cutout .term --at 30 --scale 2 --out landing/img/hero.png`,
    and the same for a panel (`code-card.html --cutout .card`) and a badge
    (`icon-capsule.html --cutout .icon`). Details: `references/depth.md`.
-   For a close-up, fill `macro.html` with the project's screen and render it as a loop
-   (`--loop --duration 8`) or a still (`--at 2`) for `fullbleed.image` (with `video`).
+   For a close-up, fill `macro.html` with the project's screen as a short story (rows that
+   change state on a locked camera; `references/rendering.md`) and render it as a loop
+   (`--loop --duration` its `LOOP_SECONDS`) or a still (`--at`) for `fullbleed.image`
+   (with `video`). For the icon as a thick glossy tile, cut out `icon-tile.html`
+   (`--cutout .icon-tile`); it suits the third hero pane of `--layout panels`.
 6. **Build.** `python3 scripts/build_page.py landing/copy.json --out landing --repo REPO --strict`,
-   adding `--depth` when asked for it.
+   adding `--depth` or `--layout panels` when asked for them (not both).
    Fix every lint line (long headline, wordy block, missing source, missing image or alt),
    then build again.
 7. **Review.** `node scripts/review.js landing/index.html --out-dir landing/review`. It
@@ -94,9 +98,11 @@ Keep this file as the entry point. Read the references when a step needs them.
 - `scripts/analyse_repo.py`, `scripts/build_page.py`: stdlib Python.
 - `scripts/render.js`, `scripts/compare.js`, `scripts/review.js`: Node, Playwright.
 - `assets/template/`: page shell, section partials, `tokens.css`, `page.css`, and the
-  optional 3D layer `depth.css` and `depth.js`.
-- `assets/mockups/`: window, terminal, phone, code card, glass cards, icon capsule, wallpaper,
-  and a macro shot (`macro.html`: the UI at a low angle with a focus band, loopable).
+  optional 3D layer `depth.css` and `depth.js`, and the light layout `panels.css`.
+- `assets/mockups/`: window, terminal, phone, code card, glass cards, a glossy icon capsule,
+  an icon tile (`icon-tile.html`: thick, glossy, seen at an angle), wallpaper, and a macro
+  shot (`macro.html`: a locked low-angle camera on a list whose rows change state, loopable).
 - `assets/examples/copy.example.json`: a complete, fictional example.
 - `references/sections.md`, `references/copy-format.md`, `references/facts-schema.md`,
-  `references/rendering.md`, `references/visual-language.md`, `references/depth.md`.
+  `references/rendering.md`, `references/visual-language.md`, `references/depth.md`,
+  `references/panels.md`.

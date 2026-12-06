@@ -3,6 +3,7 @@
 
 Usage:
     python3 build_page.py copy.json --out landing/ [--repo PATH] [--strict] [--depth]
+                          [--layout stack|panels]
 
 Writes landing/index.html and landing/styles.css, then lints the copy: headline
 length, block length, filler words, claims without a `source` in the repo,
@@ -14,6 +15,12 @@ into landing/img/ with render.js first (or after, then build again).
 hero becomes a tilted rig of layered cutouts (hero.image, hero.panel, hero.badge),
 fullbleed.deck fans three images, and the callout art stands at an angle. Without
 it the page is flat; panel and badge are left out and a deck shows its centre image.
+
+--layout panels writes panels.css beside the page: a light page of rounded panels with a
+three-pane hero (pitch, stage, and hero.device on its own pane), dark tone panels for the
+intro, walkthrough and full-bleed shot, and a closing row. It gets its depth from images
+and video (a macro shot, an icon tile), so it does not take --depth. The default, stack,
+is the dark page of stacked sections.
 
 The copy format is in references/copy-format.md; a full example is
 assets/examples/copy.example.json. Standard library only.
@@ -45,6 +52,8 @@ BANNED = ("seamless", "seamlessly", "blazing", "revolutionary", "cutting-edge", 
 HEX_COLOUR = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 THEME_VARS = {"accent": "--accent", "accent_text": "--accent-ink", "background": "--bg"}
 DEPTH_FILES = ("depth.css", "depth.js")
+LAYOUTS = ("stack", "panels")
+PANELS_FILES = ("panels.css",)
 
 
 # ---------------------------------------------------------------- template --
@@ -168,9 +177,10 @@ def fullbleed_context(fullbleed, depth):
     return fb
 
 
-def context(copy, depth=False):
+def context(copy, depth=False, layout="stack"):
     ctx = copymod.deepcopy(copy)
     ctx["depth"] = bool(depth)
+    ctx["panels"] = layout == "panels"
     if ctx.get("fullbleed"):
         ctx["fullbleed"] = fullbleed_context(ctx["fullbleed"], depth)
     hero = ctx["hero"]
@@ -181,6 +191,7 @@ def context(copy, depth=False):
     ctx["cta"]["secondary"] = hero.get("secondary")
     ctx["footer"] = dict(ctx.get("footer") or {})
     ctx["footer"].setdefault("maker", ctx["name"])
+    ctx["hero_icon"] = hero.get("icon") or ctx["cta"].get("icon")
     image = hero.get("image") or {}
     ctx["og_image"] = image.get("src")
     ctx["page_title"] = f"{ctx['name']}: {ctx['tagline']}" if ctx.get("tagline") else ctx["name"]
@@ -188,12 +199,27 @@ def context(copy, depth=False):
     return ctx
 
 
-def build(copy, out_dir, template_dir=TEMPLATE_DIR, depth=False):
-    """Write index.html and styles.css (and depth.css, depth.js with depth=True);
-    return the sections rendered, in order."""
+def write_extras(out_dir, template_dir, names, wanted):
+    """Copy optional files beside the page, or remove them so a rebuild leaves none stale."""
+    for name in names:
+        target = os.path.join(out_dir, name)
+        if wanted:
+            with open(target, "w", encoding="utf-8") as f:
+                f.write(read(os.path.join(template_dir, name)))
+        elif os.path.exists(target):
+            os.remove(target)
+
+
+def build(copy, out_dir, template_dir=TEMPLATE_DIR, depth=False, layout="stack"):
+    """Write index.html and styles.css (depth.css and depth.js with depth=True, panels.css
+    with layout="panels"); return the sections rendered, in order."""
+    if layout not in LAYOUTS:
+        raise ValueError(f"layout {layout!r}: use one of {', '.join(LAYOUTS)}")
+    if depth and layout == "panels":
+        raise ValueError("--layout panels gets its depth from images and video; build it without --depth")
     require(copy)
     extra_css = theme_css(copy.get("theme"))
-    ctx = context(copy, depth)
+    ctx = context(copy, depth, layout)
     sections, parts = [], []
     for name in SECTION_ORDER:
         if name not in ALWAYS and not copy.get(name):
@@ -211,13 +237,8 @@ def build(copy, out_dir, template_dir=TEMPLATE_DIR, depth=False):
         css += "\n/* theme from copy.json */\n" + extra_css
     with open(os.path.join(out_dir, "styles.css"), "w", encoding="utf-8") as f:
         f.write(css)
-    for name in DEPTH_FILES:
-        target = os.path.join(out_dir, name)
-        if depth:
-            with open(target, "w", encoding="utf-8") as f:
-                f.write(read(os.path.join(template_dir, name)))
-        elif os.path.exists(target):
-            os.remove(target)  # a flat rebuild leaves no stale 3D layer behind
+    write_extras(out_dir, template_dir, DEPTH_FILES, depth)
+    write_extras(out_dir, template_dir, PANELS_FILES, layout == "panels")
     return sections
 
 
@@ -297,15 +318,19 @@ def main(argv=None):
     p.add_argument("--strict", action="store_true", help="exit 1 when the lint finds problems")
     p.add_argument("--depth", action="store_true",
                    help="add the 3D layer: layered hero, fanned deck, angled callout, tilting cards")
+    p.add_argument("--layout", choices=LAYOUTS, default="stack",
+                   help="stack (dark, stacked sections) or panels (a light page of rounded panels)")
     args = p.parse_args(argv)
     with open(args.copy, encoding="utf-8") as f:
         copy = json.load(f)
     try:
-        sections = build(copy, args.out, depth=args.depth)
+        sections = build(copy, args.out, depth=args.depth, layout=args.layout)
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     layer = " (with the 3D layer: depth.css, depth.js)" if args.depth else ""
+    if args.layout == "panels":
+        layer = " (in panels: panels.css)"
     print(f"wrote {os.path.join(args.out, 'index.html')}: {', '.join(sections)}{layer}")
     problems = lint(copy, args.out, args.repo)
     for problem in problems:

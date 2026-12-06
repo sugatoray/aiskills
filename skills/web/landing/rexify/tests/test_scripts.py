@@ -560,6 +560,122 @@ class DepthBuildTest(unittest.TestCase):
         self.assertIn("depth.js", self.index())
 
 
+class PanelsLayoutTest(unittest.TestCase):
+    """--layout panels: a light page of rounded panels, with a three-pane hero."""
+
+    def setUp(self):
+        self.b = load("build_page")
+        self.dir = tempfile.TemporaryDirectory()
+        self.out = os.path.join(self.dir.name, "landing")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def index(self):
+        with open(os.path.join(self.out, "index.html"), encoding="utf-8") as f:
+            return f.read()
+
+    def hero(self):
+        html_ = self.index()
+        return html_[html_.index('data-section="hero"'):html_.index('data-section="intro"')]
+
+    def test_stack_is_the_default(self):
+        self.b.build(example_copy(), self.out)
+        self.assertFalse(os.path.exists(os.path.join(self.out, "panels.css")))
+        self.assertNotIn("panels", re.search(r"<body[^>]*>", self.index()).group(0))
+        self.assertNotIn("pane--pitch", self.index())
+
+    def test_writes_and_links_panels_css(self):
+        self.b.build(example_copy(), self.out, layout="panels")
+        self.assertTrue(os.path.exists(os.path.join(self.out, "panels.css")))
+        page = self.index()
+        self.assertLess(page.index('href="styles.css"'), page.index('href="panels.css"'), "panels.css comes after styles.css")
+        self.assertIn('class="panels"', re.search(r"<body[^>]*>", page).group(0))
+
+    def test_stack_rebuild_removes_panels_css(self):
+        self.b.build(example_copy(), self.out, layout="panels")
+        self.b.build(example_copy(), self.out)
+        self.assertFalse(os.path.exists(os.path.join(self.out, "panels.css")))
+
+    def test_hero_is_three_panes(self):
+        self.b.build(example_copy(), self.out, layout="panels")
+        hero = self.hero()
+        for pane in ("pane--pitch", "pane--stage", "pane--aside"):
+            self.assertIn(pane, hero)
+        stage = hero[hero.index("pane--stage"):hero.index("pane--aside")]
+        self.assertIn('src="img/hero.png"', stage)
+        self.assertIn('src="img/wallpaper.png"', stage)
+        self.assertIn('src="img/phone.png"', hero[hero.index("pane--aside"):])
+
+    def test_pitch_carries_the_icon_headline_and_buttons(self):
+        self.b.build(example_copy(), self.out, layout="panels")
+        hero = self.hero()
+        pitch = hero[hero.index("pane--pitch"):hero.index("pane--stage")]
+        self.assertIn('src="img/icon.png"', pitch, "the cta icon stands in when hero.icon is not set")
+        self.assertIn('<span class="dim">Nothing else.</span>', pitch)
+        self.assertIn("btn--primary", pitch)
+
+    def test_hero_icon_wins_over_the_cta_icon(self):
+        copy = example_copy()
+        copy["hero"]["icon"] = {"src": "img/badge.png", "alt": ""}
+        self.b.build(copy, self.out, layout="panels")
+        hero = self.hero()
+        self.assertIn('src="img/badge.png"', hero[hero.index("pane--pitch"):hero.index("pane--stage")])
+
+    def test_hero_without_device_has_two_panes(self):
+        copy = example_copy()
+        del copy["hero"]["device"]
+        self.b.build(copy, self.out, layout="panels")
+        self.assertNotIn("pane--aside", self.hero())
+
+    def test_hero_image_can_play_a_video(self):
+        copy = example_copy()
+        copy["hero"]["image"]["video"] = "video/hero.mp4"
+        self.b.build(copy, self.out, layout="panels")
+        self.assertRegex(self.hero(), r'<video[^>]*src="video/hero.mp4"[^>]*poster="img/hero.png"')
+
+    def test_panels_and_depth_do_not_mix(self):
+        with self.assertRaisesRegex(ValueError, "panels"):
+            self.b.build(example_copy(), self.out, layout="panels", depth=True)
+
+    def test_unknown_layout_is_an_error(self):
+        with self.assertRaisesRegex(ValueError, "layout"):
+            self.b.build(example_copy(), self.out, layout="grid")
+
+    def test_panels_css_is_light_with_dark_tone_panels(self):
+        with open(os.path.join(TEMPLATE_DIR, "panels.css"), encoding="utf-8") as f:
+            css = f.read()
+        self.assertRegex(css, r"\.panels\s*\{[^}]*--bg:\s*#f", "a light page")
+        self.assertRegex(css, r"\.panels \.intro[^{]*\{[^}]*--text:", "the intro is a dark panel with its own colours")
+        self.assertRegex(css, r"\.panels \.walkthrough[^{]*\{[^}]*--text:")
+        self.assertRegex(css, r"@media \(max-width: 760px\)", "panels stack on phones")
+
+    def panels_css(self):
+        with open(os.path.join(TEMPLATE_DIR, "panels.css"), encoding="utf-8") as f:
+            return f.read()
+
+    def test_detail_grid_has_no_orphan_row_of_threes(self):
+        self.assertRegex(self.panels_css(), r"\.detail-grid:has\(> :nth-child\(3n\):last-child\)\s*\{[^}]*repeat\(3,",
+                         "six or nine details sit in threes, not four and an orphan two")
+
+    def test_phone_keeps_the_fullbleed_shot_tall_enough_to_read(self):
+        css = self.panels_css()
+        phone = css[css.index("@media (max-width: 760px)"):]
+        self.assertRegex(phone, r"\.fullbleed (img|video)[^{]*\{[^}]*object-fit:\s*cover", "crops instead of shrinking")
+
+    def test_cli_flag(self):
+        copy_path = os.path.join(self.dir.name, "copy.json")
+        with open(copy_path, "w") as f:
+            json.dump(example_copy(), f)
+        r = run("python3", os.path.join(SCRIPTS, "build_page.py"), copy_path, "--out", self.out, "--layout", "panels")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("panels.css", r.stdout)
+        r = run("python3", os.path.join(SCRIPTS, "build_page.py"), copy_path, "--out", self.out,
+                "--layout", "panels", "--depth")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("panels", r.stderr)
+
+
 class FullbleedVideoTest(unittest.TestCase):
     """A fullbleed image may carry a looping video (a macro shot), like an intro tile."""
 
@@ -923,7 +1039,7 @@ class MacroRenderTest(unittest.TestCase):
         seconds = re.search(r"window\.LOOP_SECONDS\s*=\s*([\d.]+)", open(self.page).read()).group(1)
         start, end, middle = self.still(0), self.still(seconds), self.still(float(seconds) / 3)
         self.assertEqual(start, end, "the last frame of a loop matches the first")
-        self.assertNotEqual(start, middle, "the camera moves within the loop")
+        self.assertNotEqual(start, middle, "the story moves within the loop")
 
 
 @unittest.skipUnless(has_playwright(), "needs Node and Playwright")
@@ -964,6 +1080,15 @@ class ReviewTest(unittest.TestCase):
         for w in report["widths"]:
             self.assertEqual(w["scriptErrors"], [])
 
+    def test_panels_page_passes_at_three_widths(self):
+        copy = example_copy()
+        for src in example_images(copy):
+            write_tree(self.out, {src: TINY_PNG})
+        self.b.build(copy, self.out, layout="panels")
+        r, report, _ = self.review()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(report["ok"], report)
+
     def test_script_error_is_reported(self):
         copy = example_copy()
         for src in example_images(copy):
@@ -987,13 +1112,14 @@ class ReviewTest(unittest.TestCase):
 class MockupFilesTest(unittest.TestCase):
     """Checks on the mockups that need no browser."""
 
-    NAMES = ["window", "terminal", "phone", "code-card", "glass-cards", "icon-capsule", "wallpaper", "macro"]
+    NAMES = ["window", "terminal", "phone", "code-card", "glass-cards", "icon-capsule", "wallpaper", "macro",
+             "icon-tile"]
 
     def read(self, name):
         with open(os.path.join(MOCKUPS_DIR, f"{name}.html"), encoding="utf-8") as f:
             return f.read()
 
-    def test_the_eight_mockups_exist(self):
+    def test_the_nine_mockups_exist(self):
         for name in self.NAMES:
             self.assertTrue(os.path.exists(os.path.join(MOCKUPS_DIR, f"{name}.html")), name)
 
@@ -1032,6 +1158,145 @@ class MacroMockupTest(unittest.TestCase):
 
     def test_content_is_written_once(self):
         self.assertEqual(self.text.count('data-fill="plane"'), 1, "one source of content, cloned into both copies")
+
+
+def probe_page(page, script, width=1600, height=700):
+    """Load a mockup in headless Chromium and return what `script` (a JS function body that
+    returns JSON-able data) gives back."""
+    js = (
+        "const { chromium } = require('playwright');"
+        "(async () => { const b = await chromium.launch();"
+        f" const p = await b.newPage({{ viewport: {{ width: {width}, height: {height} }} }});"
+        f" await p.goto('file://' + {json.dumps(page)});"
+        f" const r = await p.evaluate(() => {{ {script} }});"
+        " console.log(JSON.stringify(r)); await b.close(); })()"
+        ".catch(e => { console.error(e); process.exit(1); });"
+    )
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=120)
+    if r.returncode != 0:
+        raise AssertionError(r.stderr)
+    return json.loads(r.stdout)
+
+
+STORY_PROBE = """
+const L = window.LOOP_SECONDS, out = [];
+const times = [];
+for (let i = 0; i < 48; i++) times.push(+(L * i / 48).toFixed(3));
+for (const t of times) {
+  window.setT(t);
+  const rows = (id) => [...document.querySelectorAll('#' + id + ' [data-at]')].map(r => ({
+    top: Math.round(r.getBoundingClientRect().top * 10) / 10,
+    tf: r.style.transform,
+    status: (r.querySelector('[data-status]') || r).textContent.trim(),
+    op: +getComputedStyle(r).opacity }));
+  out.push({ t, cam: getComputedStyle(document.getElementById('cam')).transform,
+    band: getComputedStyle(document.getElementById('sharp')).maskImage
+       || getComputedStyle(document.getElementById('sharp')).webkitMaskImage,
+    sharp: rows('sharp'), soft: rows('soft') });
+}
+const events = [];
+for (const r of document.querySelectorAll('#sharp [data-at]'))
+  for (const part of r.dataset.at.split(';')) events.push(parseFloat(part));
+return { L, out, events };
+"""
+
+
+@unittest.skipUnless(has_playwright(), "needs Node and Playwright")
+class MacroStoryTest(unittest.TestCase):
+    """The macro shot is a locked camera on a live product: the story moves, the camera does not."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = probe_page(os.path.join(MOCKUPS_DIR, "macro.html"), STORY_PROBE)
+
+    def test_camera_is_locked(self):
+        cams = {f["cam"] for f in self.data["out"]}
+        self.assertEqual(len(cams), 1, "the camera holds still; the product moves, not the frame")
+
+    def test_focus_band_is_fixed(self):
+        bands = {f["band"] for f in self.data["out"]}
+        self.assertEqual(len(bands), 1, "the focus stays on one band of the plane")
+
+    def test_rows_move_between_groups(self):
+        first = self.data["out"][0]["sharp"]
+        self.assertGreaterEqual(len(first), 4, "a story needs a few rows")
+        moved = [i for i in range(len(first))
+                 if len({f["sharp"][i]["top"] for f in self.data["out"]}) > 1]
+        self.assertGreaterEqual(len(moved), 2, "rows change place as their state changes")
+
+    def test_statuses_change(self):
+        first = self.data["out"][0]["sharp"]
+        changed = [i for i in range(len(first))
+                   if len({f["sharp"][i]["status"] for f in self.data["out"]}) > 1]
+        self.assertGreaterEqual(len(changed), 2, "rows say what they are doing as it changes")
+
+    def test_soft_and_sharp_copies_stay_in_step(self):
+        for f in self.data["out"]:
+            self.assertEqual([r["tf"] for r in f["sharp"]], [r["tf"] for r in f["soft"]], f["t"])
+
+    def test_rows_never_overlap_at_rest(self):
+        # just before each event every row has settled; measured on the plane, not the screen
+        L = self.data["L"]
+        page = os.path.join(MOCKUPS_DIR, "macro.html")
+        rests = sorted({round((e - 0.05) % L, 3) for e in self.data["events"]})
+        script = "const out = [];" + "".join(
+            f"window.setT({t}); out.push([...document.querySelectorAll('#sharp [data-at]')]"
+            ".filter(r => +getComputedStyle(r).opacity > 0.5)"
+            ".map(r => { const y = new DOMMatrix(getComputedStyle(r).transform).m42; return [y, y + r.offsetHeight]; }));"
+            for t in rests) + "return out;"
+        for t, boxes in zip(rests, probe_page(page, script)):
+            boxes.sort()
+            for (a0, a1), (b0, b1) in zip(boxes, boxes[1:]):
+                self.assertLessEqual(a1, b0 + 1, f"rows overlap at t={t}")
+
+
+class IconTileTest(unittest.TestCase):
+    """icon-tile.html: the app icon as a thick, glossy tile seen from above at an angle."""
+
+    def setUp(self):
+        with open(os.path.join(MOCKUPS_DIR, "icon-tile.html"), encoding="utf-8") as f:
+            self.text = f.read()
+
+    def test_is_seen_at_an_angle(self):
+        self.assertRegex(self.text, r"perspective:\s*\d+px")
+        self.assertRegex(self.text, r"rotateX\(")
+        self.assertRegex(self.text, r"rotateZ\(")
+
+    def test_face_is_glossy_and_takes_the_accent(self):
+        self.assertIn("radial-gradient", self.text, "a gloss highlight on the face")
+        self.assertRegex(self.text, r"inset 0 [^;]*rgba\(255,\s*255,\s*255", "a rim of light around the face")
+        self.assertIn("var(--accent)", self.text, "the face follows the theme accent")
+
+    def test_glyph_is_replaceable(self):
+        self.assertIn('data-fill="glyph"', self.text)
+
+
+@unittest.skipUnless(has_playwright(), "needs Node and Playwright")
+class IconTileRenderTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.d = self.dir.name
+        self.page = os.path.join(MOCKUPS_DIR, "icon-tile.html")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_tile_has_real_thickness(self):
+        walls = probe_page(self.page, "return document.querySelectorAll('.icon-tile .wall').length;", 1024, 1024)
+        self.assertGreaterEqual(walls, 16, "the side is built from stacked layers, so it has depth from any angle")
+
+    def test_cuts_out_with_its_shadow_on_a_clear_background(self):
+        r = run("node", RENDER, self.page, "--out-dir", self.d, "--cutout", ".icon-tile")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(png_first_pixel(os.path.join(self.d, "icon-tile.png"))[3], 0)
+
+
+class IconCapsuleGlossTest(unittest.TestCase):
+    def test_capsule_face_is_glossy(self):
+        with open(os.path.join(MOCKUPS_DIR, "icon-capsule.html"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("radial-gradient", text.split("<body>")[0].split(".icon {")[1], "a gloss highlight on the icon")
+        self.assertIn("var(--accent)", text.split(".icon {")[1].split("}")[0], "the face follows the theme accent")
 
 
 class SkillLayoutTest(unittest.TestCase):
