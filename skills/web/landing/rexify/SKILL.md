@@ -1,6 +1,6 @@
 ---
 name: rexify
-description: "Build a polished, single-page product landing page for a software project from its own source code: a dark, image-led launch page with a big headline, product mockups, a feature walkthrough, platform badges and an install call to action. Use when the user invokes /rexify or asks for a landing page, launch page, product page or marketing site for a repo, CLI, library or app. Reads the repo for facts, writes copy that cites its sources, renders original mockup images (and optional looping videos) with headless Chromium, builds a self-contained static page and reviews it at three widths."
+description: "Build a polished, single-page product landing page for a software project from its own source code: a dark, image-led launch page with a big headline, product mockups, a feature walkthrough, platform badges and an install call to action. Use when the user invokes /rexify or asks for a landing page, launch page, product page or marketing site for a repo, CLI, library or app. Reads the repo for facts, writes copy that cites its sources, renders original mockup images (and optional looping videos) with headless Chromium, builds a self-contained static page and reviews it at four widths."
 license: MIT
 compatibility: "Python 3.11+ (stdlib only) for analysis and page building; Node.js 18+ with Playwright and its Chromium for rendering, twin checks and review; ffmpeg for looping videos; Sandom with a WebGPU adapter is optional"
 metadata:
@@ -90,8 +90,11 @@ Keep this file as the entry point. Read the references when a step needs them.
    Fix every lint line (long headline, wordy block, missing source, missing image or alt),
    then build again.
 7. **Review.** `node scripts/review.js landing/index.html --out-dir landing/review`. It
-   screenshots 1440, 1024 and 390 pixel widths and fails on broken images, missing alt
-   text, sideways scroll or script errors. Look at the screenshots yourself against the
+   screenshots 1440, 1280, 1024 and 390 pixel widths and fails on broken images, missing alt
+   text, sideways scroll or script errors, and at laptop widths on a product shot whose text
+   would read below 11 pixels (give each shot its `text_px` and `design_width`,
+   `references/copy-format.md`; render it at a size that fits where it is shown, or give it
+   more room). Look at the screenshots yourself against the
    review checklist and house checks in `landing/persona.md` (and
    `references/visual-language.md`), fix, and run it again.
 8. **Hand over.** Tell the user where the page is, which sections it has, which images

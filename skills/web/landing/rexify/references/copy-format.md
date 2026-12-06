@@ -25,6 +25,13 @@ fictional example.
 - Image: `{"src": "img/hero.png", "alt": "What the image shows"}`. Use `"alt": ""` only for
   pure decoration (backdrops, capsules). `src` paths are relative to the output folder.
 - Media tile (intro): an image plus an optional `"video": "video/name.mp4"`; the image is the poster.
+- Shot size: any product shot (`hero.image`, `intro.media`, `walkthrough.media`,
+  `walkthrough.diagram`, `callout.image`, `fullbleed.image`, showcase images) may carry
+  `text_px`, the smallest text in its mockup in CSS pixels (default 16), and `design_width`,
+  the mockup's CSS width (default: a video's own width, or half a still's pixels, as
+  `render.js --scale 2` makes them). `review.js` uses both to fail a shot whose text would
+  read below 11 pixels at a laptop width: `{"src": "img/flow.png", "video": "video/flow.mp4",
+  "text_px": 15, "design_width": 1600, "alt": "..."}`.
 - Claim: `{"title", "body", "source"}` where `source` is a repo-relative file, with no
   line numbers. Claims live in `features.items`, `walkthrough.steps`, `showcase.items`,
   `grid.highlights` and `grid.items`.
@@ -56,7 +63,9 @@ counts both parts of the hero headline against the eight-word limit.
   exactly two tiles, each with a `video` and a `step`.
 - `features`: `title`, `lead`, `items` (claims), `link`.
 - `walkthrough`: `id`, `title`, `lead`, `steps` (claims with `code` instead of `body`),
-  `diagram` (image), `links`.
+  `diagram` (image), `media` (a media tile: an image with an optional `video`), `links`. On
+  a panels page `walkthrough.media` sits beside the steps at laptop widths: put the terminal
+  that runs the steps there, not in the hero or intro too.
 - `fullbleed`: `image` (an image, which may carry a `video` like a media tile: a macro-shot
   loop with its still as the poster), and with `--depth` an optional `deck`: exactly three images
   (left, centre, right) fanned in space. Without `--depth` a deck shows its centre image,
@@ -66,7 +75,8 @@ counts both parts of the hero headline against the eight-word limit.
 - `showcase`: `items` (claims with `image`), `capsule` (image).
 - `grid`: `title`, `lead`, `highlights` (claims), `items` (claims).
 - `cta`: `title`, `icon` (image). Its buttons repeat the hero's.
-- `footer`: `maker`, `copyright`, `links`.
+- `footer`: `maker`, `copyright`, `links`. When the copyright already names the maker, the
+  maker is not printed again.
 
 ## The lint
 
@@ -77,4 +87,5 @@ counts both parts of the hero headline against the eight-word limit.
 - a filler word such as seamless, blazing, robust or leverage;
 - a claim with no `source`, a source that isn't in the repo (with `--repo`), or a source
   with a line number;
-- an image path that doesn't exist in the output folder, or an image without `alt`.
+- an image path that doesn't exist in the output folder, or an image without `alt`;
+- a product shot (image or video) shown twice, in two sections; icons may repeat.

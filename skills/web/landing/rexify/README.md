@@ -29,7 +29,7 @@ rendered fresh from HTML mockups.
    `--mode light` makes the page white, and a switch in the nav lets visitors flip it.
    The page is designed as a persona: by default the design lead in
    `references/art-direction.md`; `--persona` swaps in a brief of your own or a role.
-5. Reviews it at 1440, 1024 and 390 pixels wide (`scripts/review.js`).
+5. Reviews it at 1440, 1280, 1024 and 390 pixels wide (`scripts/review.js`).
 
 For a product with a real UI, it can build an HTML "twin" of the interface and check it
 against a real screenshot with a pixel diff (`scripts/compare.js`).

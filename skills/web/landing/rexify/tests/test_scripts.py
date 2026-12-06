@@ -913,14 +913,14 @@ class FullbleedVideoTest(unittest.TestCase):
     def test_video_with_its_image_as_poster(self):
         section = self.build({"image": {"src": "img/macro.png", "alt": "The session list, seen up close",
                                         "video": "video/macro.mp4"}})
-        self.assertIn('<video src="video/macro.mp4" poster="img/macro.png"', section)
+        self.assertRegex(section, r'<video data-shot[^>]* src="video/macro.mp4" poster="img/macro.png"')
         self.assertIn('aria-label="The session list, seen up close"', section)
         self.assertRegex(section, r"<video[^>]* autoplay muted loop playsinline")
         self.assertNotIn("<img", section)
 
     def test_image_alone_stays_an_image(self):
         section = self.build({"image": {"src": "img/wide.png", "alt": "Wide"}})
-        self.assertIn('<img src="img/wide.png" alt="Wide"', section)
+        self.assertRegex(section, r'<img data-shot[^>]* src="img/wide.png" alt="Wide"')
         self.assertNotIn("<video", section)
 
 
@@ -1279,7 +1279,7 @@ class ReviewTest(unittest.TestCase):
         r, report, shots = self.review()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue(report["ok"], report)
-        self.assertEqual([w["width"] for w in report["widths"]], [1440, 1024, 390])
+        self.assertEqual([w["width"] for w in report["widths"]], [1440, 1280, 1024, 390])
         for w in report["widths"]:
             self.assertTrue(os.path.exists(os.path.join(shots, w["screenshot"])))
 

@@ -179,6 +179,32 @@ def fullbleed_context(fullbleed, depth):
     return fb
 
 
+SHOT_PATHS = [("hero", "image"), ("intro", "media"), ("walkthrough", "media"), ("walkthrough", "diagram"),
+              ("callout", "image"), ("fullbleed", "image"), ("fullbleed", "deck"), ("showcase", "items")]
+
+
+def shots(copy):
+    """(path, image) for every product shot: the pictures a visitor reads, not icons or
+    backdrops."""
+    for section, key in SHOT_PATHS:
+        value = (copy.get(section) or {}).get(key) if isinstance(copy.get(section), dict) else None
+        items = value if isinstance(value, list) else [value]
+        for i, item in enumerate(items):
+            where = f"{section}.{key}" + (f"[{i}]" if isinstance(value, list) else "")
+            if isinstance(item, dict) and key == "items":
+                item, where = item.get("image"), where + ".image"
+            flat = (copy.get("fullbleed") or {}).get("image") if key == "deck" else None
+            if isinstance(item, dict) and item.get("src") and not (flat and flat.get("src") == item["src"]):
+                yield where, item  # (a deck's centre may be the flat image itself)
+
+
+def shot_context(img):
+    """A shot's design size for review.js: the mockup's smallest text (text_px) and its CSS
+    width (design_width). Empty keys, so a missing one never falls through to an outer key."""
+    img.setdefault("text_px", "")
+    img.setdefault("design_width", "")
+
+
 def context(copy, depth=False, layout="stack", mode="dark", switch=True, mobile=True):
     ctx = copymod.deepcopy(copy)
     if not mobile:
@@ -189,6 +215,8 @@ def context(copy, depth=False, layout="stack", mode="dark", switch=True, mobile=
     ctx["mode_switch"] = ctx["panels"] and bool(switch)
     if ctx.get("fullbleed"):
         ctx["fullbleed"] = fullbleed_context(ctx["fullbleed"], depth)
+        if ctx["fullbleed"].get("flat"):
+            shot_context(ctx["fullbleed"]["flat"])
     hero = ctx["hero"]
     ctx.setdefault("nav", {})
     ctx["cta"] = dict(ctx.get("cta") or {})
@@ -197,7 +225,15 @@ def context(copy, depth=False, layout="stack", mode="dark", switch=True, mobile=
     ctx["cta"]["secondary"] = hero.get("secondary")
     ctx["footer"] = dict(ctx.get("footer") or {})
     ctx["footer"].setdefault("maker", ctx["name"])
+    if ctx["footer"].get("maker") and ctx["footer"]["maker"] in (ctx["footer"].get("copyright") or ""):
+        ctx["footer"]["maker"] = ""  # the copyright names them already
+    for _, img in shots(ctx):
+        shot_context(img)
+    # with no device the panels hero is wide: the pitch as a row above a full-width stage
+    ctx["hero_wide"] = ctx["panels"] and not hero.get("device")
     ctx["hero_icon"] = hero.get("icon") or ctx["cta"].get("icon")
+    if ctx["hero_wide"] and (ctx["nav"].get("logo") or {}).get("src"):
+        ctx["hero_icon"] = None  # the nav shows the logo already
     intro = ctx.get("intro")
     if isinstance(intro, dict) and intro.get("relay"):
         # two loops that take turns, with a bridge naming each step between them
@@ -331,6 +367,14 @@ def lint(copy, out_dir, repo=None, mobile=True):
         for i, m in enumerate(media):
             if not m.get("step"):
                 problems.append(f"intro.media[{i}]: a relay tile needs a step label (\"step\")")
+    seen = {}
+    for path, img in shots(copy):
+        for key in ("src", "video"):
+            if img.get(key):
+                if img[key] in seen and seen[img[key]] != path:
+                    problems.append(f"{path}.{key}: {img[key]} is shown twice (also {seen[img[key]]}); "
+                                    "show each shot once")
+                seen.setdefault(img[key], path)
     for path, img in images(copy):
         for key in ("src", "poster", "video", "light"):
             src = img.get(key)

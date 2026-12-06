@@ -57,9 +57,9 @@
   "fullbleed": {
     "image": {"src": "img/wide.png", "alt": "Tidewatch running beside an editor on a wide screen"},
     "deck": [
-      {"src": "img/stream.png", "alt": "A merged stream of log lines"},
+      {"src": "img/watch-wide.png", "alt": "tidewatch watch following a folder of logs"},
       {"src": "img/wide.png", "alt": "Tidewatch running beside an editor on a wide screen"},
-      {"src": "img/replay.png", "alt": "Replay output with matches marked"}
+      {"src": "img/replay-wide.png", "alt": "tidewatch replay running a saved log back"}
     ]
   },
   "platforms": {

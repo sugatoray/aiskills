@@ -81,6 +81,24 @@ the mode sets the page colour; `theme.accent` still sets links and focus.
 - Fullbleed: a macro loop (`macro.html`), which tells a short story on a locked camera.
 - Nav and cta: the glossy icon capsule (`icon-capsule.html --cutout .icon`).
 
+## On a laptop
+
+At 1280 pixels and up, the page is held to reading size:
+
+- **The wide hero.** With no device (`--mobile=false`, or no `hero.device`) the pitch is a
+  row: a large headline in two lines on the left, the lead, one row of buttons and the
+  platforms on the right. Below it a full-width stage shows the shot whole, not cropped, so
+  a mockup's text reads. The pitch leaves out its icon when the nav already shows the logo.
+- **Split sections.** Features and details put the title on the left and the content on
+  the right, instead of one column of copy across the panel; the details share the
+  highlights' alignment.
+- **The walkthrough's shot.** `walkthrough.media` (a terminal that runs the steps) sits
+  beside the steps; code boxes are sized for commands, at most 640 pixels.
+- **Titles lead.** Section titles are a size step above their leads, which are muted.
+- **The full-bleed shot** stays within 62% of the window's height.
+- `review.js` fails a shot whose text would read below 11 pixels (`text_px`,
+  `design_width` in `copy-format.md`), and the lint flags a shot shown twice.
+
 ## Small screens
 
 Below 1100 pixels the pitch and stage sit side by side with the aside below; below 760 the

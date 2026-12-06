@@ -44,6 +44,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `--mode light` gives a white page with light copy panels. A switch in the nav lets the
   visitor flip between the two; the built mode is the default, the choice is kept for the
   next visit and applied before the page is drawn. `--no-switch` leaves it out.
+- Laptop pass on the panels page (1280×800 and up): a wide hero without a device (the
+  pitch as a row with a two-line headline and one row of buttons, the shot shown whole on a
+  full-width stage, no second icon when the nav has the logo); titles a step above muted
+  leads; features and details split title from content, with one alignment; a
+  `walkthrough.media` shot beside the steps and code boxes sized for commands; the
+  full-bleed shot within 62% of the window; the maker not printed twice in the footer.
+- `review.js` checks 1280 too and fails a product shot (`data-shot`) whose text would read
+  below 11 pixels, from its `text_px` and `design_width`; the lint flags a shot shown twice.
+  The default persona's checklist adds both.
 - `--mobile=false` leaves the device demo (`hero.device`) out of the page, and the lint
   stops asking for its image: a project with nothing to show on a phone gets a two-pane
   hero (pitch and stage).

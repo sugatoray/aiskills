@@ -5,5 +5,5 @@
     {{#fullbleed.deck_c}}<img class="deck__item deck__item--c" src="{{src}}" alt="{{alt}}" loading="lazy">{{/fullbleed.deck_c}}
   </div>
 </section>{{/fullbleed.use_deck}}{{^fullbleed.use_deck}}<section class="fullbleed" data-section="fullbleed">
-  {{#fullbleed.flat.video}}<video src="{{fullbleed.flat.video}}" poster="{{fullbleed.flat.src}}" autoplay muted loop playsinline aria-label="{{fullbleed.flat.alt}}"></video>{{/fullbleed.flat.video}}{{^fullbleed.flat.video}}<img src="{{fullbleed.flat.src}}" alt="{{fullbleed.flat.alt}}" loading="lazy">{{/fullbleed.flat.video}}
+  {{#fullbleed.flat.video}}<video{{#fullbleed.flat}} data-shot{{#text_px}} data-text="{{text_px}}"{{/text_px}}{{#design_width}} data-width="{{design_width}}"{{/design_width}}{{/fullbleed.flat}} src="{{fullbleed.flat.video}}" poster="{{fullbleed.flat.src}}" autoplay muted loop playsinline aria-label="{{fullbleed.flat.alt}}"></video>{{/fullbleed.flat.video}}{{^fullbleed.flat.video}}<img{{#fullbleed.flat}} data-shot{{#text_px}} data-text="{{text_px}}"{{/text_px}}{{#design_width}} data-width="{{design_width}}"{{/design_width}}{{/fullbleed.flat}} src="{{fullbleed.flat.src}}" alt="{{fullbleed.flat.alt}}" loading="lazy">{{/fullbleed.flat.video}}
 </section>{{/fullbleed.use_deck}}

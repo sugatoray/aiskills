@@ -40,7 +40,7 @@
   --pane-radius: 14px;
   --pane-pad: clamp(24px, 4.5vw, 65px);
   --size-hero: clamp(2rem, 2.7vw, 2.75rem);
-  --size-h2: clamp(1.3rem, 1.75vw, 1.65rem);
+  --size-h2: clamp(1.75rem, 2.9vw, 2.6rem);
   --tracking-tight: -0.03em;
   background: var(--bg);
   color: var(--text);
@@ -114,7 +114,8 @@ html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
 .panels > section { margin: 0 0 var(--gutter); border-radius: var(--pane-radius); background: var(--panel); }
 .panels .block { max-width: none; padding: clamp(56px, 7vw, 96px) var(--pane-pad); gap: clamp(32px, 4vw, 56px); }
 .panels .block__head { max-width: 760px; gap: var(--space-3); }
-.panels .block__head p { font-size: var(--size-h2); line-height: 1.3; letter-spacing: -0.01em; }
+/* the title leads; the lead follows at reading size, in the muted colour */
+.panels .block__head p { font-size: 1.125rem; line-height: 1.5; color: var(--muted); max-width: 46ch; }
 
 /* buttons: an ink pill and a quiet grey one */
 .panels .btn { font-weight: 500; padding: 0.7rem 1.3rem; }
@@ -183,11 +184,13 @@ html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
 .panels .card p { font-size: 0.95rem; line-height: 1.5; }
 .panels .two-up { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-8) var(--space-12); }
 
-/* walkthrough: commands on the dark panel */
+/* walkthrough: commands on the dark panel, in boxes sized for commands, not the panel */
 .panels .step::before { background: var(--panel-2); }
+.panels .walkthrough .code { max-width: 640px; }
+.pitch__side { display: contents; }
 
-/* the detail grid: centred, four across */
-.panels .detail-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12) var(--space-8); text-align: center;
+/* the detail grid: four across, aligned with the highlights above it */
+.panels .detail-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12) var(--space-8); text-align: left;
   padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--line); }
 /* six or nine details sit in threes, not a row of four and an orphan two */
 .panels .detail-grid:has(> :nth-child(3n):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -203,9 +206,9 @@ html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
 .panels .callout { grid-template-columns: 1fr 1fr; gap: var(--gutter); padding: 0; background: none; align-items: stretch; }
 .panels .callout__text { align-content: end; padding: clamp(56px, 6vw, 80px) var(--pane-pad); border-radius: var(--pane-radius);
   background: var(--panel); }
-.panels .callout__lead { font-size: var(--size-h2); font-weight: 500; }
+.panels .callout__lead { font-size: var(--size-h2); font-weight: 500; line-height: 1.15; }
 .panels .callout__text p:not(.callout__lead):not(.more) { font-size: 1.05rem; }
-.panels .callout__art { width: 100%; height: 100%; object-fit: contain; padding: 9%; border-radius: var(--pane-radius);
+.panels .callout__art { width: 100%; height: 100%; object-fit: contain; padding: 6%; border-radius: var(--pane-radius);
   background: radial-gradient(80% 70% at 50% 40%, #2a2d2c, #141516); }
 
 /* showcase: two-up panels, picture above, words below */
@@ -258,3 +261,53 @@ html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
   /* a wide shot shrunk to a phone is unreadable: crop it to a taller frame instead */
   .panels .fullbleed img, .panels .fullbleed video { height: min(92vw, 380px); object-fit: cover; object-position: 30% 50%; }
 }
+
+/* ---------- laptops and up ---------- */
+/* the wide hero on a phone: a story shot shown whole, edge to edge, not cropped to a corner */
+@media (max-width: 760px) {
+  .panels .hero--wide .pane--stage { min-height: 0; padding: 12px; }
+  .panels .hero--wide .pane--stage .pane__shot { position: relative; left: auto; top: auto; width: 100%; transform: none;
+    border-radius: 8px; }
+}
+
+@media (min-width: 761px) {
+  /* the wide hero (no device): the pitch as a row, the headline large on the left and the
+     lead and buttons beside it; below it a full-width stage with the shot shown whole, at
+     reading size */
+  .panels .hero--panels.hero--wide { grid-template-columns: 1fr; min-height: 0; }
+  .hero--wide .pane--pitch { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: end;
+    gap: 14px clamp(32px, 5vw, 96px); padding: clamp(36px, 4vw, 64px) var(--pane-pad) clamp(32px, 3.6vw, 52px); }
+  .hero--wide .hero__icon { grid-column: 1; grid-row: 1; width: 44px; height: 44px; margin: 0; }
+  .hero--wide .hero__title { grid-column: 1; grid-row: 2; }
+  .hero--wide .pitch__side { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+  .hero--wide .hero__title { font-size: clamp(2.6rem, 4.4vw, 4.75rem); line-height: 1.02; letter-spacing: -0.035em; }
+  .hero--wide .pitch__side { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding-bottom: 0.4em; }
+  .hero--wide .buttons { flex-wrap: nowrap; margin-top: 0; }
+  .panels .hero--wide .pane--stage { min-height: 0; padding: clamp(24px, 2.6vw, 40px); }
+  .panels .hero--wide .pane--stage .pane__shot { position: relative; left: auto; top: auto; width: 100%; transform: none; }
+
+  /* the full-bleed shot leaves room for the page around it */
+  .panels .fullbleed img, .panels .fullbleed video { max-height: 62vh; object-fit: cover; }
+}
+
+@media (min-width: 1101px) {
+  /* copy sections split: the title on the left, the content on the right */
+  /* no row gap: the head spans rows the content may not fill, and empty rows must not add
+     space; the content spaces itself instead */
+  .panels .features, .panels .grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: repeat(3, auto) 1fr; gap: 0 clamp(40px, 6vw, 112px); align-items: start; }
+  .panels .features > :not(.block__head) ~ :not(.block__head),
+  .panels .grid > :not(.block__head) ~ :not(.block__head) { margin-top: clamp(32px, 4vw, 56px); }
+  .panels .features > .block__head, .panels .grid > .block__head { grid-column: 1; grid-row: 1 / -1; }
+  .panels .features > :not(.block__head), .panels .grid > :not(.block__head) { grid-column: 2; }
+  .panels .features .two-up { grid-template-columns: 1fr; gap: var(--space-8); }
+  .panels .grid .detail-grid, .panels .grid .detail-grid:has(> :nth-child(3n):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
+
+  /* a walkthrough with its own shot: title, steps and links on the left, the shot beside them */
+  .panels .walkthrough--media { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr;
+    column-gap: clamp(40px, 5vw, 80px); align-items: start; }
+  .panels .walkthrough--media > :not(.walkthrough__media) { grid-column: 1; }
+  .panels .walkthrough--media > .walkthrough__media { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+}
+.walkthrough__media { margin: 0; }
+.walkthrough__media img, .walkthrough__media video { display: block; width: 100%; height: auto; }

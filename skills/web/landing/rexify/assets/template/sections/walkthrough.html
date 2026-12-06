@@ -1,4 +1,4 @@
-<section class="block walkthrough"{{#walkthrough.id}} id="{{walkthrough.id}}"{{/walkthrough.id}} data-section="walkthrough">
+<section class="block walkthrough{{#walkthrough.media}} walkthrough--media{{/walkthrough.media}}"{{#walkthrough.id}} id="{{walkthrough.id}}"{{/walkthrough.id}} data-section="walkthrough">
   <div class="block__head">
     <h2>{{walkthrough.title}}{{#walkthrough.title_dim}} <span class="dim">{{walkthrough.title_dim}}</span>{{/walkthrough.title_dim}}</h2>
     {{#walkthrough.lead}}<p>{{walkthrough.lead}}</p>{{/walkthrough.lead}}
@@ -9,6 +9,7 @@
       <pre class="code"><code>{{code}}</code></pre>
     </li>{{/walkthrough.steps}}
   </ol>
-  {{#walkthrough.diagram}}<figure class="frame frame--glass"><img src="{{src}}" alt="{{alt}}" loading="lazy"></figure>{{/walkthrough.diagram}}
+  {{#walkthrough.diagram}}<figure class="frame frame--glass"><img data-shot{{#text_px}} data-text="{{text_px}}"{{/text_px}}{{#design_width}} data-width="{{design_width}}"{{/design_width}} src="{{src}}" alt="{{alt}}" loading="lazy"></figure>{{/walkthrough.diagram}}
+  {{#walkthrough.media}}<figure class="frame walkthrough__media">{{#video}}<video data-shot{{#text_px}} data-text="{{text_px}}"{{/text_px}}{{#design_width}} data-width="{{design_width}}"{{/design_width}} src="{{video}}" poster="{{src}}" autoplay muted loop playsinline aria-label="{{alt}}"></video>{{/video}}{{^video}}<img data-shot{{#text_px}} data-text="{{text_px}}"{{/text_px}}{{#design_width}} data-width="{{design_width}}"{{/design_width}} src="{{src}}" alt="{{alt}}" loading="lazy">{{/video}}</figure>{{/walkthrough.media}}
   <p class="more">{{#walkthrough.links}}<a href="{{href}}">{{label}} <span aria-hidden="true">&rarr;</span></a>{{/walkthrough.links}}</p>
 </section>

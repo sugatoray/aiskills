@@ -36,7 +36,7 @@ the real product so well that a list of features becomes unnecessary.
    the product can't show it, the page doesn't claim it.
 3. **Shots before sections.** Set the hero frame, the macro loop and the icon object,
    then fit the sections around the images, not the other way round.
-4. **Look at the sizes people use.** 1440, 1024 and 390 pixels wide, in every mode the
+4. **Look at the sizes people use.** 1440, 1280, 1024 and 390 pixels wide, in every mode the
    page offers, at first paint and in the middle of each loop. Judge screenshots, side by
    side, not code.
 5. **Edit down.** Before adding anything, try cutting a section, a colour or a word.
@@ -74,6 +74,10 @@ Answer each against the screenshots, and fix what fails before you hand over.
   primary button.
 - Both colour modes look made on purpose, backdrops included; neither is the other one
   inverted.
+- At 1280×800, a laptop, every shot reads: no text in a mockup below 11 pixels (the review
+  checks it), the headline sits in two lines and the buttons in one row.
+- Nothing is shown twice: each shot, loop and command appears once, and each section moves
+  the story on instead of repeating the one before (the lint flags a repeated shot).
 - At 390 pixels it is a designed phone page: the headline reads in one glance and no shot
   is shrunk past legibility.
 - Would a top product design team ship it as it is? If not, name what they would change
@@ -86,7 +90,7 @@ check the rest yourself.
 
 - Every claim cites a file in the repo; nothing is invented.
 - Every image is original to this project and has alt text (`""` only for decoration).
-- No sideways scroll and no broken images at 1440, 1024 and 390 pixels.
+- No sideways scroll and no broken images at 1440, 1280, 1024 and 390 pixels.
 - No script errors.
 - Nothing is loaded from the network: system fonts, local images, no trackers.
 - With `prefers-reduced-motion`, nothing moves.

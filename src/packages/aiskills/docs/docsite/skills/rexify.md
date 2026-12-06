@@ -1,6 +1,6 @@
 # rexify
 
-Build a polished, single-page product landing page for a software project from its own source code: a dark, image-led launch page with a big headline, product mockups, a feature walkthrough, platform badges and an install call to action. Use when the user invokes /rexify or asks for a landing page, launch page, product page or marketing site for a repo, CLI, library or app. Reads the repo for facts, writes copy that cites its sources, renders original mockup images (and optional looping videos) with headless Chromium, builds a self-contained static page and reviews it at three widths.
+Build a polished, single-page product landing page for a software project from its own source code: a dark, image-led launch page with a big headline, product mockups, a feature walkthrough, platform badges and an install call to action. Use when the user invokes /rexify or asks for a landing page, launch page, product page or marketing site for a repo, CLI, library or app. Reads the repo for facts, writes copy that cites its sources, renders original mockup images (and optional looping videos) with headless Chromium, builds a self-contained static page and reviews it at four widths.
 
 | Property | Value |
 | --- | --- |
@@ -92,6 +92,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `scripts/persona.py`
 - `scripts/render.js`
 - `scripts/review.js`
+- `tests/test_laptop.py`
 - `tests/test_options.py`
 - `tests/test_scripts.py`
 
