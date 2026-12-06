@@ -8,7 +8,8 @@
    links and focus; the primary button is a plain pill in the text colour.
 
    Dark is the default. `--mode light` adds .panels--light: a white page with light copy
-   panels, while the product panels stay dark.
+   panels, while the product panels stay dark. The switch in the nav toggles the same class
+   (and keeps the visitor's choice); `--no-switch` leaves it out.
 
    Colours are set as tokens on the panel that owns them, so a panel's text, lines and code
    blocks follow it without per-element rules. */
@@ -113,6 +114,19 @@ html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
   background: var(--nav-bg); }
 .panels .nav__inner { max-width: none; padding: 12px calc(var(--pane-pad) + var(--gutter)); }
 .panels .nav__brand { font-weight: 500; }
+
+/* the dark/light switch: a round pill in the nav; the sun offers light, the moon offers dark */
+.mode-switch { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0;
+  border-radius: 999px; background: var(--pill); color: var(--text); cursor: pointer;
+  transition: background-color .2s; }
+.mode-switch:hover { background: var(--pill-hover); }
+.mode-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mode-switch svg { grid-area: 1 / 1; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, transform .35s; }
+.mode-switch__moon { opacity: 0; transform: rotate(-40deg) scale(.6); }
+.panels--light .mode-switch__sun { opacity: 0; transform: rotate(40deg) scale(.6); }
+.panels--light .mode-switch__moon { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .mode-switch svg { transition: none; } }
 
 /* ---------- hero: pitch, stage and aside, side by side ---------- */
 .panels .hero--panels { display: grid; grid-template-columns: minmax(320px, 27fr) 44fr 27fr; gap: var(--gutter);

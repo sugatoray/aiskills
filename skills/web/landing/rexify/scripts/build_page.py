@@ -179,11 +179,12 @@ def fullbleed_context(fullbleed, depth):
     return fb
 
 
-def context(copy, depth=False, layout="stack", mode="dark"):
+def context(copy, depth=False, layout="stack", mode="dark", switch=True):
     ctx = copymod.deepcopy(copy)
     ctx["depth"] = bool(depth)
     ctx["panels"] = layout == "panels"
     ctx["light"] = mode == "light"
+    ctx["mode_switch"] = ctx["panels"] and bool(switch)
     if ctx.get("fullbleed"):
         ctx["fullbleed"] = fullbleed_context(ctx["fullbleed"], depth)
     hero = ctx["hero"]
@@ -213,9 +214,10 @@ def write_extras(out_dir, template_dir, names, wanted):
             os.remove(target)
 
 
-def build(copy, out_dir, template_dir=TEMPLATE_DIR, depth=False, layout="stack", mode="dark"):
+def build(copy, out_dir, template_dir=TEMPLATE_DIR, depth=False, layout="stack", mode="dark", switch=True):
     """Write index.html and styles.css (depth.css and depth.js with depth=True, panels.css
-    with layout="panels"); return the sections rendered, in order."""
+    with layout="panels"); return the sections rendered, in order. A panels page carries a
+    dark/light switch in its nav unless switch=False."""
     if layout not in LAYOUTS:
         raise ValueError(f"layout {layout!r}: use one of {', '.join(LAYOUTS)}")
     if mode not in MODES:
@@ -226,7 +228,7 @@ def build(copy, out_dir, template_dir=TEMPLATE_DIR, depth=False, layout="stack",
         raise ValueError("--layout panels gets its depth from images and video; build it without --depth")
     require(copy)
     extra_css = theme_css(copy.get("theme"))
-    ctx = context(copy, depth, layout, mode)
+    ctx = context(copy, depth, layout, mode, switch)
     sections, parts = [], []
     for name in SECTION_ORDER:
         if name not in ALWAYS and not copy.get(name):
@@ -329,11 +331,14 @@ def main(argv=None):
                    help="stack (stacked sections) or panels (a page of rounded panels)")
     p.add_argument("--mode", choices=MODES, default="dark",
                    help="dark (default) or light; light needs --layout panels")
+    p.add_argument("--no-switch", dest="switch", action="store_false",
+                   help="leave out the dark/light switch a panels page puts in its nav")
     args = p.parse_args(argv)
     with open(args.copy, encoding="utf-8") as f:
         copy = json.load(f)
     try:
-        sections = build(copy, args.out, depth=args.depth, layout=args.layout, mode=args.mode)
+        sections = build(copy, args.out, depth=args.depth, layout=args.layout, mode=args.mode,
+                         switch=args.switch)
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

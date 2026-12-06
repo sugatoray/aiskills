@@ -14,7 +14,30 @@
 {{/depth}}{{#panels}}  <link rel="stylesheet" href="panels.css">
 {{/panels}}</head>
 <body{{#depth}} class="depth"{{/depth}}{{#panels}} class="panels{{#light}} panels--light{{/light}}"{{/panels}}>
-{{{sections}}}
+{{#mode_switch}}<script>
+/* the dark/light switch: the built mode is the default; a visitor's choice is kept in
+   localStorage and applied here, before the page is drawn */
+(function () {
+  var KEY = "rexify-mode", body = document.body;
+  function apply(light, keep) {
+    body.classList.toggle("panels--light", light);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = light ? "#ffffff" : "#050506";
+    var switches = document.querySelectorAll("[data-mode-switch]");
+    for (var i = 0; i < switches.length; i++) switches[i].setAttribute("aria-pressed", String(light));
+    if (keep) { try { localStorage.setItem(KEY, light ? "light" : "dark"); } catch (e) {} }
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved === "light" || saved === "dark") apply(saved === "light");
+  document.addEventListener("DOMContentLoaded", function () { apply(body.classList.contains("panels--light")); });
+  document.addEventListener("click", function (e) {
+    var hit = e.target.closest && e.target.closest("[data-mode-switch]");
+    if (hit) apply(!body.classList.contains("panels--light"), true);
+  });
+})();
+</script>
+{{/mode_switch}}{{{sections}}}
 {{#depth}}<script src="depth.js"></script>
 {{/depth}}</body>
 </html>

@@ -26,7 +26,7 @@ rendered fresh from HTML mockups.
    callout art stands at an angle, and cards tilt toward the pointer. With
    `--layout panels`, it builds a page of rounded panels instead: a three-pane hero,
    deeper product panels, a macro loop and a glossy icon tile. Panels are dark by default;
-   `--mode light` makes the page white.
+   `--mode light` makes the page white, and a switch in the nav lets visitors flip it.
 5. Reviews it at 1440, 1024 and 390 pixels wide (`scripts/review.js`).
 
 For a product with a real UI, it can build an HTML "twin" of the interface and check it

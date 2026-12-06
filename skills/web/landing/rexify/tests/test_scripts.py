@@ -705,6 +705,109 @@ class PanelsLayoutTest(unittest.TestCase):
         self.assertIn("light", r.stdout)
 
 
+class ModeSwitchTest(unittest.TestCase):
+    """Panels pages carry a dark/light switch in the nav. The built mode is the default; a
+    visitor's choice is kept for their next visit and applied before the first paint."""
+
+    def setUp(self):
+        self.b = load("build_page")
+        self.dir = tempfile.TemporaryDirectory()
+        self.out = os.path.join(self.dir.name, "landing")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def index(self):
+        with open(os.path.join(self.out, "index.html"), encoding="utf-8") as f:
+            return f.read()
+
+    def switch(self):
+        m = re.search(r"<button[^>]*data-mode-switch[^>]*>", self.index())
+        return m.group(0) if m else None
+
+    def test_panels_page_has_a_switch_in_the_nav(self):
+        self.b.build(example_copy(), self.out, layout="panels")
+        page = self.index()
+        nav = page[page.index('data-section="nav"'):page.index("</header>")]
+        self.assertIn("data-mode-switch", nav)
+        button = self.switch()
+        self.assertIn('type="button"', button)
+        self.assertIn('aria-label="Light mode"', button, "a toggle keeps one label; aria-pressed carries the state")
+        self.assertIn('aria-pressed="false"', button, "dark by default")
+
+    def test_light_build_starts_pressed(self):
+        self.b.build(example_copy(), self.out, layout="panels", mode="light")
+        self.assertIn('aria-pressed="true"', self.switch())
+
+    def test_choice_is_applied_before_the_first_paint(self):
+        self.b.build(example_copy(), self.out, layout="panels")
+        page = self.index()
+        body = re.search(r"<body[^>]*>", page).end()
+        script = page.find("<script>", body)
+        self.assertGreater(script, 0, "an inline script")
+        self.assertLess(script, page.index('data-section="nav"'), "it runs before any section is drawn")
+        self.assertIn("localStorage", page[script:])
+
+    def test_stack_page_has_no_switch(self):
+        self.b.build(example_copy(), self.out)
+        self.assertIsNone(self.switch())
+        self.assertNotIn("localStorage", self.index())
+
+    def test_switch_can_be_left_out(self):
+        self.b.build(example_copy(), self.out, layout="panels", switch=False)
+        self.assertIsNone(self.switch())
+        self.assertNotIn("localStorage", self.index())
+
+    def test_switch_is_styled_in_both_modes(self):
+        with open(os.path.join(TEMPLATE_DIR, "panels.css"), encoding="utf-8") as f:
+            css = f.read()
+        self.assertRegex(css, r"\.mode-switch\s*\{")
+        self.assertRegex(css, r"\.panels--light \.mode-switch", "the icon changes with the mode")
+
+    def test_cli_no_switch(self):
+        copy_path = os.path.join(self.dir.name, "copy.json")
+        with open(copy_path, "w") as f:
+            json.dump(example_copy(), f)
+        r = run("python3", os.path.join(SCRIPTS, "build_page.py"), copy_path, "--out", self.out,
+                "--layout", "panels", "--no-switch")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIsNone(self.switch())
+
+    @unittest.skipUnless(has_node() and has_playwright(), "needs node and playwright")
+    def test_switch_flips_the_page_and_remembers(self):
+        self.b.build(example_copy(), self.out, layout="panels")
+        page = os.path.join(self.out, "index.html")
+        js = (
+            "const { chromium } = require('playwright');"
+            "(async () => { const b = await chromium.launch(); const ctx = await b.newContext();"
+            " const p = await ctx.newPage({ viewport: { width: 1200, height: 800 } });"
+            " const errors = []; p.on('pageerror', e => errors.push(String(e)));"
+            f" await p.goto('file://' + {json.dumps(page)});"
+            " const look = () => p.evaluate(() => ({"
+            "   light: document.body.classList.contains('panels--light'),"
+            "   pressed: document.querySelector('[data-mode-switch]').getAttribute('aria-pressed'),"
+            "   theme: document.querySelector('meta[name=theme-color]').content,"
+            "   bg: getComputedStyle(document.body).backgroundColor }));"
+            " const out = { start: await look() };"
+            " await p.click('[data-mode-switch]'); out.flipped = await look();"
+            " await p.reload(); out.reloaded = await look();"
+            " await p.click('[data-mode-switch]'); out.back = await look();"
+            " out.errors = errors; console.log(JSON.stringify(out)); await b.close(); })()"
+            ".catch(e => { console.error(e); process.exit(1); });"
+        )
+        r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout)
+        self.assertEqual(out["errors"], [])
+        self.assertEqual((out["start"]["light"], out["start"]["pressed"]), (False, "false"))
+        self.assertEqual((out["flipped"]["light"], out["flipped"]["pressed"]), (True, "true"))
+        self.assertEqual(out["flipped"]["theme"], "#ffffff")
+        self.assertEqual(out["flipped"]["bg"], "rgb(255, 255, 255)")
+        self.assertTrue(out["reloaded"]["light"], "the choice is kept for the next visit")
+        self.assertEqual(out["reloaded"]["pressed"], "true")
+        self.assertEqual((out["back"]["light"], out["back"]["theme"]), (False, "#050506"))
+
+
 class FullbleedVideoTest(unittest.TestCase):
     """A fullbleed image may carry a looping video (a macro shot), like an intro tile."""
 

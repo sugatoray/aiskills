@@ -16,6 +16,21 @@ python3 scripts/build_page.py landing/copy.json --out landing --layout panels   
 python3 scripts/build_page.py landing/copy.json --out landing --layout panels --mode light  # light
 ```
 
+### The switch
+
+A panels page carries a dark/light switch in the nav: a round button with a sun (on the
+dark page) or a moon (on the light one). The mode you build is what a first-time visitor
+sees; a visitor who flips it keeps their choice (in `localStorage`) on the next visit. A
+small inline script at the top of `<body>` applies a saved choice before anything is
+drawn, so the page never flashes the other mode. It also updates `theme-color`. The
+button has one label, "Light mode", and `aria-pressed` tells assistive tech which mode is
+on. The page does not follow the system setting: the built mode stays the default.
+`--no-switch` leaves the button and the script out.
+
+Because a visitor can flip the page, choose images that read in both modes, or at least
+on the built one: the product panels stay dark either way, so the shots inside them are
+safe.
+
 Pick images to suit: the dark wallpaper behind the hero on a dark page, a pastel one on a
 light page. Pick an accent that reads on the page: a bright one on dark, a deeper one on
 white.

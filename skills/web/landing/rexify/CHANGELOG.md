@@ -41,7 +41,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   three-pane hero (`hero.icon`, a stage that can play `hero.image.video`, and `hero.device`
   on its own pane), dark product panels, two-up callout and showcase, a centred detail grid
   and a one-row cta. It does not combine with `--depth`. Panels are dark by default;
-  `--mode light` gives a white page with light copy panels.
+  `--mode light` gives a white page with light copy panels. A switch in the nav lets the
+  visitor flip between the two; the built mode is the default, the choice is kept for the
+  next visit and applied before the page is drawn. `--no-switch` leaves it out.
 - Two-tone headings: `hero.headline_dim` and `title_dim` on intro, features, walkthrough,
   platforms and grid, set in the muted colour; the headline lint counts both parts.
 

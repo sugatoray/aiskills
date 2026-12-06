@@ -21,7 +21,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 
 ## Options
 
-`/rexify [PATH-TO-REPO] [--out landing/] [--sections ...] [--renderer playwright|sandom] [--loops] [--depth] [--layout stack|panels] [--mode dark|light]`
+`/rexify [PATH-TO-REPO] [--out landing/] [--sections ...] [--renderer playwright|sandom] [--loops] [--depth] [--layout stack|panels] [--mode dark|light] [--no-switch]`
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 | `--depth` | off | Add the 3D layer: a tilted hero of layered cutouts that stands up on scroll, a fanned deck, an angled callout and tilting cards. See `references/depth.md`. |
 | `--layout` | `stack` | `panels`: a page of rounded panels with a three-pane hero, deeper product panels and a closing row; it gets depth from a macro loop and an icon tile, not `--depth`. See `references/panels.md`. |
 | `--mode` | `dark` | `light` gives the panels a white page and light copy panels (the product panels stay dark). Needs `--layout panels`. |
+| `--no-switch` | off | Leaves out the dark/light switch a panels page puts in its nav. |
 
 ## Rules that always hold
 
