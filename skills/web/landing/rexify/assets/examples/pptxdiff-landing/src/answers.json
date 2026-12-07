@@ -1,0 +1,87 @@
+{
+  "about": "rexify's questions before it designs; answer with interview.py answer",
+  "questions": [
+    {
+      "key": "audience",
+      "question": "Who is the page for, and what should they do after reading it?",
+      "options": null,
+      "suggestion": null,
+      "why": "Only you know who you want to reach; the headline and the first button follow from it.",
+      "answer": "Deck reviewers; they try it with npx pptxdiff"
+    },
+    {
+      "key": "mode",
+      "question": "Should the page be dark or light when someone first opens it?",
+      "options": [
+        "dark",
+        "light"
+      ],
+      "suggestion": "dark",
+      "why": "Screens of a product read best on a dark page; light suits a calmer, document-like product.",
+      "answer": "dark"
+    },
+    {
+      "key": "switch",
+      "question": "Should visitors be able to switch between dark and light?",
+      "options": [
+        "yes",
+        "no"
+      ],
+      "suggestion": "yes",
+      "why": "A switch lets people read in the mode they prefer; the page then needs light versions of its pictures.",
+      "answer": "yes"
+    },
+    {
+      "key": "layout",
+      "question": "Should the page be one long column, or a grid of rounded panels?",
+      "options": [
+        "stack",
+        "panels"
+      ],
+      "suggestion": "panels",
+      "why": "Panels give each part of the story its own frame and suit products with screens to show.",
+      "answer": "panels"
+    },
+    {
+      "key": "mobile",
+      "question": "Should the page show the project on a phone?",
+      "options": [
+        "yes",
+        "no"
+      ],
+      "suggestion": "no",
+      "why": "The repo shows no mobile app, so a phone picture would show something that does not exist.",
+      "answer": "no"
+    },
+    {
+      "key": "references",
+      "question": "Is there a page whose look you admire and want this one to feel like?",
+      "options": null,
+      "suggestion": "none",
+      "why": "A reference sets the feel; only its style is borrowed, never its words, pictures or layout.",
+      "answer": "none"
+    },
+    {
+      "key": "loops",
+      "question": "Should the product pictures move (short silent loops), or stay still?",
+      "options": [
+        "yes",
+        "no"
+      ],
+      "suggestion": "yes",
+      "why": "A short loop shows what the product does; stills are lighter and need no video tools.",
+      "answer": "yes"
+    },
+    {
+      "key": "single_file",
+      "question": "Do you also want the whole page as one file you can send or upload?",
+      "options": [
+        "yes",
+        "no"
+      ],
+      "suggestion": "no",
+      "why": "One file is easy to share, but every picture and video goes inside it, so it is larger.",
+      "answer": "yes"
+    }
+  ]
+}

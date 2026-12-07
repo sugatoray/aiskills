@@ -230,7 +230,13 @@ def context(copy, depth=False, layout="stack", mode="dark", switch=True, mobile=
     if ctx.get("fullbleed"):
         ctx["fullbleed"] = fullbleed_context(ctx["fullbleed"], depth)
         if ctx["fullbleed"].get("flat"):
-            shot_context(ctx["fullbleed"]["flat"], ctx["light"])
+            flat = ctx["fullbleed"]["flat"]
+            shot_context(flat, ctx["light"])
+            # which part of the shot to keep where the panel crops it (a phone, a short screen)
+            focus = flat.get("focus") or ""
+            if focus and not re.fullmatch(r"\d{1,3}% \d{1,3}%", focus):
+                raise ValueError('fullbleed.image.focus: give two percentages, across then down, e.g. "88% 50%"')
+            flat["focus_style"] = f' style="object-position: {focus}"' if focus else ""
     hero = ctx["hero"]
     ctx.setdefault("nav", {})
     ctx["cta"] = dict(ctx.get("cta") or {})

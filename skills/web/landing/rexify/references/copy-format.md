@@ -77,6 +77,10 @@ counts both parts of the hero headline against the eight-word limit.
   loop with its still as the poster), and with `--depth` an optional `deck`: exactly three images
   (left, centre, right) fanned in space. Without `--depth` a deck shows its centre image,
   so `image` may be left out when there is a deck.
+  `image.focus` (two percentages, across then down, e.g. `"88% 50%"`) says which part of
+  the shot to keep where the panel crops it: on a phone, or a short screen. Without it a
+  panels page keeps the part 30% across, which suits a macro shot; set it for a wide
+  screenshot whose words sit at one side.
 - `platforms`: `title`, `lead`, `groups` (`{"title", "items": [{"label", "href"?}]}`), `image`.
 - `callout`: `lead`, `body`, `link`, `image`.
 - `showcase`: `items` (claims with `image`), `capsule` (image).

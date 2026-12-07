@@ -2,3 +2,4 @@
 # needed to run the skill. Its sources in src/ still ship.
 # Syntax: src/packages/aiskills/docs/docsite/reference/skillsignore.md
 /assets/examples/aiskills-landing/aiskills-landing.html
+/assets/examples/pptxdiff-landing/pptxdiff-landing.html

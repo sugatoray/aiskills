@@ -80,6 +80,54 @@ class ShowsTest(unittest.TestCase):
         self.assertIn("ios/", q["mobile"]["why"])
 
 
+class HonestFactsTest(unittest.TestCase):
+    """Found on a real repo: badge links read as its intro, a pip command for a project that is
+    not on PyPI, and an HTML app whose screens went unnoticed."""
+
+    def setUp(self):
+        self.a = load("analyse_repo")
+        self.dir = tempfile.TemporaryDirectory()
+        self.repo = self.dir.name
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_intro_skips_comments_and_link_definitions(self):
+        write_tree(self.repo, {"README.md": (
+            "# Deckdiff\n\n<!-- markdownlint-disable -->\n[![v](https://x/badge.svg)][#npm]\n"
+            "<!---\n[#hidden]: https://x/hidden.svg\n--->\n[#npm]: https://npmjs.com/deckdiff\n\n"
+            "Compare two decks, slide by slide.\n")})
+        self.assertEqual(self.a.analyse(self.repo)["readme_intro"]["value"], "Compare two decks, slide by slide.")
+
+    def test_intro_skips_an_alert_box(self):
+        write_tree(self.repo, {"README.md": "# Deckdiff\n\n---\n\n> [!warning]\n> **EARLY STAGE.**\n\n---\n\n"
+                               "## What is it?\n\nCompare two decks, slide by slide.\n"})
+        self.assertEqual(self.a.analyse(self.repo)["readme_intro"]["value"], "Compare two decks, slide by slide.")
+
+    def test_no_pip_install_for_a_pyproject_with_nothing_to_install(self):
+        write_tree(self.repo, {"pyproject.toml": '[project]\nname = "deckdiff"\n'
+                               'description = "Add your description here"\ndependencies = ["python-pptx"]\n',
+                               "README.md": "# Deckdiff\n\nCompare decks.\n\n```bash\nnpx deckdiff\n```\n"})
+        facts = self.a.analyse(self.repo)
+        self.assertEqual(facts["install"], [])
+        self.assertNotIn("description", facts, "a uv placeholder is not a description")
+
+    def test_pip_install_when_the_readme_says_so(self):
+        write_tree(self.repo, {"pyproject.toml": '[project]\nname = "deckdiff"\n',
+                               "README.md": "# Deckdiff\n\nDecks.\n\n```bash\npip install deckdiff\n```\n"})
+        self.assertIn("pip install deckdiff", [e["value"] for e in self.a.analyse(self.repo)["install"]])
+
+    def test_an_html_app_in_the_package_is_a_screen(self):
+        write_tree(self.repo, {"package.json": json.dumps({"name": "deckdiff", "bin": {"deckdiff": "bin/cli.js"},
+                                                          "files": ["bin", "src/app/index.html"]})})
+        self.assertEqual([e["source"] for e in self.a.analyse(self.repo)["ui"]], ["package.json"])
+
+    def test_screenshots_of_its_screens_are_a_screen(self):
+        write_tree(self.repo, {"docs/assets/deckdiff_demo_1.png": "x", "docs/assets/logo.png": "x"})
+        ui = self.a.analyse(self.repo)["ui"]
+        self.assertEqual([e["source"] for e in ui], ["docs/assets/deckdiff_demo_1.png"])
+
+
 class CommandNameTest(unittest.TestCase):
     def setUp(self):
         self.i = load("interview")

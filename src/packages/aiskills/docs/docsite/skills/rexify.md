@@ -60,6 +60,16 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `assets/examples/aiskills-landing/src/mockups/wallpaper.html`
 - `assets/examples/aiskills-landing/tests/test_aiskills_landing.py`
 - `assets/examples/copy.example.json`
+- `assets/examples/pptxdiff-landing/README.md`
+- `assets/examples/pptxdiff-landing/src/answers.json`
+- `assets/examples/pptxdiff-landing/src/build.sh`
+- `assets/examples/pptxdiff-landing/src/capture.js`
+- `assets/examples/pptxdiff-landing/src/copy.json`
+- `assets/examples/pptxdiff-landing/src/icon.png`
+- `assets/examples/pptxdiff-landing/src/mockups/code.html`
+- `assets/examples/pptxdiff-landing/src/mockups/wallpaper-light.html`
+- `assets/examples/pptxdiff-landing/src/mockups/wallpaper.html`
+- `assets/examples/pptxdiff-landing/tests/test_pptxdiff_landing.py`
 - `assets/mockups/code-card.html`
 - `assets/mockups/flow.html`
 - `assets/mockups/glass-cards.html`

@@ -31,6 +31,8 @@ LIST_KEYS = ("install", "commands", "aliases", "code_examples", "platforms", "la
              "mobile", "ui")
 # what a dependency says the project shows: a phone app, or screens of its own
 MOBILE_DEPS = ("react-native", "expo", "@capacitor/core", "@ionic/core", "nativescript")
+PLACEHOLDERS = ("Add your description here",)  # what `uv init` writes
+SCREEN_SHOT = re.compile(r"(screen|shot|demo|preview|[-_]view)")
 UI_DEPS = ("react", "vue", "svelte", "electron", "@tauri-apps/api", "next", "@angular/core", "solid-js", "preact")
 SINGLE_KEYS = ("name", "description", "license", "repository", "homepage", "readme_title", "readme_intro")
 OS_NAMES = (("ubuntu", "Linux"), ("linux", "Linux"), ("macos", "macOS"), ("darwin", "macOS"),
@@ -127,6 +129,10 @@ def from_package_json(repo, facts):
     for dep in UI_DEPS:
         if dep in deps:
             add(facts, "ui", f"{dep} in its dependencies", src)
+    for f in pkg.get("files") or []:
+        if isinstance(f, str) and f.lower().endswith((".html", ".htm")):
+            add(facts, "ui", f"an HTML app in its package ({f})", src)
+            break
     if name and not pkg.get("private"):
         add(facts, "install", f"npm install -g {name}" if bins else f"npm install {name}", src)
 
@@ -139,7 +145,8 @@ def from_pyproject(repo, facts):
     proj = data.get("project") or data.get("tool", {}).get("poetry") or {}
     name = proj.get("name")
     add(facts, "name", name, src)
-    add(facts, "description", proj.get("description"), src)
+    desc = proj.get("description")
+    add(facts, "description", None if desc in PLACEHOLDERS else desc, src)
     lic = proj.get("license")
     if isinstance(lic, dict):
         lic = lic.get("text")
@@ -150,7 +157,10 @@ def from_pyproject(repo, facts):
     for cmd in (proj.get("scripts") or {}):
         add(facts, "commands", cmd, src)
     add_aliases(facts, proj.get("scripts") or {}, src)
-    if name:
+    # a pyproject alone doesn't mean it is on PyPI: only when it installs a command, or the
+    # README itself says pip install
+    readme = " ".join(read_text(os.path.join(repo, f)) or "" for f in ("README.md", "readme.md", "README"))
+    if name and (proj.get("scripts") or re.search(rf"pip install\s+{re.escape(name)}\b", readme)):
         add(facts, "install", f"pip install {name}", src)
 
 
@@ -195,9 +205,20 @@ def from_readme(repo, facts):
         return
     lines = text.splitlines()
     title = None
-    intro, in_fence, fence_lang, started = [], False, "", False
+    intro, in_fence, fence_lang, started, in_comment, in_alert = [], False, "", False, False, False
     for line in lines:
         stripped = line.strip()
+        if in_comment or stripped.startswith("<!--"):
+            in_comment = "-->" not in stripped
+            continue
+        if re.match(r"^\[[^\]]+\]:\s*\S", stripped):  # a link definition
+            continue
+        if stripped.startswith("> [!"):  # a GitHub alert box: its quoted lines are not the intro
+            in_alert = True
+            continue
+        if in_alert and stripped.startswith(">"):
+            continue
+        in_alert = False
         if stripped.startswith("```") or stripped.startswith("~~~"):
             if in_fence:
                 in_fence = False
@@ -298,6 +319,8 @@ def from_images(repo, facts):
                 if f.lower().endswith(IMAGE_EXT):
                     rel = os.path.relpath(os.path.join(root, f), repo).replace(os.sep, "/")
                     add(facts, "screenshots", rel, rel)
+                    if SCREEN_SHOT.search(f.lower()):
+                        add(facts, "ui", f"a picture of its screens ({rel})", rel)
 
 
 def analyse(repo):

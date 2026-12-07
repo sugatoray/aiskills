@@ -112,7 +112,12 @@ and which plain words to use.
 9. **Make the images.** (Checkpoint 2.) Copy the mockups you need from `assets/mockups/` into
    `landing/mockups/`, fill every `data-fill` element with this project's content, and
    render them: `node scripts/render.js landing/mockups/*.html --out-dir landing/img --scale 2`.
-   When the product has a real UI, build an HTML twin of it and check it against a real
+   When the product is itself a web page or app, photograph the real thing instead of a
+   mockup: open it headless with Playwright, serving its files through request routing (no
+   port, no server, nothing else on the network), find each part by its text, and take every
+   shot in its own light and dark modes. A loop can be stills of it at work, joined with
+   cross-fades and ending on its first frame. `assets/examples/pptxdiff-landing/src/capture.js`
+   does this. When the product has a real UI that can't be opened that way, build an HTML twin of it and check it against a real
    screenshot with `node scripts/compare.js shot.png twin.html --diff diff.png` until it is
    under the threshold. Details, loops and the Sandom option: `references/rendering.md`.
    With `--depth`, render the hero's layers as cutouts on a transparent background:
@@ -199,6 +204,10 @@ and which plain words to use.
   aiskills landing page as one file (left out of the npm package, `.skillsignore`); `src/`
   holds what makes it (`copy.json`, the filled mockups and `build.sh`, which renders every
   shot and loop, builds, lints and folds the page); `tests/` checks both.
+- `assets/examples/pptxdiff-landing/`: a second real example, for a project that is a web app:
+  `pptxdiff-landing.html`, with every product shot photographed from the real app by
+  `src/capture.js`, the interview's answers in `src/answers.json`, and `build.sh --repo`
+  run against a pptxdiff checkout.
 - `references/sections.md`, `references/copy-format.md`, `references/facts-schema.md`,
   `references/rendering.md`, `references/visual-language.md`, `references/depth.md`,
   `references/panels.md`, `references/art-direction.md` (the default persona),

@@ -124,9 +124,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `SKILL.md`: the workflow starts with `doctor.py`, asks before it designs, looks at
   reference pages, and stops at the three checkpoints; new rules **Plain words.**,
   **Keep the project clean.** and **Never overwrite a round.**; a `--ref` option.
+- `assets/examples/pptxdiff-landing/`: the landing page for pptxdiff, a web app, with every
+  product shot photographed from the real app (`src/capture.js`), made through the whole
+  workflow: doctor, facts, interview, pitch, build, review and one file.
+- `fullbleed.image.focus`: which part of a shot to keep where the full-bleed panel crops it.
 
 ### Fixed
 
+- Facts, found on pptxdiff: the README's intro skips HTML comments, link definitions and
+  alert boxes (it read badge links and a warning as the intro); `pip install` comes from a
+  `pyproject.toml` only when it installs a command or the README says so, and `uv init`'s
+  placeholder description is skipped; an HTML app in package.json's `files` and pictures of
+  screens count as `ui`.
 - `render.js` with no `--out` or `--out-dir` writes beside its mockup, not in the folder it
   was run from. A test runs the whole workflow from another folder and checks nothing is
   left there or written into the skill.

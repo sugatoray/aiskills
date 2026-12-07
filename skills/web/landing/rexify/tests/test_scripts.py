@@ -923,6 +923,18 @@ class FullbleedVideoTest(unittest.TestCase):
         self.assertRegex(section, r'<img data-shot[^>]* src="img/wide.png" alt="Wide"')
         self.assertNotIn("<video", section)
 
+    def test_focus_says_which_part_to_keep_when_cropped(self):
+        section = self.build({"image": {"src": "img/wide.png", "alt": "Wide", "focus": "88% 50%",
+                                        "light": "img/wide-light.png"}})
+        self.assertEqual(section.count('style="object-position: 88% 50%"'), 2, "the shot and its light version")
+
+    def test_no_focus_no_style(self):
+        self.assertNotIn("object-position", self.build({"image": {"src": "img/wide.png", "alt": "Wide"}}))
+
+    def test_focus_must_be_two_percentages(self):
+        with self.assertRaisesRegex(ValueError, "focus"):
+            self.build({"image": {"src": "img/wide.png", "alt": "Wide", "focus": "right; color: red"}})
+
 
 class TwoToneTest(unittest.TestCase):
     """headline_dim / title_dim: a second phrase set in the muted colour after the first."""
@@ -1742,6 +1754,8 @@ class SkillLayoutTest(unittest.TestCase):
         for top in ("assets", "scripts"):
             for root, _, files in os.walk(os.path.join(SKILL, top)):
                 for name in files:
+                    if name.lower().endswith((".png", ".webp", ".jpg", ".jpeg", ".gif", ".mp4", ".webm")):
+                        continue  # words live in text files; a binary's bytes can spell anything
                     with open(os.path.join(root, name), encoding="utf-8", errors="ignore") as f:
                         m = banned.search(f.read())
                     self.assertIsNone(m, f"{name}: {m and m.group(0)}")
