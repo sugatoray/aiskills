@@ -198,15 +198,21 @@ def shots(copy):
                 yield where, item  # (a deck's centre may be the flat image itself)
 
 
-def shot_context(img):
+def shot_context(img, light=False):
     """A shot's design size for review.js: the mockup's smallest text (text_px) and its CSS
-    width (design_width). Empty keys, so a missing one never falls through to an outer key."""
+    width (design_width). Empty keys, so a missing one never falls through to an outer key.
+    A shot with a light version loads only the built mode's video: the other mode's keeps
+    its addresses in data-src and data-poster until the switch shows it."""
     img.setdefault("text_px", "")
     img.setdefault("design_width", "")
     # a light version, swapped in by the page's light mode; its own keys, since "light"
     # would also match the page-wide light flag when the shot has none
     img["light_src"] = img.get("light") or ""
     img["light_video_src"] = img.get("light_video") or ""
+    defer_dark = bool(img["light_src"]) and light
+    defer_light = bool(img["light_src"]) and not light
+    img["dark_load"], img["dark_poster"] = ("data-src", "data-poster") if defer_dark else ("src", "poster")
+    img["light_load"], img["light_poster"] = ("data-src", "data-poster") if defer_light else ("src", "poster")
 
 
 def context(copy, depth=False, layout="stack", mode="dark", switch=True, mobile=True):
@@ -220,7 +226,7 @@ def context(copy, depth=False, layout="stack", mode="dark", switch=True, mobile=
     if ctx.get("fullbleed"):
         ctx["fullbleed"] = fullbleed_context(ctx["fullbleed"], depth)
         if ctx["fullbleed"].get("flat"):
-            shot_context(ctx["fullbleed"]["flat"])
+            shot_context(ctx["fullbleed"]["flat"], ctx["light"])
     hero = ctx["hero"]
     ctx.setdefault("nav", {})
     ctx["cta"] = dict(ctx.get("cta") or {})
@@ -232,7 +238,7 @@ def context(copy, depth=False, layout="stack", mode="dark", switch=True, mobile=
     if ctx["footer"].get("maker") and ctx["footer"]["maker"] in (ctx["footer"].get("copyright") or ""):
         ctx["footer"]["maker"] = ""  # the copyright names them already
     for _, img in shots(ctx):
-        shot_context(img)
+        shot_context(img, ctx["light"])
     # with no device the panels hero is wide: the pitch as a row above a full-width stage
     ctx["hero_wide"] = ctx["panels"] and not hero.get("device")
     ctx["hero_icon"] = hero.get("icon") or ctx["cta"].get("icon")

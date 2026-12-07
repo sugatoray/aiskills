@@ -19,8 +19,42 @@
    localStorage and applied here, before the page is drawn */
 (function () {
   var KEY = "rexify-mode", body = document.body;
+  /* each mode's videos load only once they are shown: a hidden one keeps its address in
+     data-src (and its poster in data-poster) and is paused */
+  function wake() {
+    var vs = document.querySelectorAll("video.shot--dark, video.shot--light");
+    for (var i = 0; i < vs.length; i++) {
+      var v = vs[i], shown = getComputedStyle(v).display !== "none";
+      if (shown && !v.getAttribute("src") && v.getAttribute("data-src")) {
+        if (v.getAttribute("data-poster")) v.setAttribute("poster", v.getAttribute("data-poster"));
+        v.setAttribute("src", v.getAttribute("data-src"));
+        v.load();
+        var go = v.play();
+        if (go && go.catch) go.catch(function () {});
+      } else if (!shown && v.getAttribute("src")) {
+        v.pause();
+      }
+    }
+  }
+  /* a saved choice that differs from the built mode: the built mode's videos are hidden,
+     so they give up their addresses before they play */
+  function sleep() {
+    var vs = document.querySelectorAll("video.shot--dark, video.shot--light");
+    for (var i = 0; i < vs.length; i++) {
+      var v = vs[i];
+      if (getComputedStyle(v).display === "none" && v.getAttribute("src")) {
+        v.pause();
+        v.setAttribute("data-src", v.getAttribute("src"));
+        if (v.getAttribute("poster")) v.setAttribute("data-poster", v.getAttribute("poster"));
+        v.removeAttribute("src"); v.removeAttribute("poster");
+        v.load();
+      }
+    }
+  }
+  var ready = false;
   function apply(light, keep) {
     body.classList.toggle("panels--light", light);
+    if (ready) wake();
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = light ? "#ffffff" : "#050506";
     var switches = document.querySelectorAll("[data-mode-switch]");
@@ -30,7 +64,9 @@
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
   if (saved === "light" || saved === "dark") apply(saved === "light");
-  document.addEventListener("DOMContentLoaded", function () { apply(body.classList.contains("panels--light")); });
+  document.addEventListener("DOMContentLoaded", function () {
+    ready = true; sleep(); apply(body.classList.contains("panels--light"));
+  });
   document.addEventListener("click", function (e) {
     var hit = e.target.closest && e.target.closest("[data-mode-switch]");
     if (hit) apply(!body.classList.contains("panels--light"), true);

@@ -36,7 +36,9 @@ fictional example.
   `walkthrough.media`, `callout.image` and `fullbleed.image` may carry `light` (a still of
   the same shot in light colours, `render.js --mode light`) and, beside a `video`,
   `light_video`; light mode shows them in place of the dark ones. The lint checks both
-  files and asks for `light_video` when a shot with a video has a `light` still.
+  files and asks for `light_video` when a shot with a video has a `light` still. Only the
+  built mode's video loads with the page; the other's waits in `data-src` until the switch
+  shows it (`panels.md`, The switch).
 - Claim: `{"title", "body", "source"}` where `source` is a repo-relative file, with no
   line numbers. Claims live in `features.items`, `walkthrough.steps`, `showcase.items`,
   `grid.highlights` and `grid.items`.

@@ -33,6 +33,14 @@ light page, and the one not shown is lazy-loaded. Product shots can stay as they
 intro, the full-bleed shot and the showcase capsule stay dark in both modes. The
 walkthrough is words and commands, so in light mode it is a light panel, not a dark slab.
 
+A product shot can have a light version too (`light` and `light_video` in
+`copy-format.md`). Only the built mode's videos load with the page: the other mode's keep
+their addresses in `data-src` and `data-poster`, so nothing of them is fetched until a
+visitor flips the switch. The switch script then sets `src`, loads and plays the shown
+videos and pauses the hidden ones. A visitor whose saved choice differs from the built mode
+gets the swap when the page has been read: the built mode's videos give up their `src`
+before they play, though the browser may already have asked for their first bytes.
+
 Pick images to suit: the dark wallpaper behind the hero on a dark page, a pastel one on a
 light page. Pick an accent that reads on the page: a bright one on dark, a deeper one on
 white.
