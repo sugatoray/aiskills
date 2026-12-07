@@ -283,8 +283,11 @@ html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
   .hero--wide .hero__title { font-size: clamp(2.6rem, 4.4vw, 4.75rem); line-height: 1.02; letter-spacing: -0.035em; }
   .hero--wide .pitch__side { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding-bottom: 0.4em; }
   .hero--wide .buttons { flex-wrap: nowrap; margin-top: 0; }
-  .panels .hero--wide .pane--stage { min-height: 0; padding: clamp(24px, 2.6vw, 40px); }
-  .panels .hero--wide .pane--stage .pane__shot { position: relative; left: auto; top: auto; width: 100%; transform: none; }
+  /* the stage never grows past the window below the nav: on a wide screen the shot is held
+     to the window's height (centred, at its own aspect) instead of the page's width */
+  .panels .hero--wide .pane--stage { --stage-pad: clamp(16px, 2vw, 40px); min-height: 0; padding: var(--stage-pad); }
+  .panels .hero--wide .pane--stage .pane__shot { position: relative; left: auto; top: auto; transform: none;
+    width: auto; height: auto; max-width: 100%; max-height: calc(100svh - 80px - 2 * var(--stage-pad)); }
 
   /* the full-bleed shot leaves room for the page around it */
   .panels .fullbleed img, .panels .fullbleed video { max-height: 62vh; object-fit: cover; }

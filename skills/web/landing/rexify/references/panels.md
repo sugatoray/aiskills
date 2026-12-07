@@ -88,7 +88,9 @@ At 1280 pixels and up, the page is held to reading size:
 - **The wide hero.** With no device (`--mobile=false`, or no `hero.device`) the pitch is a
   row: a large headline in two lines on the left, the lead, one row of buttons and the
   platforms on the right. Below it a full-width stage shows the shot whole, not cropped, so
-  a mockup's text reads. The pitch leaves out its icon when the nav already shows the logo.
+  a mockup's text reads. The stage never grows past the window below the nav: on a wide or
+  short screen the shot is held to the window's height and centred, and it is never shown
+  larger than its own pixels (render it at `--scale 2`). The pitch leaves out its icon when the nav already shows the logo.
 - **Split sections.** Features and details put the title on the left and the content on
   the right, instead of one column of copy across the panel; the details share the
   highlights' alignment.

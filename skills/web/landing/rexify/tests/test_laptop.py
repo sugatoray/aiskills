@@ -30,7 +30,8 @@ from test_scripts import (  # noqa: E402
 HAS_PLAYWRIGHT = has_playwright()
 
 # Real (small) images, so shots keep their shape in the layout.
-SIZES = {"img/hero.png": (320, 180), "img/wallpaper.png": (320, 160), "img/term.png": (260, 160),
+# The hero is full size (a 2x render of a 1600x900 mockup): the stage never enlarges a shot.
+SIZES = {"img/hero.png": (3200, 1800), "img/wallpaper.png": (320, 160), "img/term.png": (260, 160),
          "img/code.png": (400, 112)}
 
 
@@ -42,12 +43,25 @@ def laptop_copy(mobile_media=True):
     return copy
 
 
+def fast_png(path, w, h, rgb):
+    """A w x h PNG of one colour, quick enough for full-size shots."""
+    import struct
+    import zlib
+    row = b"\x00" + bytes(rgb) * w
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(row * h)) + chunk(b"IEND", b""))
+
+
 def write_images(out, copy):
     for src in example_images(copy):
         path = os.path.join(out, src)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         w, h = SIZES.get(src, (64, 64))
-        solid_png(path, w, h, (40, 44, 52))
+        fast_png(path, w, h, (40, 44, 52))
 
 
 def rect(sel):
@@ -126,6 +140,18 @@ class WideHeroLayoutTest(LaptopBase):
         self.assertGreaterEqual(r["shot"]["l"], r["stage"]["l"])
         self.assertLessEqual(r["shot"]["r"], r["stage"]["r"], "the shot is shown whole, not cropped")
 
+
+    def test_the_stage_fits_the_window_at_any_desktop_size(self):
+        self.built(mobile=False)
+        for w, h in [(1280, 800), (1440, 900), (2000, 1100), (2560, 1300), (1920, 900)]:
+            r = self.probe("return { stage: " + rect(".pane--stage") + ", shot: " + rect(".pane--stage .pane__shot")
+                           + ", nav: document.querySelector('.nav').getBoundingClientRect().height, vh: innerHeight };", w, h)
+            self.assertLessEqual(r["stage"]["h"], r["vh"] - r["nav"] + 1,
+                                 f"at {w}x{h} the stage is taller than the window below the nav")
+            self.assertGreaterEqual(r["shot"]["l"], r["stage"]["l"] - 1)
+            self.assertLessEqual(r["shot"]["r"], r["stage"]["r"] + 1)
+            self.assertLessEqual(r["shot"]["b"], r["stage"]["b"] + 1, f"at {w}x{h} the shot spills out of the stage")
+            self.assertGreater(r["shot"]["w"], 0.55 * r["stage"]["w"], f"at {w}x{h} the shot still leads the stage")
 
     def test_on_a_phone_the_wide_hero_shows_its_shot_whole(self):
         self.built(mobile=False)
