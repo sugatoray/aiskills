@@ -314,3 +314,8 @@ html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
 }
 .walkthrough__media { margin: 0; }
 .walkthrough__media img, .walkthrough__media video { display: block; width: 100%; height: auto; }
+
+/* light mode shows each shot's light version, where it has one */
+html body.panels--light .shot--dark { display: none; }
+html body.panels--light .shot--light { display: block; }
+.panels--light .callout:has(.shot--light) .callout__art { background: radial-gradient(80% 70% at 50% 40%, #ffffff, #e9eae7); }

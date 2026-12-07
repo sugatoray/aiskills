@@ -53,6 +53,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `review.js` checks 1280 too and fails a product shot (`data-shot`) whose text would read
   below 11 pixels, from its `text_px` and `design_width`; the lint flags a shot shown twice.
   The default persona's checklist adds both.
+- Light versions of product shots: `render.js --mode light`, light colours in the terminal,
+  code card, flow and macro mockups, and `light`/`light_video` on `hero.image`,
+  `walkthrough.media`, `callout.image` and `fullbleed.image`, swapped in by the page's light
+  mode. The lint checks the files and asks for `light_video` beside a video.
 - The wide hero's stage fits the window below the nav at any desktop size: the shot is held
   to the window's height, centred, and never enlarged past its own pixels.
 - `render.js --loop --start SECONDS` (or the page's `window.LOOP_START`) opens a loop at

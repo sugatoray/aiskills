@@ -86,6 +86,17 @@
   svg { position: absolute; inset: 0; width: 1600px; height: 900px; overflow: visible; pointer-events: none; }
   svg path { fill: none; stroke-width: 2.5; stroke-linecap: round; }
   .cap { position: absolute; font: 15px var(--mono); color: var(--faint); }
+
+  /* --mode light (render.js): the same shot in light colours, from these :root.light tokens */
+  :root.light { --bg: #eceef2; --node: #ffffff; --node-2: #f1f2f5; --line: rgba(15,20,30,.12);
+    --text: #141821; --muted: #59606d; --faint: #868c97; --ok: #18824c;
+    --c1: #1f6fc4; --c2: #5a52db; --c3: #1f78d1; --accent: #1f78d1; --accent-2: #5a52db; }
+  .light body { background: radial-gradient(60% 70% at 50% 55%, #ffffff, var(--bg) 75%); }
+  .light [data-part="package"] { color: var(--text); }
+  .light .folder .path { color: #3a33b0; }
+  .light .node { box-shadow: 0 30px 60px -30px rgba(15,20,30,.30), inset 0 1px 0 #fff; }
+  .light .target[data-state="registered"] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ok) 45%, transparent),
+    0 30px 60px -30px rgba(15,20,30,.30); }
 </style>
 </head>
 <body>

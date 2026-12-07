@@ -32,6 +32,11 @@ fictional example.
   `render.js --scale 2` makes them). `review.js` uses both to fail a shot whose text would
   read below 11 pixels at a laptop width: `{"src": "img/flow.png", "video": "video/flow.mp4",
   "text_px": 15, "design_width": 1600, "alt": "..."}`.
+- Light version: on a panels page with the dark/light switch, `hero.image`,
+  `walkthrough.media`, `callout.image` and `fullbleed.image` may carry `light` (a still of
+  the same shot in light colours, `render.js --mode light`) and, beside a `video`,
+  `light_video`; light mode shows them in place of the dark ones. The lint checks both
+  files and asks for `light_video` when a shot with a video has a `light` still.
 - Claim: `{"title", "body", "source"}` where `source` is a repo-relative file, with no
   line numbers. Claims live in `features.items`, `walkthrough.steps`, `showcase.items`,
   `grid.highlights` and `grid.items`.

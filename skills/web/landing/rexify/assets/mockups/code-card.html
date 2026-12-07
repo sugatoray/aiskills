@@ -25,6 +25,13 @@
          border-bottom: 1px solid var(--line); background: var(--panel-2); }
   pre { padding: 30px 34px; font: 21px/1.65 var(--font-mono); white-space: pre; }
   .k { color: #c7a6f2; } .s { color: var(--accent); } .c { color: #6b7269; } .n { color: #f2c66d; }
+
+  /* --mode light (render.js): the same shot in light colours, from these :root.light tokens */
+  :root.light { --bg: #e8eae6; --panel: #fbfbfa; --panel-2: #eff0ed; --line: rgba(20,24,20,.12);
+    --text: #1a1e1a; --muted: #5c635b; --accent: #1f7a4a; }
+  .light body { background: linear-gradient(160deg, #ffffff 0%, var(--bg) 55%); }
+  .light .card { box-shadow: 0 30px 80px rgba(20,24,20,.16); }
+  .light .k { color: #7a3fc4; } .light .c { color: #858b83; } .light .n { color: #9a6200; }
 </style>
 </head>
 <body>

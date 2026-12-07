@@ -203,6 +203,10 @@ def shot_context(img):
     width (design_width). Empty keys, so a missing one never falls through to an outer key."""
     img.setdefault("text_px", "")
     img.setdefault("design_width", "")
+    # a light version, swapped in by the page's light mode; its own keys, since "light"
+    # would also match the page-wide light flag when the shot has none
+    img["light_src"] = img.get("light") or ""
+    img["light_video_src"] = img.get("light_video") or ""
 
 
 def context(copy, depth=False, layout="stack", mode="dark", switch=True, mobile=True):
@@ -369,6 +373,8 @@ def lint(copy, out_dir, repo=None, mobile=True):
                 problems.append(f"intro.media[{i}]: a relay tile needs a step label (\"step\")")
     seen = {}
     for path, img in shots(copy):
+        if img.get("light") and img.get("video") and not img.get("light_video"):
+            problems.append(f"{path}: a light version of a video needs light_video too (or drop video)")
         for key in ("src", "video"):
             if img.get(key):
                 if img[key] in seen and seen[img[key]] != path:
@@ -376,7 +382,7 @@ def lint(copy, out_dir, repo=None, mobile=True):
                                     "show each shot once")
                 seen.setdefault(img[key], path)
     for path, img in images(copy):
-        for key in ("src", "poster", "video", "light"):
+        for key in ("src", "poster", "video", "light", "light_video"):
             src = img.get(key)
             if not src:
                 continue

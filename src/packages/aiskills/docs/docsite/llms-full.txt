@@ -1091,6 +1091,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `scripts/render.js`
 - `scripts/review.js`
 - `tests/test_laptop.py`
+- `tests/test_light.py`
 - `tests/test_options.py`
 - `tests/test_scripts.py`
 

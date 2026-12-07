@@ -34,6 +34,13 @@
   .cursor { display: inline-block; width: .6em; height: 1.15em; vertical-align: text-bottom;
             background: var(--text); }
   .cursor.off { visibility: hidden; }
+
+  /* --mode light (render.js): the same shot in light colours, from these :root.light tokens */
+  :root.light { --bg: #e8eae6; --panel: #fbfbfa; --panel-2: #eff0ed; --line: rgba(20,24,20,.12);
+    --text: #1a1e1a; --muted: #5c635b; --accent: #1f7a4a;
+    --shadow-window: 0 30px 80px rgba(20,24,20,.18), 0 6px 18px rgba(20,24,20,.08); }
+  .light body { background: radial-gradient(110% 90% at 70% 0%, #ffffff 0%, var(--bg) 62%); }
+  .light .dot { background: #cfd2cc; }
 </style>
 </head>
 <body>

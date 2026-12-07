@@ -69,6 +69,18 @@
   .row[data-state="done"] b { color: var(--muted); }
   .pane { border-left: 1px solid var(--line); padding-left: 40px; font: 26px/1.7 var(--font-mono); color: var(--muted); }
   .pane b { color: var(--text); font-weight: 600; }
+
+  /* --mode light (render.js): the same shot in light colours, from these :root.light tokens */
+  :root.light { --bg: #e6e8eb; --panel: #fbfbfa; --panel-2: #f0f1ef; --line: rgba(20,24,20,.12);
+    --text: #1a1e1a; --muted: #5c635b; --accent: #1f7a4a; --warn: #c56a12; }
+  .light body { background: radial-gradient(80% 90% at 50% 60%, #ffffff 0%, var(--bg) 70%); }
+  .light .soft { filter: blur(7px) brightness(1.02); }
+  .light .sheen { background: radial-gradient(45% 35% at 38% 55%, rgba(255,255,255,.5), transparent 70%); }
+  .light .dot { background: #cfd2cc; }
+  .light .row { box-shadow: 0 0 0 2px rgba(20,24,20,calc(.18 * var(--lit, 0))),
+    0 calc(40px * var(--lift, 0)) calc(80px * var(--lift, 0)) rgba(20,24,20,calc(.22 * var(--lift, 0))); }
+  .light .row i { background: #dfe2dd; }
+  .light .row[data-state="done"] i { background: color-mix(in srgb, var(--accent) 70%, #dfe2dd); }
 </style>
 </head>
 <body>

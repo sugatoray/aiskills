@@ -165,3 +165,6 @@ code, pre { font-family: var(--font-mono); }
   .relay li + li::before { display: none; }
   .relay__bar { width: 80px; }
 }
+
+/* a shot's light version (shots with "light"): hidden unless a panels page is in light mode */
+html body .shot--light { display: none; }  /* above any section's img/video display rule */

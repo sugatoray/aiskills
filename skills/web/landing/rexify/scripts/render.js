@@ -3,7 +3,7 @@
 //
 //   node render.js MOCKUP.html [MORE.html ...] [--out-dir DIR | --out FILE.png]
 //        [--width W --height H] [--scale S] [--renderer playwright|sandom] [--log FILE]
-//        [--cutout SELECTOR] [--at SECONDS]
+//        [--cutout SELECTOR] [--at SECONDS] [--mode dark|light]
 //   node render.js MOCKUP.html --loop --duration SECONDS [--fps 24] [--start SECONDS] [--out-dir DIR]
 //
 // Size: --width/--height, else the page's <meta name="rexify:size" content="WxH">, else 1600x1000.
@@ -23,6 +23,9 @@
 // Without it, the page's window.LOOP_START if it names one, else 0. A seamless loop can open
 // anywhere: a hero loop opens on its finished picture, so the poster and the first frame
 // agree and the stage is never empty when the page loads.
+// --mode light: put class="light" on <html> before rendering (a still, a cutout or a loop), for
+// a mockup's light colours (its :root.light tokens); render light versions beside the dark
+// ones for a page with a dark/light switch. Default dark: the mockup as written.
 // --at SECONDS: call window.setT(SECONDS) before a still, e.g. a terminal after it has typed.
 //
 // Every output prints one JSON line: {"file", "out", "renderer", "note"} (plus "cutout" when
@@ -84,6 +87,7 @@ function parseArgs(argv) {
     else if (a === "--cutout") opts.cutout = next();
     else if (a === "--at") opts.at = Number(next());
     else if (a === "--start") opts.start = Number(next());
+    else if (a === "--mode") opts.mode = next();
     else if (a === "-h" || a === "--help") opts.help = true;
     else if (a.startsWith("--")) throw new Error(`unknown option ${a}`);
     else opts.files.push(a);
@@ -93,6 +97,7 @@ function parseArgs(argv) {
   if (opts.out && opts.files.length > 1) throw new Error("--out takes one input; use --out-dir for several");
   if (opts.loop && !(opts.duration > 0)) throw new Error("--loop needs --duration SECONDS");
   if (opts.loop && (opts.cutout || opts.at !== undefined)) throw new Error("--cutout and --at make stills; leave out --loop");
+  if (opts.mode !== undefined && !["dark", "light"].includes(opts.mode)) throw new Error("--mode takes dark or light");
   if (opts.start !== undefined && !opts.loop) throw new Error("--start sets where a loop opens; use it with --loop");
   if (opts.start !== undefined && !(opts.start >= 0)) throw new Error("--start must be zero or more seconds");
   if (opts.at !== undefined && !(opts.at >= 0)) throw new Error("--at must be zero or more seconds");
@@ -126,9 +131,10 @@ function report(entry, opts) {
   if (opts.log) fs.appendFileSync(opts.log, line + "\n");
 }
 
-async function openPage(browser, file, width, height, scale) {
+async function openPage(browser, file, width, height, scale, mode) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
   await page.goto("file://" + path.resolve(file), { waitUntil: "load" });
+  if (mode === "light") await page.evaluate(() => document.documentElement.classList.add("light"));
   await page.evaluate(() => (document.fonts ? document.fonts.ready : null));
   return page;
 }
@@ -176,9 +182,9 @@ async function renderStill(browser, file, opts, choice) {
   const out = outputFor(file, opts, ".png");
   fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
   let { renderer, note } = choice;
-  if (renderer === "sandom" && (opts.cutout || opts.at !== undefined)) {
+  if (renderer === "sandom" && (opts.cutout || opts.at !== undefined || opts.mode === "light")) {
     renderer = "playwright";
-    note = "--cutout and --at need a browser; used Playwright";
+    note = "--cutout, --at and --mode light need a browser; used Playwright";
   }
   if (renderer === "sandom") {
     try {
@@ -189,7 +195,7 @@ async function renderStill(browser, file, opts, choice) {
     }
   }
   if (renderer === "playwright") {
-    const page = await openPage(await browser(), file, width, height, opts.scale);
+    const page = await openPage(await browser(), file, width, height, opts.scale, opts.mode);
     try {
       if (opts.at !== undefined) await setClock(page, file, opts.at);
       if (opts.cutout) {
@@ -212,7 +218,7 @@ async function renderLoop(browser, file, opts) {
   const out = outputFor(file, opts, ".mp4");
   const poster = out.replace(/\.mp4$/i, "") + ".poster.png";
   fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
-  const page = await openPage(await browser(), file, width, height, opts.scale);
+  const page = await openPage(await browser(), file, width, height, opts.scale, opts.mode);
   if (!(await page.evaluate(() => typeof window.setT === "function"))) {
     await page.close();
     throw new Error(`${file}: --loop needs window.setT(t) in the page (a pure function of t, in seconds)`);

@@ -95,6 +95,23 @@ node scripts/render.js landing/mockups/icon-tile.html --cutout .icon-tile --out 
 `icon-capsule.html` is the same glossy face seen straight on, for the nav and the cta
 (`--cutout .icon`).
 
+## Light versions
+
+A panels page has a dark/light switch, so give its product shots a light version too, or a
+visitor who picks light gets a white page around dark shots. `terminal.html`,
+`code-card.html`, `flow.html` and `macro.html` carry light colours (`:root.light` tokens);
+`render.js --mode light` turns them on for a still, a cutout or a loop. Render each shot
+twice and give the light files as `light` and `light_video` (`copy-format.md`):
+
+```sh
+node scripts/render.js landing/mockups/flow.html --loop --duration 12 --out landing/video/flow.mp4
+node scripts/render.js landing/mockups/flow.html --loop --duration 12 --mode light --out landing/video/flow-light.mp4
+node scripts/render.js landing/mockups/flow.html --at 9.1 --scale 2 --mode light --out landing/img/flow-light.png
+```
+
+A mockup of your own takes the same: put its colours in `:root` variables and override them
+in `:root.light`.
+
 ## Flow
 
 `flow.html` tells one command as a story, for the intro or any section whose point is

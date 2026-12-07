@@ -84,6 +84,9 @@ Keep this file as the entry point. Read the references when a step needs them.
    (`--cutout .icon-tile`); it suits the third hero pane of `--layout panels`. To show what
    one command does (saves, then registers), fill `flow.html` from the README and render it
    as a loop with a poster (`references/rendering.md`, Flow).
+   On a panels page (which has the dark/light switch), render each product shot again with
+   `--mode light` and give it as the shot's `light` (and `light_video`), so light mode shows
+   light shots (`references/rendering.md`, Light versions).
 6. **Build.** `python3 scripts/build_page.py landing/copy.json --out landing --repo REPO --strict`,
    adding `--depth` or `--layout panels` (with `--mode light` if asked) when asked for them
    (not `--depth` with panels).
