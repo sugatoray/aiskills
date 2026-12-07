@@ -3,40 +3,87 @@
   "tagline": "A diff tool for slides.",
   "nav": {
     "links": [
-      {"label": "Docs", "href": "https://sugatoray.github.io/pptxdiff/"},
-      {"label": "GitHub", "href": "https://github.com/sugatoray/pptxdiff"}
+      {
+        "label": "Docs",
+        "href": "https://sugatoray.github.io/pptxdiff/"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/sugatoray/pptxdiff"
+      }
     ],
-    "button": {"label": "Try it", "href": "#start"},
-    "logo": {"src": "img/icon.webp", "alt": ""}
+    "button": {
+      "label": "Try it",
+      "href": "#start"
+    },
+    "logo": {
+      "src": "img/icon.webp",
+      "alt": ""
+    }
   },
   "hero": {
     "headline": "A diff tool for slides.",
     "headline_dim": "Side by side.",
     "lead": "Compare two PowerPoint decks on your own machine, every slide rendered and diffed on text, formatting, images, tables and notes.",
-    "primary": {"label": "Try it", "href": "#start"},
-    "secondary": {"label": "Read the docs", "href": "https://sugatoray.github.io/pptxdiff/"},
-    "platforms": [{"label": "npm"}, {"label": "VS Code"}],
-    "backdrop": {"src": "img/wallpaper.webp", "alt": "", "light": "img/wallpaper-light.webp"},
+    "primary": {
+      "label": "Try it",
+      "href": "#start"
+    },
+    "secondary": {
+      "label": "Read the docs",
+      "href": "https://sugatoray.github.io/pptxdiff/"
+    },
+    "platforms": [
+      {
+        "label": "npm"
+      },
+      {
+        "label": "VS Code"
+      }
+    ],
+    "backdrop": {
+      "src": "img/wallpaper.webp",
+      "alt": "",
+      "light": "img/wallpaper-light.webp"
+    },
     "image": {
       "src": "img/slides.png",
       "video": "video/slides.mp4",
       "light": "img/slides-light.png",
       "light_video": "video/slides-light.mp4",
       "alt": "pptxdiff comparing two versions of a slide from its sample deck; rows of the differences list are picked in turn and each change is outlined on both slides",
-      "text_px": 13,
+      "text_px": 16,
       "design_width": 1180
     },
-    "icon": {"src": "img/icon.webp", "alt": "pptxdiff icon"}
+    "icon": {
+      "src": "img/icon.webp",
+      "alt": "pptxdiff icon"
+    }
   },
   "features": {
     "title": "See what changed.",
     "title_dim": "Down to the word.",
     "items": [
-      {"title": "Deep diffing", "body": "Text word by word, fonts, colour, position, images, charts, tables, transitions and speaker notes.", "source": "README.md"},
-      {"title": "Whole decks", "body": "Slides are matched by content, so added, deleted, moved and changed slides each get their own tag.", "source": "README.md"},
-      {"title": "Reviews", "body": "Approve or reject each slide or change, comment in threads, and keep a history of decisions.", "source": "README.md"}
+      {
+        "title": "Deep diffing",
+        "body": "Text word by word, fonts, colour, position, images, charts, tables, transitions and speaker notes.",
+        "source": "README.md"
+      },
+      {
+        "title": "Whole decks",
+        "body": "Slides are matched by content, so added, deleted, moved and changed slides each get their own tag.",
+        "source": "README.md"
+      },
+      {
+        "title": "Reviews",
+        "body": "Approve or reject each slide or change, comment in threads, and keep a history of decisions.",
+        "source": "README.md"
+      }
     ],
-    "link": {"label": "Every feature", "href": "https://sugatoray.github.io/pptxdiff/features/"}
+    "link": {
+      "label": "Every feature",
+      "href": "https://sugatoray.github.io/pptxdiff/features/"
+    }
   },
   "walkthrough": {
     "id": "start",
@@ -44,64 +91,144 @@
     "title_dim": "with the sample deck.",
     "lead": "npx pptxdiff starts a local server and opens the app in your browser. A sample deck is built in, so you can try every feature before you load your own.",
     "steps": [
-      {"title": "Run it, no install", "code": "npx pptxdiff", "source": "README.md"},
-      {"title": "Or install the command", "code": "npm install -g pptxdiff", "source": "package.json"},
-      {"title": "Or open the file", "code": "open src/pptxdiff/index.html", "source": "README.md"}
+      {
+        "title": "Run it, no install",
+        "code": "npx pptxdiff",
+        "source": "README.md"
+      },
+      {
+        "title": "Or install the command",
+        "code": "npm install -g pptxdiff",
+        "source": "package.json"
+      },
+      {
+        "title": "Or open the file",
+        "code": "open src/pptxdiff/index.html",
+        "source": "README.md"
+      }
     ],
     "links": [
-      {"label": "Docs", "href": "https://sugatoray.github.io/pptxdiff/getting-started/"},
-      {"label": "Changelog", "href": "https://github.com/sugatoray/pptxdiff/blob/master/CHANGELOG.md"}
+      {
+        "label": "Docs",
+        "href": "https://sugatoray.github.io/pptxdiff/getting-started/"
+      },
+      {
+        "label": "Changelog",
+        "href": "https://github.com/sugatoray/pptxdiff/blob/master/CHANGELOG.md"
+      }
     ],
     "media": {
       "src": "img/diffs.png",
       "light": "img/diffs-light.png",
       "alt": "The differences list for the sample's first slide: a font, a size, a colour and a line of text changed, each with approve, reject and keep buttons",
-      "text_px": 13,
+      "text_px": 16,
       "design_width": 680
     }
   },
   "callout": {
     "lead": "Nothing leaves your machine.",
     "body": "pptxdiff runs in your browser and works offline. React, the slide renderer and its fonts ship with it, so it needs no internet connection and uploads nothing.",
-    "link": {"label": "Read the README", "href": "https://github.com/sugatoray/pptxdiff#readme"},
-    "image": {"src": "img/code.png", "light": "img/code-light.png", "alt": "The getting-started commands from the pptxdiff README", "text_px": 18}
+    "link": {
+      "label": "Read the README",
+      "href": "https://github.com/sugatoray/pptxdiff#readme"
+    },
+    "image": {
+      "src": "img/code.png",
+      "light": "img/code-light.png",
+      "alt": "The getting-started commands from the pptxdiff README",
+      "text_px": 18
+    }
   },
   "fullbleed": {
     "image": {
       "src": "img/pairs.png",
+      "video": "video/pairs.mp4",
       "light": "img/pairs-light.png",
-      "alt": "Every slide pair of the sample decks with its status: changed, identical, moved and deleted",
-      "text_px": 13,
-      "design_width": 1440,
-      "focus": "88% 50%"
+      "light_video": "video/pairs-light.mp4",
+      "alt": "The real pptxdiff app at a low angle: its all-pairs view of the sample decks, where a reviewer approves the slide pairs one by one",
+      "text_px": 16,
+      "design_width": 1600,
+      "focus": "62% 50%"
     }
   },
   "grid": {
     "title": "The details.",
     "title_dim": "All in one file.",
     "highlights": [
-      {"title": "Batch mode", "body": "Compare many deck pairs at once, matched by upload order or file name.", "source": "README.md"},
-      {"title": "Three-way merge", "body": "Keep the before, the after or your own text for each change, then export a merged deck (beta).", "source": "README.md"}
+      {
+        "title": "Batch mode",
+        "body": "Compare many deck pairs at once, matched by upload order or file name.",
+        "source": "README.md"
+      },
+      {
+        "title": "Three-way merge",
+        "body": "Keep the before, the after or your own text for each change, then export a merged deck (beta).",
+        "source": "README.md"
+      }
     ],
     "items": [
-      {"title": "Exports", "body": "PDF, HTML, JSON, CSV and Markdown reports.", "source": "README.md"},
-      {"title": "Duplicates", "body": "Near-duplicate slides, in one deck or across both.", "source": "README.md"},
-      {"title": "Shortcuts", "body": "Press ? for the full list.", "source": "README.md"},
-      {"title": "Dark mode", "body": "Your review stays saved in the browser.", "source": "README.md"},
-      {"title": "Self-tests", "body": "Run its test suite in the browser.", "source": "README.md"},
-      {"title": "Apache-2.0", "body": "Use and change it freely.", "source": "package.json"}
+      {
+        "title": "Exports",
+        "body": "PDF, HTML, JSON, CSV and Markdown reports.",
+        "source": "README.md"
+      },
+      {
+        "title": "Duplicates",
+        "body": "Near-duplicate slides, in one deck or across both.",
+        "source": "README.md"
+      },
+      {
+        "title": "Shortcuts",
+        "body": "Press ? for the full list.",
+        "source": "README.md"
+      },
+      {
+        "title": "Dark mode",
+        "body": "Your review stays saved in the browser.",
+        "source": "README.md"
+      },
+      {
+        "title": "Self-tests",
+        "body": "Run its test suite in the browser.",
+        "source": "README.md"
+      },
+      {
+        "title": "Apache-2.0",
+        "body": "Use and change it freely.",
+        "source": "package.json"
+      }
     ]
   },
-  "cta": {"title": "Compare your next deck", "icon": {"src": "img/icon.webp", "alt": "pptxdiff icon"}},
+  "cta": {
+    "title": "Compare your next deck",
+    "icon": {
+      "src": "img/icon.webp",
+      "alt": "pptxdiff icon"
+    }
+  },
   "footer": {
     "maker": "Sugato Ray",
     "copyright": "© 2026 Sugato Ray",
     "links": [
-      {"label": "npm", "href": "https://www.npmjs.com/package/pptxdiff"},
-      {"label": "VS Code", "href": "https://marketplace.visualstudio.com/items?itemName=sugatoray.pptxdiff-vscode"},
-      {"label": "GitHub", "href": "https://github.com/sugatoray/pptxdiff"},
-      {"label": "Docs", "href": "https://sugatoray.github.io/pptxdiff/"}
+      {
+        "label": "npm",
+        "href": "https://www.npmjs.com/package/pptxdiff"
+      },
+      {
+        "label": "VS Code",
+        "href": "https://marketplace.visualstudio.com/items?itemName=sugatoray.pptxdiff-vscode"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/sugatoray/pptxdiff"
+      },
+      {
+        "label": "Docs",
+        "href": "https://sugatoray.github.io/pptxdiff/"
+      }
     ]
   },
-  "theme": {"accent": "#c9684a"}
+  "theme": {
+    "accent": "#c9684a"
+  }
 }

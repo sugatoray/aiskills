@@ -103,6 +103,30 @@ class SourcesTest(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(SRC, "icon.png")))
 
 
+class AngledShotTest(unittest.TestCase):
+    """The full-bleed panel: the real all-pairs view at a low angle, slides approved one by one."""
+
+    def test_copy_names_the_loop_and_its_light_version(self):
+        img = copy()["fullbleed"]["image"]
+        self.assertEqual(img["video"], "video/pairs.mp4")
+        self.assertEqual(img["light_video"], "video/pairs-light.mp4")
+        self.assertEqual(img["src"], "img/pairs.png")
+        self.assertIn("real", img["alt"])
+
+    def test_the_angle_mockup_takes_a_picture_and_is_built_with(self):
+        with open(os.path.join(SRC, "mockups", "angle.html"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("window.setShot", text)
+        self.assertIn(":root.light", text)
+        with open(BUILD, encoding="utf-8") as f:
+            self.assertIn('--angle "$L/mockups/angle.html"', f.read())
+
+    def test_capture_lists_the_loops(self):
+        r = run("node", CAPTURE, "--out-dir", ".", "--dry-run")
+        self.assertIn("video/pairs.mp4", r.stdout.split())
+        self.assertIn("video/pairs-light.mp4", r.stdout.split())
+
+
 class CaptureTest(unittest.TestCase):
     def test_dry_run_lists_the_app_shots(self):
         r = run("node", CAPTURE, "--out-dir", ".", "--dry-run")
@@ -136,7 +160,7 @@ class CopyBuildsTest(unittest.TestCase):
         for section in ("hero", "features", "walkthrough", "fullbleed", "callout", "grid", "cta"):
             self.assertIn(f'data-section="{section}"', page)
         self.assertNotIn("pane--aside", page, "built with --mobile=false")
-        self.assertIn('style="object-position: 88% 50%"', page, "the phone keeps the status tags")
+        self.assertIn('style="object-position: 62% 50%"', page, "the phone keeps the status tags")
 
     @unittest.skipUnless(HAS_REPO, "set PPTXDIFF_REPO to a checkout of sugatoray/pptxdiff")
     def test_every_source_is_in_the_pptxdiff_repo(self):

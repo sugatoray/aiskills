@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Photograph the real pptxdiff app, with its built-in sample deck, for the landing page.
 //
-//   node capture.js --repo PPTXDIFF_CHECKOUT --out-dir LANDING [--dry-run]
+//   node capture.js --repo PPTXDIFF_CHECKOUT --out-dir LANDING --angle ANGLE.html [--dry-run]
 //
 // The app is served from the checkout's src/pptxdiff/ through Playwright's request routing
 // (no port, no server; anything else on the network is refused), so these are the app's
@@ -12,8 +12,9 @@
 //   video/slides.mp4, video/slides-light.mp4    rows of the differences list clicked in turn,
 //                                               each highlighting its element on both slides
 //   img/diffs.png, img/diffs-light.png          the top of the differences list
-//   img/pairs.png, img/pairs-light.png          the all-pairs view, collapsed: every slide
-//                                               pair with its status, window-wide
+//   img/pairs.png, img/pairs-light.png          the all-pairs view at a low angle (ANGLE.html,
+//   video/pairs.mp4, video/pairs-light.mp4      the camera), slides approved one by one in the
+//                                               real app; the still is the loop's first frame
 //
 // Needs Node with Playwright and Chromium, and ffmpeg for the videos. --dry-run lists the
 // files and stops.
@@ -32,28 +33,32 @@ const FADE = 0.35;  // seconds between them
 // rows of the sample's first slide pair to click, top to bottom: title font, subtitle text,
 // body text, the removed draft note, the added note
 const ROWS = [0, 3, 4, 5, 8];
+const APPROVALS = 4;  // slide pairs approved in turn in the all-pairs loop, top to bottom
+const NARROW = 820;   // the all-pairs view's window width: narrower rows, the same text size
 
 function parseArgs(argv) {
-  const o = { repo: null, outDir: null, dry: false };
+  const o = { repo: null, outDir: null, angle: null, dry: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--repo") o.repo = argv[++i];
     else if (a === "--out-dir") o.outDir = argv[++i];
+    else if (a === "--angle") o.angle = argv[++i];
     else if (a === "--dry-run") o.dry = true;
     else throw new Error(`unknown option ${a}`);
   }
   if (!o.outDir) throw new Error("give --out-dir LANDING");
   if (!o.dry && !o.repo) throw new Error("give --repo, a checkout of github.com/sugatoray/pptxdiff");
+  if (!o.dry && !o.angle) throw new Error("give --angle, the angle mockup (src/mockups/angle.html)");
   return o;
 }
 
 const OUTPUTS = [];
 for (const sfx of ["", "-light"]) {
-  OUTPUTS.push(`img/slides${sfx}.png`, `video/slides${sfx}.mp4`, `img/diffs${sfx}.png`, `img/pairs${sfx}.png`);
+  OUTPUTS.push(`img/slides${sfx}.png`, `video/slides${sfx}.mp4`, `img/diffs${sfx}.png`, `img/pairs${sfx}.png`, `video/pairs${sfx}.mp4`);
 }
 
-async function open(browser, root) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: SCALE });
+async function open(browser, root, width = 1440) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: SCALE });
   await ctx.route(`${ORIGIN}/**`, (route) => {
     const rel = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/+/, "") || "index.html";
     const file = path.resolve(root, rel);
@@ -130,25 +135,59 @@ async function capture(page, land, sfx, work) {
   const bottom = rows[3].y + rows[3].height;
   await shot(page, path.join(land, `img/diffs${sfx}.png`), { x: list.x, y: list.y, width: 680, height: bottom - list.y });
 
-  // all pairs, collapsed: the filters and one line per slide pair with its status
+}
+
+// The all-pairs view, collapsed, in a narrower window: one still before any decision, then
+// one after each slide pair is approved, every one laid on the angle mockup's plane.
+async function angled(browser, root, angle, land, sfx, work) {
+  const page = await open(browser, root, NARROW);
+  if (!sfx) {
+    await page.getByRole("button", { name: /^Dark mode$/ }).click();
+    await page.waitForTimeout(1200);
+  }
   await page.getByRole("button", { name: /^All pairs/ }).click();
   await page.waitForTimeout(1200);
   await page.getByText(/^Collapse all$/).first().click();
   await page.waitForTimeout(800);
-  const pairs = await page.evaluate(() => {
-    // one line per slide pair, across the whole window: a full-bleed panel shows it whole
+  const clip = await page.evaluate(() => {
+    // from the filters to the bottom of the last slide pair's card
+    const show = [...document.querySelectorAll("body *")].find((x) => x.children.length === 0 && x.textContent.trim() === "Show:");
     const cards = [...document.querySelectorAll("body *")].filter((x) => x.children.length === 0 && /^Slide \d/.test(x.textContent.trim()))
       .map((x) => { while (x && getComputedStyle(x).borderTopWidth === "0px") x = x.parentElement; return x; }).filter(Boolean);
-    if (!cards.length) return null;
-    const top = Math.min(...cards.map((c) => c.getBoundingClientRect().top));
+    if (!show || cards.length < 6) return null;
+    const r = show.parentElement.getBoundingClientRect();
     const bottom = Math.max(...cards.map((c) => c.getBoundingClientRect().bottom));
-    return { x: 0, y: top + scrollY - 10, width: innerWidth, height: bottom - top + 20, n: cards.length };
+    return { x: r.x - 24, y: r.y + scrollY - 24, width: r.width + 48, height: bottom - r.y + 48 };
   });
-  if (!pairs || pairs.n < 6) throw new Error("could not find the all-pairs view; has the app changed?");
-  delete pairs.n;
-  await shot(page, path.join(land, `img/pairs${sfx}.png`), pairs);
-  await page.getByRole("button", { name: /^Single pair$/ }).click();
-  await page.waitForTimeout(800);
+  if (!clip) throw new Error("could not find the all-pairs view; has the app changed?");
+  const approve = page.locator("button", { hasText: /^✓ Approve$/ });
+  if ((await approve.count()) < APPROVALS) throw new Error("could not find the slide pairs' Approve buttons");
+  const flat = [];
+  for (let i = 0; i <= APPROVALS; i++) {
+    if (i) { await approve.nth(i - 1).click(); await page.waitForTimeout(500); }
+    flat.push(path.join(work, `pairs${sfx}-flat-${i}.png`));
+    await shot(page, flat[i], clip);
+  }
+  await page.context().close();
+
+  // the camera: each still on the plane, photographed whole
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 700 }, deviceScaleFactor: SCALE });
+  const cam = await ctx.newPage();
+  await cam.goto("file://" + path.resolve(angle));
+  if (sfx) await cam.evaluate(() => document.documentElement.classList.add("light"));
+  const frames = [];
+  for (const [i, f] of flat.entries()) {
+    await cam.evaluate((url) => window.setShot(url), "file://" + f);
+    await cam.waitForTimeout(200);
+    frames.push(path.join(work, `pairs${sfx}-${i}.png`));
+    await cam.screenshot({ path: frames[i] });
+  }
+  await ctx.close();
+  // the still is the loop's first frame, at the video's own size
+  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", frames[0], "-vf", "scale=1600:-2:flags=lanczos",
+    path.join(land, `img/pairs${sfx}.png`)]);
+  frames.push(frames[0]);
+  loop(frames, path.join(land, `video/pairs${sfx}.mp4`));
 }
 
 // Join stills into a loop that cross-fades from each to the next and ends on its first.
@@ -186,6 +225,9 @@ async function main(argv) {
     await page.getByRole("button", { name: /^Dark mode$/ }).click();
     await page.waitForTimeout(1200);
     await capture(page, land, "", work);              // the page's default is dark
+    await page.context().close();
+    await angled(browser, root, o.angle, land, "-light", work);
+    await angled(browser, root, o.angle, land, "", work);
   } finally {
     await browser.close();
     fs.rmSync(work, { recursive: true, force: true });

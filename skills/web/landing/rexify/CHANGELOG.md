@@ -126,7 +126,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   **Keep the project clean.** and **Never overwrite a round.**; a `--ref` option.
 - `assets/examples/pptxdiff-landing/`: the landing page for pptxdiff, a web app, with every
   product shot photographed from the real app (`src/capture.js`), made through the whole
-  workflow: doctor, facts, interview, pitch, build, review and one file.
+  workflow: doctor, facts, interview, pitch, build, review and one file. Its full-width
+  loop lays real stills of the app under an angled camera (`src/mockups/angle.html`).
 - `fullbleed.image.focus`: which part of a shot to keep where the full-bleed panel crops it.
 
 ### Fixed

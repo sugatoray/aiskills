@@ -55,7 +55,7 @@ R() { node "$SKILL/scripts/render.js" "$@" >/dev/null; }
 webp() { ffmpeg -loglevel error -y -i "$1" ${3:+-vf scale=$3:-1} -quality 80 "$2"; }
 
 # the app's own screens, and a loop of its differences list
-node "$HERE/capture.js" --repo "$REPO" --out-dir "$L" >/dev/null
+node "$HERE/capture.js" --repo "$REPO" --out-dir "$L" --angle "$L/mockups/angle.html" >/dev/null
 
 # backdrops, the code card and the icon
 R "$L/mockups/wallpaper.html" --width 1600 --height 1200 --out "$L/img/wallpaper.png"

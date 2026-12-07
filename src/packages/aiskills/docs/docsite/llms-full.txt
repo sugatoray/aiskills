@@ -1064,6 +1064,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `assets/examples/pptxdiff-landing/src/capture.js`
 - `assets/examples/pptxdiff-landing/src/copy.json`
 - `assets/examples/pptxdiff-landing/src/icon.png`
+- `assets/examples/pptxdiff-landing/src/mockups/angle.html`
 - `assets/examples/pptxdiff-landing/src/mockups/code.html`
 - `assets/examples/pptxdiff-landing/src/mockups/wallpaper-light.html`
 - `assets/examples/pptxdiff-landing/src/mockups/wallpaper.html`
