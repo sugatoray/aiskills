@@ -1046,6 +1046,17 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `SKILL.md`
 - `agents/claude-code.yaml`
 - `agents/openai.yaml`
+- `assets/example/aiskills-landing/README.md`
+- `assets/example/aiskills-landing/src/build.sh`
+- `assets/example/aiskills-landing/src/copy.json`
+- `assets/example/aiskills-landing/src/mockups/code.html`
+- `assets/example/aiskills-landing/src/mockups/flow.html`
+- `assets/example/aiskills-landing/src/mockups/icon.html`
+- `assets/example/aiskills-landing/src/mockups/macro.html`
+- `assets/example/aiskills-landing/src/mockups/terminal.html`
+- `assets/example/aiskills-landing/src/mockups/wallpaper-light.html`
+- `assets/example/aiskills-landing/src/mockups/wallpaper.html`
+- `assets/example/aiskills-landing/tests/test_aiskills_landing.py`
 - `assets/examples/copy.example.json`
 - `assets/mockups/code-card.html`
 - `assets/mockups/flow.html`
@@ -1090,10 +1101,12 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `scripts/persona.py`
 - `scripts/render.js`
 - `scripts/review.js`
+- `scripts/single_file.py`
 - `tests/test_laptop.py`
 - `tests/test_light.py`
 - `tests/test_options.py`
 - `tests/test_scripts.py`
+- `tests/test_single_file.py`
 
 See also: [All skills](README.md) · [README](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/README.md) · [CHANGELOG](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/CHANGELOG.md) · [Skill groups](../concepts/skill-groups.md)
 
@@ -4591,7 +4604,7 @@ Written when the package is built, and copied to the install folder.
     "scrolls-setup": "scrolls/scrolls-setup"
   },
   "extras": ["scrolls/README.md", "scrolls/.claude-plugin/plugin.json"],
-  "ignored": ["development/meta/", "development/repo-related/meta/", "development/review/meta/", "diagrams/meta/", "docs/meta/", "image-styles/meta/", "newsletters/meta/", "newsletters/newsletter-ai/", "personas/meta/", "productivity/meeting-agenda/meta/screenshots/", "productivity/meta/", "scrolls/meta/", "stata/meta/", "video-related/meta/", "web/landing/meta/", "web/meta/"]
+  "ignored": ["development/meta/", "development/repo-related/meta/", "development/review/meta/", "diagrams/meta/", "docs/meta/", "image-styles/meta/", "newsletters/meta/", "newsletters/newsletter-ai/", "personas/meta/", "productivity/meeting-agenda/meta/screenshots/", "productivity/meta/", "scrolls/meta/", "stata/meta/", "video-related/meta/", "web/landing/meta/", "web/landing/rexify/assets/example/aiskills-landing/aiskills-landing.html", "web/meta/"]
 }
 ```
 
@@ -4601,7 +4614,7 @@ Written when the package is built, and copied to the install folder.
 | `description` | string | A note for people reading the file. |
 | `skills` | object: skill name → string | Each skill's original folder, relative to the repo's `skills/`. Used for `--nested` and for groups. |
 | `extras` | string[] | Files outside any skill folder (READMEs and `plugin.json`), stored in the package under `.aiskills/nested/` at these paths. |
-| `ignored` | string[] | Paths a `.skillsignore` left out of the package. Folders end with `/`. In this version: every group's and subgroup's `meta/` folder, from `skills/.skillsignore`; `newsletters/newsletter-ai/`, from `skills/newsletters/.skillsignore`; and `productivity/meeting-agenda/meta/screenshots/`, from `skills/productivity/meeting-agenda/.skillsignore`. A `meta/` inside a skill folder ships. |
+| `ignored` | string[] | Paths a `.skillsignore` left out of the package. Folders end with `/`. In this version: every group's and subgroup's `meta/` folder, from `skills/.skillsignore`; `newsletters/newsletter-ai/`, from `skills/newsletters/.skillsignore`; `productivity/meeting-agenda/meta/screenshots/`, from `skills/productivity/meeting-agenda/.skillsignore`; and rexify's example page, `web/landing/rexify/assets/example/aiskills-landing/aiskills-landing.html`, from `skills/web/landing/rexify/.skillsignore`. A `meta/` inside a skill folder ships. |
 
 ## The package
 

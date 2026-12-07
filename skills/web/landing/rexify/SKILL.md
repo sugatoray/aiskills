@@ -101,7 +101,12 @@ Keep this file as the entry point. Read the references when a step needs them.
    more room). Look at the screenshots yourself against the
    review checklist and house checks in `landing/persona.md` (and
    `references/visual-language.md`), fix, and run it again.
-8. **Hand over.** Tell the user where the page is, which sections it has, which images
+8. **One file, if asked.** `python3 scripts/single_file.py landing/index.html --out landing.html --webp 80`
+   folds the page, its CSS, images and videos into one HTML file (data: URIs; `--webp`
+   re-encodes PNGs with Pillow). `assets/example/aiskills-landing/aiskills-landing.html` is
+   one: the aiskills page, built with `--layout panels --mobile=false` and light versions of
+   its shots, by `assets/example/aiskills-landing/src/build.sh`.
+9. **Hand over.** Tell the user where the page is, which sections it has, which images
    are mockups rather than real screenshots, and anything you could not check (for
    example, no browser available to render or review).
 
@@ -114,7 +119,8 @@ Keep this file as the entry point. Read the references when a step needs them.
 
 ## Files
 
-- `scripts/analyse_repo.py`, `scripts/build_page.py`, `scripts/persona.py`: stdlib Python.
+- `scripts/analyse_repo.py`, `scripts/build_page.py`, `scripts/persona.py`,
+  `scripts/single_file.py`: stdlib Python (`single_file.py --webp` needs Pillow).
 - `scripts/render.js`, `scripts/compare.js`, `scripts/review.js`: Node, Playwright.
 - `assets/template/`: page shell, section partials, `tokens.css`, `page.css`, and the
   optional 3D layer `depth.css` and `depth.js`, and the panel layout `panels.css`.
@@ -124,6 +130,10 @@ Keep this file as the entry point. Read the references when a step needs them.
   and a flow (`flow.html`: one command typed, bracketed, saved to a folder and registered
   with its targets, loopable).
 - `assets/examples/copy.example.json`: a complete, fictional example.
+- `assets/example/aiskills-landing/`: a real example. `aiskills-landing.html` is the
+  aiskills landing page as one file (left out of the npm package, `.skillsignore`); `src/`
+  holds what makes it (`copy.json`, the filled mockups and `build.sh`, which renders every
+  shot and loop, builds, lints and folds the page); `tests/` checks both.
 - `references/sections.md`, `references/copy-format.md`, `references/facts-schema.md`,
   `references/rendering.md`, `references/visual-language.md`, `references/depth.md`,
   `references/panels.md`, `references/art-direction.md` (the default persona).

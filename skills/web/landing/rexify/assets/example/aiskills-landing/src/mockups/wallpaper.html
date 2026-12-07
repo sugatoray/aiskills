@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- rexify mockup: an abstract wallpaper for a full-bleed band or a backdrop behind a
+     window. Pure CSS gradients, so it scales to any size. Change the data-fill colours
+     to suit the project's accent. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="2400x1200">
+<title>wallpaper mockup</title>
+<style>
+  :root {
+    --bg: #0a0d14; --panel: #1b1f1b; --panel-2: #232823; --line: rgba(236,240,232,.10);
+    --text: #eceee8; --muted: #9aa198; --accent: #5eb4ff; --accent-ink: #0b130d;
+    --font-sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --glass-fill: rgba(255,255,255,.06); --glass-line: rgba(255,255,255,.14);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: var(--bg); overflow: hidden; }
+  .field { position: absolute; inset: 0;
+    background:
+      radial-gradient(60% 80% at 15% 20%, rgba(31,95,174,.85) 0%, transparent 60%),
+      radial-gradient(50% 70% at 85% 30%, rgba(91,63,158,.7) 0%, transparent 60%),
+      radial-gradient(70% 60% at 55% 100%, rgba(29,127,143,.45) 0%, transparent 65%),
+      var(--bg); }
+  .grain { position: absolute; inset: 0; opacity: .12;
+    background-image: repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 6px); }
+  .horizon { position: absolute; left: 0; right: 0; top: 62%; height: 1px;
+             background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent); }
+</style>
+</head>
+<body>
+  <div class="field" data-fill="colours"></div><div class="grain"></div><div class="horizon"></div>
+</body>
+</html>

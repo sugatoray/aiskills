@@ -48,6 +48,17 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `SKILL.md`
 - `agents/claude-code.yaml`
 - `agents/openai.yaml`
+- `assets/example/aiskills-landing/README.md`
+- `assets/example/aiskills-landing/src/build.sh`
+- `assets/example/aiskills-landing/src/copy.json`
+- `assets/example/aiskills-landing/src/mockups/code.html`
+- `assets/example/aiskills-landing/src/mockups/flow.html`
+- `assets/example/aiskills-landing/src/mockups/icon.html`
+- `assets/example/aiskills-landing/src/mockups/macro.html`
+- `assets/example/aiskills-landing/src/mockups/terminal.html`
+- `assets/example/aiskills-landing/src/mockups/wallpaper-light.html`
+- `assets/example/aiskills-landing/src/mockups/wallpaper.html`
+- `assets/example/aiskills-landing/tests/test_aiskills_landing.py`
 - `assets/examples/copy.example.json`
 - `assets/mockups/code-card.html`
 - `assets/mockups/flow.html`
@@ -92,9 +103,11 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `scripts/persona.py`
 - `scripts/render.js`
 - `scripts/review.js`
+- `scripts/single_file.py`
 - `tests/test_laptop.py`
 - `tests/test_light.py`
 - `tests/test_options.py`
 - `tests/test_scripts.py`
+- `tests/test_single_file.py`
 
 See also: [All skills](README.md) · [README](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/README.md) · [CHANGELOG](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/CHANGELOG.md) · [Skill groups](../concepts/skill-groups.md)
