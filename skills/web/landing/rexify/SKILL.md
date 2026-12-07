@@ -93,7 +93,7 @@ Keep this file as the entry point. Read the references when a step needs them.
    (not `--depth` with panels).
    Fix every lint line (long headline, wordy block, missing source, missing image or alt),
    then build again.
-7. **Review.** `node scripts/review.js landing/index.html --out-dir landing/review`. It
+7. **Review.** `node scripts/review.js landing/index.html` (it writes to `landing/review/`, beside the page). It
    screenshots 1440, 1280, 1024 and 390 pixel widths and fails on broken images, missing alt
    text, sideways scroll or script errors, and at laptop widths on a product shot whose text
    would read below 11 pixels (give each shot its `text_px` and `design_width`,

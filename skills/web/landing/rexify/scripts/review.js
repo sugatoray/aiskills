@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Review a built landing page the way a visitor would see it.
 //
-//   node review.js landing/index.html [--out-dir review/] [--widths 1440,1280,1024,390]
+//   node review.js landing/index.html [--out-dir DIR] [--widths 1440,1280,1024,390]
+//
+// The screenshots and review.json go to --out-dir, else to review/ beside the page
+// (landing/review/ for landing/index.html), wherever it is run from.
 //
 // For each width: a full-page screenshot (review-<width>.png), and checks for images that
 // fail to load, images without alt text, content wider than the window (sideways
@@ -15,7 +18,7 @@ const fs = require("fs");
 const path = require("path");
 
 function parseArgs(argv) {
-  const opts = { outDir: "review", widths: [1440, 1280, 1024, 390], files: [] };
+  const opts = { outDir: null, widths: [1440, 1280, 1024, 390], files: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => {
@@ -30,6 +33,7 @@ function parseArgs(argv) {
   if (opts.files.length !== 1) throw new Error("give the page's index.html");
   if (!fs.existsSync(opts.files[0])) throw new Error(`no such file: ${opts.files[0]}`);
   if (!opts.widths.every((w) => w > 0)) throw new Error("--widths takes numbers, e.g. 1440,1024,390");
+  if (!opts.outDir) opts.outDir = path.join(path.dirname(path.resolve(opts.files[0])), "review");
   return opts;
 }
 

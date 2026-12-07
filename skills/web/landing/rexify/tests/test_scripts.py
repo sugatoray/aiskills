@@ -1283,6 +1283,19 @@ class ReviewTest(unittest.TestCase):
         for w in report["widths"]:
             self.assertTrue(os.path.exists(os.path.join(shots, w["screenshot"])))
 
+    def test_without_out_dir_it_writes_beside_the_page(self):
+        copy = example_copy()
+        for src in example_images(copy):
+            write_tree(self.out, {src: TINY_PNG})
+        self.b.build(copy, self.out)
+        elsewhere = os.path.join(self.dir.name, "elsewhere")
+        os.makedirs(elsewhere)
+        r = run("node", REVIEW, os.path.join(self.out, "index.html"), "--widths", "390", cwd=elsewhere)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(self.out, "review", "review.json")))
+        self.assertTrue(os.path.exists(os.path.join(self.out, "review", "review-390.png")))
+        self.assertEqual(os.listdir(elsewhere), [], "nothing is left where it was run")
+
     def test_depth_page_passes_without_script_errors(self):
         copy = example_copy()
         for src in example_images(copy):

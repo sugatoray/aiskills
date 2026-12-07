@@ -57,6 +57,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   code card, flow and macro mockups, and `light`/`light_video` on `hero.image`,
   `walkthrough.media`, `callout.image` and `fullbleed.image`, swapped in by the page's light
   mode. The lint checks the files and asks for `light_video` beside a video.
+- `review.js` writes to `review/` beside the page when `--out-dir` is not given, not to the
+  folder it is run from.
 - `scripts/single_file.py`: folds a built page into one HTML file (CSS inlined, images and
   videos as data: URIs, `--webp` for smaller PNGs), and
   `assets/example/aiskills-landing/`: the aiskills landing page made that way
