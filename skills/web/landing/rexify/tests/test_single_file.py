@@ -1,6 +1,6 @@
 """Tests for single_file.py, which folds a built landing page and everything it loads into one
 HTML file. The example page made with it has its own tests in
-assets/example/aiskills-landing/tests/.
+assets/examples/aiskills-landing/tests/.
 
 Run with the rest, from the repository root:
     python3 -m unittest discover -s skills/web/landing/rexify/tests -p 'test_*.py'
@@ -112,6 +112,21 @@ class SingleFileTest(unittest.TestCase):
                 os.path.join(self.root, "index.html"), "--out", self.out)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(os.path.exists(self.out))
+
+
+class ExamplesFolderTest(unittest.TestCase):
+    """Examples live in assets/examples/, as in the other skills; there is no assets/example/."""
+
+    def test_one_examples_folder(self):
+        assets = os.path.join(SKILL, "assets")
+        self.assertFalse(os.path.exists(os.path.join(assets, "example")))
+        self.assertTrue(os.path.isfile(os.path.join(assets, "examples", "aiskills-landing", "aiskills-landing.html")))
+        self.assertTrue(os.path.isfile(os.path.join(assets, "examples", "copy.example.json")))
+
+    def test_no_doc_names_the_old_folder(self):
+        for name in ("SKILL.md", "README.md", "CHANGELOG.md", ".skillsignore"):
+            with open(os.path.join(SKILL, name), encoding="utf-8") as f:
+                self.assertNotIn("assets/example/", f.read(), name)
 
 
 class SingleFileDocsTest(unittest.TestCase):

@@ -66,7 +66,7 @@ Written when the package is built, and copied to the install folder.
     "scrolls-setup": "scrolls/scrolls-setup"
   },
   "extras": ["scrolls/README.md", "scrolls/.claude-plugin/plugin.json"],
-  "ignored": ["development/meta/", "development/repo-related/meta/", "development/review/meta/", "diagrams/meta/", "docs/meta/", "image-styles/meta/", "newsletters/meta/", "newsletters/newsletter-ai/", "personas/meta/", "productivity/meeting-agenda/meta/screenshots/", "productivity/meta/", "scrolls/meta/", "stata/meta/", "video-related/meta/", "web/landing/meta/", "web/landing/rexify/assets/example/aiskills-landing/aiskills-landing.html", "web/meta/"]
+  "ignored": ["development/meta/", "development/repo-related/meta/", "development/review/meta/", "diagrams/meta/", "docs/meta/", "image-styles/meta/", "newsletters/meta/", "newsletters/newsletter-ai/", "personas/meta/", "productivity/meeting-agenda/meta/screenshots/", "productivity/meta/", "scrolls/meta/", "stata/meta/", "video-related/meta/", "web/landing/meta/", "web/landing/rexify/assets/examples/aiskills-landing/aiskills-landing.html", "web/meta/"]
 }
 ```
 
@@ -76,7 +76,7 @@ Written when the package is built, and copied to the install folder.
 | `description` | string | A note for people reading the file. |
 | `skills` | object: skill name → string | Each skill's original folder, relative to the repo's `skills/`. Used for `--nested` and for groups. |
 | `extras` | string[] | Files outside any skill folder (READMEs and `plugin.json`), stored in the package under `.aiskills/nested/` at these paths. |
-| `ignored` | string[] | Paths a `.skillsignore` left out of the package. Folders end with `/`. In this version: every group's and subgroup's `meta/` folder, from `skills/.skillsignore`; `newsletters/newsletter-ai/`, from `skills/newsletters/.skillsignore`; `productivity/meeting-agenda/meta/screenshots/`, from `skills/productivity/meeting-agenda/.skillsignore`; and rexify's example page, `web/landing/rexify/assets/example/aiskills-landing/aiskills-landing.html`, from `skills/web/landing/rexify/.skillsignore`. A `meta/` inside a skill folder ships. |
+| `ignored` | string[] | Paths a `.skillsignore` left out of the package. Folders end with `/`. In this version: every group's and subgroup's `meta/` folder, from `skills/.skillsignore`; `newsletters/newsletter-ai/`, from `skills/newsletters/.skillsignore`; `productivity/meeting-agenda/meta/screenshots/`, from `skills/productivity/meeting-agenda/.skillsignore`; and rexify's example page, `web/landing/rexify/assets/examples/aiskills-landing/aiskills-landing.html`, from `skills/web/landing/rexify/.skillsignore`. A `meta/` inside a skill folder ships. |
 
 ## The package
 

@@ -24,14 +24,14 @@ From the repository root (needs Python 3.11+, Pillow, Node with Playwright and C
 ffmpeg; takes a few minutes):
 
 ```sh
-skills/web/landing/rexify/assets/example/aiskills-landing/src/build.sh
-skills/web/landing/rexify/assets/example/aiskills-landing/src/build.sh --dry-run   # list what it makes
-skills/web/landing/rexify/assets/example/aiskills-landing/src/build.sh --work /tmp/aiskills-landing --keep
+skills/web/landing/rexify/assets/examples/aiskills-landing/src/build.sh
+skills/web/landing/rexify/assets/examples/aiskills-landing/src/build.sh --dry-run   # list what it makes
+skills/web/landing/rexify/assets/examples/aiskills-landing/src/build.sh --work /tmp/aiskills-landing --keep
 ```
 
 ## Test
 
 ```sh
-python3 -m unittest discover -s skills/web/landing/rexify/assets/example/aiskills-landing/tests
-REXIFY_EXAMPLE_BUILD=1 python3 -m unittest discover -s skills/web/landing/rexify/assets/example/aiskills-landing/tests  # with a full rebuild
+python3 -m unittest discover -s skills/web/landing/rexify/assets/examples/aiskills-landing/tests
+REXIFY_EXAMPLE_BUILD=1 python3 -m unittest discover -s skills/web/landing/rexify/assets/examples/aiskills-landing/tests  # with a full rebuild
 ```

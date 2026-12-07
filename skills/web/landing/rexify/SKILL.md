@@ -103,9 +103,9 @@ Keep this file as the entry point. Read the references when a step needs them.
    `references/visual-language.md`), fix, and run it again.
 8. **One file, if asked.** `python3 scripts/single_file.py landing/index.html --out landing.html --webp 80`
    folds the page, its CSS, images and videos into one HTML file (data: URIs; `--webp`
-   re-encodes PNGs with Pillow). `assets/example/aiskills-landing/aiskills-landing.html` is
+   re-encodes PNGs with Pillow). `assets/examples/aiskills-landing/aiskills-landing.html` is
    one: the aiskills page, built with `--layout panels --mobile=false` and light versions of
-   its shots, by `assets/example/aiskills-landing/src/build.sh`.
+   its shots, by `assets/examples/aiskills-landing/src/build.sh`.
 9. **Hand over.** Tell the user where the page is, which sections it has, which images
    are mockups rather than real screenshots, and anything you could not check (for
    example, no browser available to render or review).
@@ -130,7 +130,7 @@ Keep this file as the entry point. Read the references when a step needs them.
   and a flow (`flow.html`: one command typed, bracketed, saved to a folder and registered
   with its targets, loopable).
 - `assets/examples/copy.example.json`: a complete, fictional example.
-- `assets/example/aiskills-landing/`: a real example. `aiskills-landing.html` is the
+- `assets/examples/aiskills-landing/`: a real example. `aiskills-landing.html` is the
   aiskills landing page as one file (left out of the npm package, `.skillsignore`); `src/`
   holds what makes it (`copy.json`, the filled mockups and `build.sh`, which renders every
   shot and loop, builds, lints and folds the page); `tests/` checks both.

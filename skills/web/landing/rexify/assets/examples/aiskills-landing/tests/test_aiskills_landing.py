@@ -2,7 +2,7 @@
 aiskills-landing.html.
 
 Run from the repository root:
-    python3 -m unittest discover -s skills/web/landing/rexify/assets/example/aiskills-landing/tests
+    python3 -m unittest discover -s skills/web/landing/rexify/assets/examples/aiskills-landing/tests
 
 The full rebuild (render every shot and loop, build, fold into one file) takes minutes, so it
 runs only with REXIFY_EXAMPLE_BUILD=1.
@@ -132,7 +132,7 @@ class PageTest(unittest.TestCase):
 
     def test_it_is_left_out_of_the_npm_package(self):
         with open(os.path.join(SKILL, ".skillsignore"), encoding="utf-8") as f:
-            self.assertIn("/assets/example/aiskills-landing/aiskills-landing.html", f.read().split())
+            self.assertIn("/assets/examples/aiskills-landing/aiskills-landing.html", f.read().split())
 
 
 OPEN_JS = """

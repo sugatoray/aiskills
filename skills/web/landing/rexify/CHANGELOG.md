@@ -61,7 +61,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   folder it is run from.
 - `scripts/single_file.py`: folds a built page into one HTML file (CSS inlined, images and
   videos as data: URIs, `--webp` for smaller PNGs), and
-  `assets/example/aiskills-landing/`: the aiskills landing page made that way
+  `assets/examples/aiskills-landing/`: the aiskills landing page made that way
   (`aiskills-landing.html`, left out of the npm package), its sources and `build.sh` in
   `src/`, and its tests in `tests/`.
 - The hidden mode's videos load lazily: they keep their addresses in `data-src` and
