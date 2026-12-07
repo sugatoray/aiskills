@@ -64,7 +64,8 @@ webp "$L/img/wallpaper.png" "$L/img/wallpaper.webp" && rm -f -- "$L/img/wallpape
 webp "$L/img/wallpaper-light.png" "$L/img/wallpaper-light.webp" && rm -f -- "$L/img/wallpaper-light.png"
 R "$L/mockups/code.html" --cutout .card --scale 2 --out "$L/img/code.png"
 R "$L/mockups/code.html" --cutout .card --scale 2 --mode light --out "$L/img/code-light.png"
-webp "$HERE/icon.png" "$L/img/icon.webp" 256
+python3 "$HERE/cut_icon.py" "$HERE/icon.png" "$L/img/icon.png"   # no white corners
+webp "$L/img/icon.png" "$L/img/icon.webp" 256 && rm -f -- "$L/img/icon.png"
 
 python3 "$SKILL/scripts/build_page.py" "$L/copy.json" --out "$L" --answers "$L/answers.json" --repo "$REPO"
 python3 "$SKILL/scripts/single_file.py" "$L/index.html" --out "$OUT" --webp 80

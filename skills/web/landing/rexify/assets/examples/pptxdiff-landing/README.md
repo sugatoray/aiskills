@@ -28,6 +28,7 @@ switch. Those choices are the interview's answers, kept in `src/answers.json`.
 | `src/capture.js` | Opens the real app from a pptxdiff checkout and photographs the slide pair (with its loop), the differences list and the all-pairs view, in light and dark, and lays the all-pairs stills on the angled plane, one pass of its camera, for the full-width loop. |
 | `src/mockups/` | The two wallpapers, the code card with the README's getting-started commands, and `angle.html`, the low camera that the all-pairs stills are laid under, with the camera's pass: its moves, focus pulls and timing. |
 | `src/icon.png` | pptxdiff's own icon, from its `docs/assets/`. |
+| `src/cut_icon.py` | Cuts the icon out along the outside of its orange border, so it has no white corners on the dark panels; the source stays as pptxdiff has it. |
 | `src/build.sh` | Captures, renders, builds and lints the page against the pptxdiff repository, and folds it into `pptxdiff-landing.html`. |
 | `tests/` | Checks the sources and the page. |
 

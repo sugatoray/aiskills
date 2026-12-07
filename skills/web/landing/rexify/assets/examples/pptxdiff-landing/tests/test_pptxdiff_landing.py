@@ -104,6 +104,41 @@ class SourcesTest(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(SRC, "icon.png")))
 
 
+class IconCutTest(unittest.TestCase):
+    """The icon is cut out along the outside of its orange border: no white corners."""
+
+    @classmethod
+    def setUpClass(cls):
+        from PIL import Image
+        cls.d = tempfile.mkdtemp()
+        out = os.path.join(cls.d, "icon.png")
+        r = run(sys.executable, os.path.join(SRC, "cut_icon.py"), os.path.join(SRC, "icon.png"), out)
+        assert r.returncode == 0, r.stderr
+        cls.im = Image.open(out).convert("RGBA")
+        cls.src = Image.open(os.path.join(SRC, "icon.png")).convert("RGB")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.d, ignore_errors=True)
+
+    def test_outside_the_border_is_transparent(self):
+        w, h = self.im.size
+        for xy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (60, 60), (w - 60, h - 60), (w // 2, 2), (2, h // 2)):
+            self.assertEqual(self.im.getpixel(xy)[3], 0, xy)
+
+    def test_the_border_and_inside_are_kept(self):
+        w, h = self.im.size
+        self.assertEqual(self.im.getpixel((w // 2, h // 2)), self.src.getpixel((w // 2, h // 2)) + (255,))
+        # across the left edge at mid height: transparent, then the orange border, opaque
+        row = [self.im.getpixel((x, h // 2)) for x in range(0, w // 6)]
+        border = [p for p in row if p[3] == 255 and p[0] > 180 and p[1] < 120 and p[2] < 90]
+        self.assertGreater(len(border), 8)
+
+    def test_the_build_uses_the_cut_icon(self):
+        with open(BUILD, encoding="utf-8") as f:
+            self.assertIn("cut_icon.py", f.read())
+
+
 class AngledShotTest(unittest.TestCase):
     """The full-bleed panel: the real all-pairs view at a low angle, slides approved one by one."""
 
