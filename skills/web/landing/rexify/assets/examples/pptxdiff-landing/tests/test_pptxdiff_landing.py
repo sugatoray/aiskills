@@ -132,11 +132,18 @@ GLIDE_JS = """
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1600, height: 700 } });
   await p.goto('file://' + process.argv[1]);
-  const at = (t) => p.evaluate((t) => { window.setT(t); return getComputedStyle(document.getElementById('cam')).transform; }, t);
-  const L = await p.evaluate(() => window.LOOP_SECONDS);
   const locked = await p.evaluate(() => getComputedStyle(document.getElementById('cam')).transform);
-  const out = { L, locked, start: await at(0), first: await at(1), mid: await at(L - 1), end: await at(L), after: await at(L + 5) };
-  console.log(JSON.stringify(out)); await b.close(); })().catch(e => { console.error(e); process.exit(1); });
+  const T = await p.evaluate(() => window.LOOP_SECONDS), G = await p.evaluate(() => window.GLIDE_SECONDS);
+  const at = (t) => p.evaluate((t) => {
+    window.setT(t);
+    const cam = document.getElementById('cam'), veil = document.querySelector('.veil');
+    return { t, pose: getComputedStyle(cam).transform, shot: window.shotAt(t),
+             veil: Number(getComputedStyle(veil).opacity), focus: cam.style.getPropertyValue('--f') };
+  }, t);
+  const samples = [];
+  for (let i = 0; i <= 200; i++) samples.push(await at(T * i / 200));
+  console.log(JSON.stringify({ T, G, locked, samples, landing: [await at(T - G), await at(T - G + 1), await at(T - 1), await at(T - 1 / 30)] }));
+  await b.close(); })().catch(e => { console.error(e); process.exit(1); });
 """
 
 
@@ -150,25 +157,45 @@ def moved(a, b):
 
 @unittest.skipUnless(HAS_PLAYWRIGHT, "needs Node, Playwright and Chromium")
 class GlideTest(unittest.TestCase):
-    """The angle mockup's camera glides in on a curve and settles on the locked pose."""
+    """The angle mockup's clock: one pass of the camera, which opens and closes on the poster."""
 
     @classmethod
     def setUpClass(cls):
         r = run("node", "-e", GLIDE_JS, os.path.join(SRC, "mockups", "angle.html"))
         assert r.returncode == 0, r.stderr
         cls.s = json.loads(r.stdout)
+        cls.samples = cls.s["samples"][:-1]   # t in [0, T)
 
-    def test_it_is_a_slow_glide(self):
-        self.assertGreaterEqual(self.s["L"], 6)
+    def test_it_opens_on_the_settled_view_and_ends_where_it_begins(self):
+        first = self.samples[0]
+        self.assertLess(moved(first["pose"], self.s["locked"]), 1e-3)
+        self.assertEqual((first["shot"], first["veil"]), (0, 0))
+        last = self.s["landing"][-1]
+        self.assertLess(moved(last["pose"], first["pose"]), 0.5)
+        self.assertEqual((last["shot"], last["veil"]), (0, 0))
 
-    def test_it_ends_on_the_locked_pose_and_stays(self):
-        self.assertLess(moved(self.s["end"], self.s["locked"]), 1e-3)
-        self.assertLess(moved(self.s["after"], self.s["locked"]), 1e-3)
+    def test_the_glide_in_is_slow_and_slows_into_the_landing(self):
+        self.assertGreaterEqual(self.s["G"], 6)
+        start, second, before, end = self.s["landing"]
+        self.assertGreater(moved(start["pose"], second["pose"]), 5 * moved(before["pose"], end["pose"]))
 
-    def test_it_starts_away_and_slows_down(self):
-        self.assertGreater(moved(self.s["start"], self.s["end"]), 50)
-        # more ground covered in the first second than in the last one
-        self.assertGreater(moved(self.s["start"], self.s["first"]), 5 * moved(self.s["mid"], self.s["end"]))
+    def test_the_pairs_are_approved_in_turn_and_the_reset_is_hidden(self):
+        shots = [x["shot"] for x in self.samples]
+        top = shots.index(4)
+        self.assertEqual(shots[:top + 1], sorted(shots[:top + 1]))
+        self.assertEqual(sorted(set(shots)), [0, 1, 2, 3, 4])
+        # the shots go back to none approved only behind the veil
+        for a, b in zip(self.samples, self.samples[1:]):
+            if b["shot"] < a["shot"]:
+                self.assertGreater(min(a["veil"], b["veil"]), 0.99)
+
+    def test_the_camera_never_stops_while_the_pairs_are_approved(self):
+        work = [x for x in self.samples if x["veil"] == 0 and x["t"] < self.s["T"] - self.s["G"]]
+        for a, b in zip(work, work[1:]):
+            self.assertGreater(moved(a["pose"], b["pose"]), 0, f"still between {a['t']:.2f}s and {b['t']:.2f}s")
+
+    def test_the_focus_moves_to_each_pair(self):
+        self.assertGreaterEqual(len({x["focus"] for x in self.samples if x["veil"] == 0}), 4)
 
 
 class CaptureTest(unittest.TestCase):
@@ -244,8 +271,8 @@ class PageTest(unittest.TestCase):
             with open(mp4, "wb") as f:
                 f.write(base64.b64decode(data))
             r = run("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4)
-        # the glide (over 6 s), then the first still and four approvals (1.7 s each)
-        self.assertGreater(float(r.stdout), 6 + 5 * 1.7)
+        # the approvals, the camera leaving, and the glide back in (over 6 s)
+        self.assertGreater(float(r.stdout), 12)
 
     def test_it_is_left_out_of_the_npm_package(self):
         with open(os.path.join(SKILL, ".skillsignore"), encoding="utf-8") as f:

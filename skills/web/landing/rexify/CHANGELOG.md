@@ -127,8 +127,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `assets/examples/pptxdiff-landing/`: the landing page for pptxdiff, a web app, with every
   product shot photographed from the real app (`src/capture.js`), made through the whole
   workflow: doctor, facts, interview, pitch, build, review and one file. Its full-width
-  loop lays real stills of the app under an angled camera (`src/mockups/angle.html`) that
-  glides in on a curved path and settles before the slide pairs are approved.
+  loop lays real stills of the app under an angled camera (`src/mockups/angle.html`), cut as
+  one pass that opens and closes on its poster: the camera follows the approvals with focus
+  pulls, leaves north-east, and glides back in from the south-west on a curved path.
 - `fullbleed.image.focus`: which part of a shot to keep where the full-bleed panel crops it.
 
 ### Fixed
