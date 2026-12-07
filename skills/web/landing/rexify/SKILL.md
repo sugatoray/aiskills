@@ -21,7 +21,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 
 ## Options
 
-`/rexify [PATH-TO-REPO] [--out landing/] [--sections ...] [--renderer playwright|sandom] [--loops] [--depth] [--layout stack|panels] [--mode dark|light] [--no-switch] [--mobile=false] [--persona NAME|FILE|ROLE]`
+`/rexify [PATH-TO-REPO] [--out landing/] [--sections ...] [--renderer playwright|sandom] [--loops] [--depth] [--layout stack|panels] [--mode dark|light] [--no-switch] [--mobile=false] [--persona NAME|FILE|ROLE] [--ref URL ...]`
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -35,6 +35,7 @@ Keep this file as the entry point. Read the references when a step needs them.
 | `--mode` | `dark` | `light` gives the panels a white page and light copy panels (the product panels stay dark). Needs `--layout panels`. |
 | `--no-switch` | off | Leaves out the dark/light switch a panels page puts in its nav. |
 | `--mobile` | `true` | `--mobile=false` leaves out the device demo (`hero.device`): no phone pane, so the panels hero has two panes, a pitch and a stage. Use it when the project has nothing to show on a phone. |
+| `--ref` | none | A page the user likes, looked at for its feel only (`scripts/reference.js`); repeatable. Its words, logos, pictures and layout are never used. |
 | `--persona` | `references/art-direction.md` | Who designs the page. The default is a design lead who makes the product the hero. A Markdown file (`--persona=my-brief.md`) replaces it; any other text is read as a role (`--persona="editorial magazine art director"`) and becomes a brief for that role. The facts, copy rules and house checks hold whoever it is. |
 
 ## Rules that always hold
@@ -48,40 +49,67 @@ Keep this file as the entry point. Read the references when a step needs them.
 - **Self-contained output.** System fonts, local images, no CDNs, no trackers.
 - **Ask before you pitch it as done.** Show the user the pitch (name, headline, lead,
   three features) before building the full page, and their answer decides the copy.
+- **Plain words.** Speak to the user in their words, not the skill's: "the still picture
+  shown before the video plays", not "poster". The glossary is in `references/guiding.md`.
+  Stop at the three checkpoints there and show pictures, not file names.
+- **Keep the project clean.** Everything goes under `landing/` (or `--out`): renders land
+  beside their mockups, the review in `landing/review/`, reference pictures in
+  `landing/reference/`. Nothing is written where a command is run, and nothing into this
+  skill's folder.
+- **Never overwrite a round.** Each version the user has seen is kept with
+  `versions.py snapshot`, with a note of what changed and why, so any two can be compared.
 
 ## Workflow
 
-0. **Load the persona.** Run `scripts/persona.py --out landing/persona.md` (with
+Guide the user through it: `references/guiding.md` says what to show at each checkpoint
+and which plain words to use.
+
+0. **Check the tools.** `python3 scripts/doctor.py` (with `--ref URL` for each reference
+   page the user named) says what is installed, what each tool is for, what is skipped
+   without it and how to get it. Tell the user what is missing and what that costs them
+   before any other work. `--strict` exits 1 if anything optional is missing too.
+1. **Load the persona.** Run `scripts/persona.py --out landing/persona.md` (with
    `--persona` if given) and read the brief: by default `references/art-direction.md`. Design
    every later step as that persona. For a role, write its review checklist into the brief
    before designing.
-1. **Read the repo.** Run `scripts/analyse_repo.py REPO --out landing/facts.json`.
+2. **Read the repo.** Run `scripts/analyse_repo.py REPO --out landing/facts.json`.
    It collects name, description, licence, install commands, CLI commands, code
    examples, platforms (from CI), languages and existing screenshots, each with its
-   source file. Read the README yourself too; the script finds facts, you find the story.
+   source file, and what they mean for the page: other names for the same command
+   (`aliases`), whether anything runs on a phone (`mobile`) and whether there is a UI to
+   show (`ui`). Read the README yourself too; the script finds facts, you find the story.
    Schema: `references/facts-schema.md`.
-1b. **Ask before you design.** `python3 scripts/interview.py start landing/facts.json --out landing/answers.json`,
+3. **Ask before you design.** `python3 scripts/interview.py start landing/facts.json --out landing/answers.json`,
    then `interview.py ask landing/answers.json` lists the questions only the owner can
-   answer (who the page is for, dark or light, a switch, the layout, a phone picture,
-   reference pages, moving pictures, one file), each with a suggestion read from the facts
-   and the reason. Ask them in those plain words, together with the pitch, and record the
-   answers: `interview.py answer landing/answers.json mode=dark mobile=no` (or
+   answer (which name to show for the command, who the page is for, dark or light, a
+   switch, the layout, a phone picture, reference pages, moving pictures, one file), each
+   with a suggestion read from the facts and the reason. Ask them in those plain words,
+   together with the pitch, and record the answers:
+   `interview.py answer landing/answers.json mode=dark mobile=no` (or
    `interview.py accept` to take every suggestion the user agrees to). Never pick for
    them silently: the build names any question still open.
-2. **Pitch.** From the facts, write the name, a headline, a one-sentence lead and the
-   three strongest features. Send it to the user and wait for their word.
-3. **Pick sections.** Start from the order in `references/sections.md`: nav, hero, cta
+4. **Pitch.** (Checkpoint 1.) From the facts, write the name, a headline, a one-sentence
+   lead and the three strongest features. Send it to the user with the questions and wait
+   for their word.
+5. **Look at reference pages, if any.** For each page the user likes,
+   `node scripts/reference.js URL --out-dir landing/reference` saves pictures of its first
+   screen and the whole page and a `NOTES.md` to fill in: what to borrow (pacing, contrast,
+   scale, how pictures lead) and what never to take (its words, logos, pictures, layout).
+   It keeps no copy of the page's text. A page this machine cannot reach exits 1 and says
+   which host to allow.
+6. **Pick sections.** Start from the order in `references/sections.md`: nav, hero, cta
    and footer always appear; add the rest only when the facts can fill them.
-4. **Write `copy.json`.** Follow `references/copy-format.md`, using
+7. **Write `copy.json`.** Follow `references/copy-format.md`, using
    `assets/examples/copy.example.json` as the pattern. Set `theme.accent` from the
-   project's own colour if it has one.
-4b. **Record every step.** `export REXIFY_RECORD=landing/build.sh` before rendering:
+   project's own colour if it has one. Show every command by the name the user chose;
+   the lint flags a line that types another of its names.
+8. **Record every step.** `export REXIFY_RECORD=landing/build.sh` before rendering:
    `render.js`, `build_page.py` and `single_file.py` then each write the command they ran
    into `landing/build.sh` (or pass `--record landing/build.sh` to each). A step run again
    replaces its line, renders stay before the build, and paths inside `landing/` are
    relative, so `bash landing/build.sh` makes the same page again, from anywhere. Hand it
    over with the page; never rebuild from memory.
-5. **Make the images.** Copy the mockups you need from `assets/mockups/` into
+9. **Make the images.** (Checkpoint 2.) Copy the mockups you need from `assets/mockups/` into
    `landing/mockups/`, fill every `data-fill` element with this project's content, and
    render them: `node scripts/render.js landing/mockups/*.html --out-dir landing/img --scale 2`.
    When the product has a real UI, build an HTML twin of it and check it against a real
@@ -102,13 +130,15 @@ Keep this file as the entry point. Read the references when a step needs them.
    `--mode light` and give it as the shot's `light` (and `light_video`), so light mode shows
    light shots (`references/rendering.md`, Light versions). The hidden mode's videos
    load only when the switch shows them.
-6. **Build.** `python3 scripts/build_page.py landing/copy.json --out landing --answers landing/answers.json --repo REPO --strict`
+   Show the user every picture on one sheet before you build:
+   `python3 scripts/versions.py sheet landing/img/*.png --out landing/review/sheet.png`.
+10. **Build.** `python3 scripts/build_page.py landing/copy.json --out landing --answers landing/answers.json --repo REPO --strict`
    (the answers choose the layout, mode, switch and phone; a flag given here wins),
    adding `--depth` or `--layout panels` (with `--mode light` if asked) when asked for them
    (not `--depth` with panels).
    Fix every lint line (long headline, wordy block, missing source, missing image or alt),
    then build again.
-7. **Review.** `node scripts/review.js landing/index.html` (it writes to `landing/review/`, beside the page). It
+11. **Review.** (Checkpoint 3.) `node scripts/review.js landing/index.html` (it writes to `landing/review/`, beside the page). It
    screenshots 1440, 1280, 1024 and 390 pixel widths and fails on broken images, missing alt
    text, sideways scroll or script errors, and at laptop widths on a product shot whose text
    would read below 11 pixels (give each shot its `text_px` and `design_width`,
@@ -123,27 +153,40 @@ Keep this file as the entry point. Read the references when a step needs them.
    screenshots yourself against the
    review checklist and house checks in `landing/persona.md` (and
    `references/visual-language.md`), fix, and run it again.
-8. **One file, if asked.** `python3 scripts/single_file.py landing/index.html --out landing.html --webp 80`
+   Send the user `landing/review/screen-1440x900.png` (and, with a switch, both modes),
+   then keep the round: `python3 scripts/versions.py snapshot landing --note "first build"`.
+   After each change they ask for, snapshot again and show the two side by side with
+   `python3 scripts/versions.py compare landing v1 v2` (`versions.py list` names them).
+12. **One file, if asked.** `python3 scripts/single_file.py landing/index.html --out landing/one-file.html --webp 80`
    folds the page, its CSS, images and videos into one HTML file (data: URIs; `--webp`
    re-encodes PNGs with Pillow). `assets/examples/aiskills-landing/aiskills-landing.html` is
    one: the aiskills page, built with `--layout panels --mobile=false` and light versions of
    its shots, by `assets/examples/aiskills-landing/src/build.sh`.
-9. **Hand over.** Tell the user where the page is, which sections it has, which images
+13. **Hand over.** Tell the user where the page is and that `bash landing/build.sh` makes it again, which sections it has, which images
    are mockups rather than real screenshots, and anything you could not check (for
    example, no browser available to render or review).
 
 ## When tools are missing
 
+- Run `python3 scripts/doctor.py` first: it names each missing tool, what is skipped
+  without it and how to get it, so this is found before the work, not half way through.
 - No Chromium for Playwright: write the mockups and the page anyway, say the images and
   review were not rendered, and give the exact commands to run on a machine that has it.
-- No ffmpeg: skip loops; stills are enough.
+- No ffmpeg: skip loops; stills are enough. The review also skips its motion checks.
+- No Pillow: `single_file.py --webp` keeps the PNGs, and `versions.py compare` and
+  `versions.py sheet` can't make their pictures; compare the review screenshots by eye.
+- A reference page this machine can't reach: `reference.js` and `doctor.py --ref` name the
+  host to allow; until then, ask the user to describe what they like about it.
 - Sandom asked for without a GPU: `render.js` falls back to Playwright and logs why.
 
 ## Files
 
 - `scripts/analyse_repo.py`, `scripts/build_page.py`, `scripts/persona.py`,
-  `scripts/single_file.py`: stdlib Python (`single_file.py --webp` needs Pillow).
-- `scripts/render.js`, `scripts/compare.js`, `scripts/review.js`: Node, Playwright.
+  `scripts/interview.py`, `scripts/record.py`, `scripts/doctor.py`, `scripts/single_file.py`,
+  `scripts/versions.py`: stdlib Python (`single_file.py --webp` and `versions.py compare`
+  and `sheet` need Pillow).
+- `scripts/render.js`, `scripts/compare.js`, `scripts/review.js`, `scripts/reference.js`:
+  Node, Playwright.
 - `assets/template/`: page shell, section partials, `tokens.css`, `page.css`, and the
   optional 3D layer `depth.css` and `depth.js`, and the panel layout `panels.css`.
 - `assets/mockups/`: window, terminal, phone, code card, glass cards, a glossy icon capsule,
@@ -158,4 +201,5 @@ Keep this file as the entry point. Read the references when a step needs them.
   shot and loop, builds, lints and folds the page); `tests/` checks both.
 - `references/sections.md`, `references/copy-format.md`, `references/facts-schema.md`,
   `references/rendering.md`, `references/visual-language.md`, `references/depth.md`,
-  `references/panels.md`, `references/art-direction.md` (the default persona).
+  `references/panels.md`, `references/art-direction.md` (the default persona),
+  `references/guiding.md` (the checkpoints and the plain words).

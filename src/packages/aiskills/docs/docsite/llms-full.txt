@@ -1091,6 +1091,7 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `references/copy-format.md`
 - `references/depth.md`
 - `references/facts-schema.md`
+- `references/guiding.md`
 - `references/panels.md`
 - `references/rendering.md`
 - `references/sections.md`
@@ -1098,20 +1099,26 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `scripts/analyse_repo.py`
 - `scripts/build_page.py`
 - `scripts/compare.js`
+- `scripts/doctor.py`
 - `scripts/interview.py`
 - `scripts/persona.py`
 - `scripts/record.py`
+- `scripts/reference.js`
 - `scripts/render.js`
 - `scripts/review.js`
 - `scripts/single_file.py`
+- `scripts/versions.py`
+- `tests/test_guiding.py`
 - `tests/test_interview.py`
 - `tests/test_laptop.py`
 - `tests/test_light.py`
+- `tests/test_meaning.py`
 - `tests/test_options.py`
 - `tests/test_record.py`
 - `tests/test_review_sees.py`
 - `tests/test_scripts.py`
 - `tests/test_single_file.py`
+- `tests/test_versions.py`
 
 See also: [All skills](README.md) · [README](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/README.md) · [CHANGELOG](https://github.com/sugatoray/aiskills/blob/master/skills/web/landing/rexify/CHANGELOG.md) · [Skill groups](../concepts/skill-groups.md)
 

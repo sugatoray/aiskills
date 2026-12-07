@@ -30,16 +30,28 @@ def mobile_evidence(facts):
     """The facts that say the project runs on a phone, if any."""
     found = [p for p in values(facts, "platforms") if p.lower() in MOBILE_PLATFORMS]
     found += [lang for lang in values(facts, "languages") if lang.lower() in MOBILE_LANGUAGES]
-    shows = facts.get("shows") or {}
-    if isinstance(shows, dict) and shows.get("mobile"):
-        found.append(str(shows["mobile"]))
+    found += values(facts, "mobile")
     return found
+
+
+def alias_group(facts):
+    """The first group of names that run the same command, if any."""
+    for a in facts.get("aliases") or []:
+        v = a.get("value") if isinstance(a, dict) else None
+        if isinstance(v, dict) and len(v.get("names") or []) > 1:
+            return v
+    return None
 
 
 def questions(facts):
     name = (values(facts, "name") or ["the project"])[0]
     mobile = mobile_evidence(facts)
-    return [
+    group = alias_group(facts)
+    command = [] if not group else [
+        {"key": "command", "question": "Which name of the command should the page show after install?",
+         "options": list(group["names"]), "suggestion": group["short"],
+         "why": f"{' and '.join(group['names'])} run the same command; people type the shortest."}]
+    return command + [
         {"key": "audience", "question": "Who is the page for, and what should they do after reading it?",
          "options": None, "suggestion": None,
          "why": "Only you know who you want to reach; the headline and the first button follow from it."},
@@ -146,6 +158,15 @@ def build_options(path):
     opts = {"layout": picked.get("layout") or "stack", "mode": picked.get("mode") or "dark",
             "switch": picked.get("switch") != "no", "mobile": picked.get("mobile") != "no"}
     return opts, [k for k in open_ if k in ("layout", "mode", "switch", "mobile")]
+
+
+def command_choice(path):
+    """{use, names} when the command has several names, for the lint; else None."""
+    doc = load_doc(path)
+    for q in doc["questions"]:
+        if q["key"] == "command":
+            return {"use": q.get("answer") or q.get("suggestion"), "names": q["options"]}
+    return None
 
 
 def flags(path):

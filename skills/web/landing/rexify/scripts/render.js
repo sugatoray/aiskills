@@ -6,6 +6,8 @@
 //        [--cutout SELECTOR] [--at SECONDS] [--mode dark|light]
 //   node render.js MOCKUP.html --loop --duration SECONDS [--fps 24] [--start SECONDS] [--out-dir DIR]
 //
+// With no --out or --out-dir, each output lands beside its mockup, never where this was run.
+//
 // Size: --width/--height, else the page's <meta name="rexify:size" content="WxH">, else 1600x1000.
 // --scale 2 gives a 2x image (default 1).
 //
@@ -125,7 +127,7 @@ function targetSize(file, opts) {
 function outputFor(file, opts, ext) {
   if (opts.out) return opts.out;
   const base = path.basename(file).replace(/\.html?$/i, "");
-  return path.join(opts.outDir || ".", base + ext);
+  return path.join(opts.outDir || path.dirname(file), base + ext);
 }
 
 function report(entry, opts) {

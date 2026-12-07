@@ -35,6 +35,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import interview  # noqa: E402
 import record  # noqa: E402
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -343,8 +344,28 @@ def words(text):
     return len(re.findall(r"\S+", text))
 
 
-def lint(copy, out_dir, repo=None, mobile=True):
+def command_lines(node, path=""):
+    """(where, line) for every line of every string in the copy."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            yield from command_lines(v, f"{path}.{k}" if path else k)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from command_lines(v, f"{path}[{i}]")
+    elif isinstance(node, str):
+        for line in node.splitlines():
+            yield path, line
+
+
+def lint(copy, out_dir, repo=None, mobile=True, command=None):
     problems = []
+    if command and command.get("use"):
+        others = [n for n in command.get("names") or [] if n != command["use"]]
+        for where, line in command_lines(copy):
+            typed = line.strip().removeprefix("$ ").split()
+            if typed and typed[0] in others:
+                problems.append(f"{where}: '{line.strip()}' types {typed[0]}; the page shows the command "
+                                f"as {command['use']}")
     if not mobile and (copy.get("hero") or {}).get("device"):
         copy = copymod.deepcopy(copy)
         copy["hero"].pop("device")
@@ -437,7 +458,6 @@ def main(argv=None):
     args = p.parse_args(argv)
     chosen = {"layout": "stack", "mode": "dark", "switch": True, "mobile": True}
     if args.answers:
-        import interview
         from_answers, still_open = interview.build_options(args.answers)
         chosen.update(from_answers)
         if still_open:
@@ -462,7 +482,8 @@ def main(argv=None):
     if rec:
         record.record(rec, "python3", "build_page.py", record.strip(argv)[0],
                       [os.path.join(args.out, "index.html")])
-    problems = lint(copy, args.out, args.repo, mobile=args.mobile)
+    command = interview.command_choice(args.answers) if args.answers else None
+    problems = lint(copy, args.out, args.repo, mobile=args.mobile, command=command)
     for problem in problems:
         print(f"lint: {problem}")
     if not problems:

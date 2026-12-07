@@ -27,7 +27,11 @@ except ImportError:  # Python < 3.11
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", "target", ".next", ".tox", "vendor"}
 IMAGE_DIRS = ("docs", "doc", "assets", "images", "img", "screenshots", "media", ".github")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif")
-LIST_KEYS = ("install", "commands", "code_examples", "platforms", "languages", "screenshots")
+LIST_KEYS = ("install", "commands", "aliases", "code_examples", "platforms", "languages", "screenshots",
+             "mobile", "ui")
+# what a dependency says the project shows: a phone app, or screens of its own
+MOBILE_DEPS = ("react-native", "expo", "@capacitor/core", "@ionic/core", "nativescript")
+UI_DEPS = ("react", "vue", "svelte", "electron", "@tauri-apps/api", "next", "@angular/core", "solid-js", "preact")
 SINGLE_KEYS = ("name", "description", "license", "repository", "homepage", "readme_title", "readme_intro")
 OS_NAMES = (("ubuntu", "Linux"), ("linux", "Linux"), ("macos", "macOS"), ("darwin", "macOS"),
             ("windows", "Windows"), ("freebsd", "FreeBSD"))
@@ -69,6 +73,29 @@ def add(facts, key, value, source):
         facts[key] = fact(value, source)
 
 
+def add_aliases(facts, names_to_target, src):
+    """Command names that run the same file or function are one command: an alias group, with
+    the shortest name, the one people type."""
+    groups = {}
+    for cmd, target in names_to_target.items():
+        if isinstance(target, str):
+            groups.setdefault(target, []).append(cmd)
+    for names in groups.values():
+        if len(names) > 1:
+            add(facts, "aliases", {"names": names, "short": min(names, key=len)}, src)
+
+
+def from_shows(repo, facts):
+    """Folders and files that say the project runs on a phone, or has screens of its own."""
+    for folder, what in (("ios", "an ios/ folder"), ("android", "an android/ folder")):
+        if os.path.isdir(os.path.join(repo, folder)):
+            add(facts, "mobile", what, folder + "/")
+    if os.path.exists(os.path.join(repo, "pubspec.yaml")):
+        add(facts, "mobile", "a Flutter app (pubspec.yaml)", "pubspec.yaml")
+    if os.path.isdir(os.path.join(repo, "src-tauri")):
+        add(facts, "ui", "a Tauri desktop app (src-tauri/)", "src-tauri/")
+
+
 def from_package_json(repo, facts):
     text = read_text(os.path.join(repo, "package.json"))
     if text is None:
@@ -90,8 +117,16 @@ def from_package_json(repo, facts):
     if isinstance(bins, dict):
         for cmd in bins:
             add(facts, "commands", cmd, src)
+        add_aliases(facts, bins, src)
     elif isinstance(bins, str) and name:
         add(facts, "commands", name.split("/")[-1], src)
+    deps = {**(pkg.get("dependencies") or {}), **(pkg.get("devDependencies") or {})}
+    for dep in MOBILE_DEPS:
+        if dep in deps:
+            add(facts, "mobile", f"{dep} in its dependencies", src)
+    for dep in UI_DEPS:
+        if dep in deps:
+            add(facts, "ui", f"{dep} in its dependencies", src)
     if name and not pkg.get("private"):
         add(facts, "install", f"npm install -g {name}" if bins else f"npm install {name}", src)
 
@@ -114,6 +149,7 @@ def from_pyproject(repo, facts):
     add(facts, "repository", urls.get("Repository") or urls.get("Source") or proj.get("repository"), src)
     for cmd in (proj.get("scripts") or {}):
         add(facts, "commands", cmd, src)
+    add_aliases(facts, proj.get("scripts") or {}, src)
     if name:
         add(facts, "install", f"pip install {name}", src)
 
@@ -268,7 +304,7 @@ def analyse(repo):
     repo = os.path.abspath(repo)
     facts = {key: [] for key in LIST_KEYS}
     for step in (from_package_json, from_pyproject, from_cargo, from_go_mod, from_readme,
-                 from_workflows, from_languages, from_images):
+                 from_workflows, from_languages, from_images, from_shows):
         step(repo, facts)
     if "name" not in facts:
         facts["name"] = fact(os.path.basename(repo.rstrip(os.sep)), ".")

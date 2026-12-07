@@ -105,8 +105,31 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Two-tone headings: `hero.headline_dim` and `title_dim` on intro, features, walkthrough,
   platforms and grid, set in the muted colour; the headline lint counts both parts.
 
+- Facts that carry meaning: `analyse_repo.py` adds `aliases` (other names for the same
+  command, with the shortest), `mobile` (evidence that anything runs on a phone) and `ui`
+  (evidence of a screen to show). The interview suggests from them, and the lint flags a
+  line that types a command by another of its names.
+- `scripts/versions.py`: keep each round in `landing/versions/vN` with a note
+  (`snapshot`), list them, put the same review screenshot of two rounds side by side
+  (`compare`), and lay pictures out on one contact sheet (`sheet`). Needs Pillow for
+  pictures.
+- `scripts/doctor.py`: checks Python, Node, Playwright, ffmpeg and Pillow before the work,
+  and reference pages with `--ref`, saying what each is for, what is skipped without it and
+  how to get it.
+- `scripts/reference.js URL --out-dir DIR`: pictures of a page the user likes (first screen
+  and whole page, desktop and phone) and a `NOTES.md` of what to borrow and what never to
+  take. Keeps no copy of the page's text.
+- `references/guiding.md`: three checkpoints with pictures (the pitch, the images on one
+  sheet, the first build at a real laptop size in both modes) and a glossary of plain words.
+- `SKILL.md`: the workflow starts with `doctor.py`, asks before it designs, looks at
+  reference pages, and stops at the three checkpoints; new rules **Plain words.**,
+  **Keep the project clean.** and **Never overwrite a round.**; a `--ref` option.
+
 ### Fixed
 
+- `render.js` with no `--out` or `--out-dir` writes beside its mockup, not in the folder it
+  was run from. A test runs the whole workflow from another folder and checks nothing is
+  left there or written into the skill.
 - The three-pane panels hero is held to the window below the nav (80px, not 64px), so a
   720px laptop no longer hides its bottom under the nav; found by the new first-screen check.
 - A light hero still (and its dark twin on a light page) is lazy-loaded, so the hidden mode's
