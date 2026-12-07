@@ -16,6 +16,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import record  # noqa: E402
+
 TYPES = {".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
          ".gif": "image/gif", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".webm": "video/webm",
          ".woff2": "font/woff2", ".woff": "font/woff"}
@@ -91,8 +94,13 @@ def main(argv=None):
     ap.add_argument("index", help="the built page, e.g. landing/index.html")
     ap.add_argument("--out", required=True, help="the single HTML file to write")
     ap.add_argument("--webp", type=int, metavar="QUALITY", help="re-encode PNGs as WebP (1-100)")
+    ap.add_argument("--record", help="add this step to a build script (or set REXIFY_RECORD)")
+    argv = list(sys.argv[1:] if argv is None else argv)
     a = ap.parse_args(argv)
     bundle(a.index, a.out, a.webp)
+    rec = record.target(a.record)
+    if rec:
+        record.record(rec, "python3", "single_file.py", record.strip(argv)[0], [a.out])
     print(f"wrote {a.out} ({os.path.getsize(a.out) / 1024 / 1024:.1f} MB)")
 
 

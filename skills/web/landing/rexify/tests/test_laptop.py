@@ -417,3 +417,14 @@ class PersonaChecksTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HeroBelowTheNavTest(unittest.TestCase):
+    """The three-pane hero is held to the window below the pinned nav (about 72px), as the
+    wide hero is: a 64px allowance left its bottom under the nav on a 720px laptop."""
+
+    def test_the_hero_leaves_room_for_the_nav(self):
+        with open(os.path.join(SKILL, "assets", "template", "panels.css"), encoding="utf-8") as f:
+            css = f.read()
+        self.assertIn("min-height: clamp(560px, calc(100svh - 80px), 900px)", css)
+

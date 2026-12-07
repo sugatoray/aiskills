@@ -1098,13 +1098,18 @@ The files that ship with the skill, in `~/.config/sugatoray/aiskills/skills/rexi
 - `scripts/analyse_repo.py`
 - `scripts/build_page.py`
 - `scripts/compare.js`
+- `scripts/interview.py`
 - `scripts/persona.py`
+- `scripts/record.py`
 - `scripts/render.js`
 - `scripts/review.js`
 - `scripts/single_file.py`
+- `tests/test_interview.py`
 - `tests/test_laptop.py`
 - `tests/test_light.py`
 - `tests/test_options.py`
+- `tests/test_record.py`
+- `tests/test_review_sees.py`
 - `tests/test_scripts.py`
 - `tests/test_single_file.py`
 

@@ -60,6 +60,14 @@ Keep this file as the entry point. Read the references when a step needs them.
    examples, platforms (from CI), languages and existing screenshots, each with its
    source file. Read the README yourself too; the script finds facts, you find the story.
    Schema: `references/facts-schema.md`.
+1b. **Ask before you design.** `python3 scripts/interview.py start landing/facts.json --out landing/answers.json`,
+   then `interview.py ask landing/answers.json` lists the questions only the owner can
+   answer (who the page is for, dark or light, a switch, the layout, a phone picture,
+   reference pages, moving pictures, one file), each with a suggestion read from the facts
+   and the reason. Ask them in those plain words, together with the pitch, and record the
+   answers: `interview.py answer landing/answers.json mode=dark mobile=no` (or
+   `interview.py accept` to take every suggestion the user agrees to). Never pick for
+   them silently: the build names any question still open.
 2. **Pitch.** From the facts, write the name, a headline, a one-sentence lead and the
    three strongest features. Send it to the user and wait for their word.
 3. **Pick sections.** Start from the order in `references/sections.md`: nav, hero, cta
@@ -67,6 +75,12 @@ Keep this file as the entry point. Read the references when a step needs them.
 4. **Write `copy.json`.** Follow `references/copy-format.md`, using
    `assets/examples/copy.example.json` as the pattern. Set `theme.accent` from the
    project's own colour if it has one.
+4b. **Record every step.** `export REXIFY_RECORD=landing/build.sh` before rendering:
+   `render.js`, `build_page.py` and `single_file.py` then each write the command they ran
+   into `landing/build.sh` (or pass `--record landing/build.sh` to each). A step run again
+   replaces its line, renders stay before the build, and paths inside `landing/` are
+   relative, so `bash landing/build.sh` makes the same page again, from anywhere. Hand it
+   over with the page; never rebuild from memory.
 5. **Make the images.** Copy the mockups you need from `assets/mockups/` into
    `landing/mockups/`, fill every `data-fill` element with this project's content, and
    render them: `node scripts/render.js landing/mockups/*.html --out-dir landing/img --scale 2`.
@@ -88,7 +102,8 @@ Keep this file as the entry point. Read the references when a step needs them.
    `--mode light` and give it as the shot's `light` (and `light_video`), so light mode shows
    light shots (`references/rendering.md`, Light versions). The hidden mode's videos
    load only when the switch shows them.
-6. **Build.** `python3 scripts/build_page.py landing/copy.json --out landing --repo REPO --strict`,
+6. **Build.** `python3 scripts/build_page.py landing/copy.json --out landing --answers landing/answers.json --repo REPO --strict`
+   (the answers choose the layout, mode, switch and phone; a flag given here wins),
    adding `--depth` or `--layout panels` (with `--mode light` if asked) when asked for them
    (not `--depth` with panels).
    Fix every lint line (long headline, wordy block, missing source, missing image or alt),
@@ -98,7 +113,14 @@ Keep this file as the entry point. Read the references when a step needs them.
    text, sideways scroll or script errors, and at laptop widths on a product shot whose text
    would read below 11 pixels (give each shot its `text_px` and `design_width`,
    `references/copy-format.md`; render it at a size that fits where it is shown, or give it
-   more room). Look at the screenshots yourself against the
+   more room). It also reviews what a person sees: the first screen at real screen shapes
+   (`--screens`, default 1280x720 up to 2560x1440 and a short, wide 2000x1100; the hero's
+   product shot must start on the first screen, and on a panels page be no taller than the
+   window), both modes of
+   a page with a switch, motion (every video has a poster and does not open on an empty
+   frame; a jump at the start or when a loop repeats is noted) and weight (what the first
+   load fetches against `--budget` MB, default 15, and nothing hidden fetched). Look at the
+   screenshots yourself against the
    review checklist and house checks in `landing/persona.md` (and
    `references/visual-language.md`), fix, and run it again.
 8. **One file, if asked.** `python3 scripts/single_file.py landing/index.html --out landing.html --webp 80`

@@ -148,7 +148,7 @@ html:has(body.panels--light) { background: #ffffff; color-scheme: light; }
 /* ---------- hero: pitch, stage and aside, side by side ---------- */
 .panels .hero--panels { display: grid; grid-template-columns: minmax(320px, 27fr) 44fr 27fr; gap: var(--gutter);
   padding: 0; background: none; text-align: left; overflow: visible;
-  min-height: clamp(560px, calc(100svh - 64px), 900px); }
+  min-height: clamp(560px, calc(100svh - 80px), 900px); }
 .panels .hero--panels:not(:has(.pane--aside)) { grid-template-columns: minmax(340px, 1fr) 1.9fr; }
 .pane { position: relative; margin: 0; border-radius: var(--pane-radius); overflow: hidden; background: var(--panel); }
 .pane--pitch { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 18px;

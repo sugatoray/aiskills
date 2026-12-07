@@ -34,6 +34,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import record  # noqa: E402
+
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE_DIR = os.path.join(SKILL, "assets", "template")
 
@@ -418,15 +421,31 @@ def main(argv=None):
     p.add_argument("--strict", action="store_true", help="exit 1 when the lint finds problems")
     p.add_argument("--depth", action="store_true",
                    help="add the 3D layer: layered hero, fanned deck, angled callout, tilting cards")
-    p.add_argument("--layout", choices=LAYOUTS, default="stack",
+    p.add_argument("--answers", help="landing/answers.json from interview.py: its answers choose "
+                   "--layout, --mode, the switch and --mobile; a flag given here wins")
+    p.add_argument("--record", help="add this step to a build script, e.g. landing/build.sh "
+                   "(or set REXIFY_RECORD)")
+    p.add_argument("--layout", choices=LAYOUTS, default=None,
                    help="stack (stacked sections) or panels (a page of rounded panels)")
-    p.add_argument("--mode", choices=MODES, default="dark",
+    p.add_argument("--mode", choices=MODES, default=None,
                    help="dark (default) or light; light needs --layout panels")
-    p.add_argument("--no-switch", dest="switch", action="store_false",
+    p.add_argument("--no-switch", dest="switch", action="store_false", default=None,
                    help="leave out the dark/light switch a panels page puts in its nav")
-    p.add_argument("--mobile", type=truth, default=True, metavar="true|false",
+    p.add_argument("--mobile", type=truth, default=None, metavar="true|false",
                    help="false leaves out the device demo (hero.device), for a project with no phone story")
+    argv = list(sys.argv[1:] if argv is None else argv)
     args = p.parse_args(argv)
+    chosen = {"layout": "stack", "mode": "dark", "switch": True, "mobile": True}
+    if args.answers:
+        import interview
+        from_answers, still_open = interview.build_options(args.answers)
+        chosen.update(from_answers)
+        if still_open:
+            print(f"answers: not answered yet: {', '.join(still_open)} (using the suggestion; "
+                  f"ask with interview.py ask {args.answers})")
+    for key in chosen:
+        if getattr(args, key) is None:
+            setattr(args, key, chosen[key])
     with open(args.copy, encoding="utf-8") as f:
         copy = json.load(f)
     try:
@@ -439,6 +458,10 @@ def main(argv=None):
     if args.layout == "panels":
         layer = f" (in {args.mode} panels: panels.css)"
     print(f"wrote {os.path.join(args.out, 'index.html')}: {', '.join(sections)}{layer}")
+    rec = record.target(args.record)
+    if rec:
+        record.record(rec, "python3", "build_page.py", record.strip(argv)[0],
+                      [os.path.join(args.out, "index.html")])
     problems = lint(copy, args.out, args.repo, mobile=args.mobile)
     for problem in problems:
         print(f"lint: {problem}")

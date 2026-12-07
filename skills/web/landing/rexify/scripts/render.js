@@ -23,6 +23,8 @@
 // Without it, the page's window.LOOP_START if it names one, else 0. A seamless loop can open
 // anywhere: a hero loop opens on its finished picture, so the poster and the first frame
 // agree and the stage is never empty when the page loads.
+// --record FILE (or REXIFY_RECORD=FILE): add this render to a build script such as
+// landing/build.sh (scripts/record.py), so the page can be made again exactly.
 // --mode light: put class="light" on <html> before rendering (a still, a cutout or a loop), for
 // a mockup's light colours (its :root.light tokens); render light versions beside the dark
 // ones for a page with a dark/light switch. Default dark: the mockup as written.
@@ -88,6 +90,7 @@ function parseArgs(argv) {
     else if (a === "--at") opts.at = Number(next());
     else if (a === "--start") opts.start = Number(next());
     else if (a === "--mode") opts.mode = next();
+    else if (a === "--record") opts.record = next();
     else if (a === "-h" || a === "--help") opts.help = true;
     else if (a.startsWith("--")) throw new Error(`unknown option ${a}`);
     else opts.files.push(a);
@@ -126,6 +129,8 @@ function outputFor(file, opts, ext) {
 }
 
 function report(entry, opts) {
+  (opts.outputs = opts.outputs || []).push(entry.out);
+  if (entry.poster) opts.outputs.push(entry.poster);
   const line = JSON.stringify(entry);
   console.log(line);
   if (opts.log) fs.appendFileSync(opts.log, line + "\n");
@@ -272,6 +277,20 @@ async function main(argv) {
   } finally {
     if (instance) await instance.close();
   }
+  const rec = opts.record || process.env.REXIFY_RECORD;
+  if (rec && opts.outputs && opts.outputs.length) recordStep(rec, argv, opts.outputs);
+}
+
+// Add this run to the build script (scripts/record.py writes the same format for every step).
+function recordStep(file, argv, outputs) {
+  const args = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--record") { i++; continue; }
+    args.push(argv[i]);
+  }
+  const r = require("child_process").spawnSync("python3",
+    [path.join(__dirname, "record.py"), file, "node", "render.js", ...outputs, "--", ...args], { encoding: "utf8" });
+  if (r.status !== 0) throw new Error(`could not record to ${file}: ${r.stderr || r.error}`);
 }
 
 module.exports = { chooseRenderer, detectGpu, parseArgs, sizeFromMeta, RENDERERS };

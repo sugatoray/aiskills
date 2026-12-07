@@ -57,6 +57,23 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   code card, flow and macro mockups, and `light`/`light_video` on `hero.image`,
   `walkthrough.media`, `callout.image` and `fullbleed.image`, swapped in by the page's light
   mode. The lint checks the files and asks for `light_video` beside a video.
+- `scripts/interview.py`: the questions only the owner can answer (audience, dark or light,
+  a switch, layout, a phone picture, references, moving pictures, one file), asked in plain
+  words with a suggestion read from the facts and its reason, kept in `landing/answers.json`;
+  `build_page.py --answers` builds from them (a flag given on the command line wins) and names
+  any question still open.
+- The recorded process: `render.js`, `build_page.py` and `single_file.py` take `--record
+  FILE` (or `REXIFY_RECORD`) and write each step into `landing/build.sh`
+  (`scripts/record.py`): paths inside the page's folder relative, the skill as `$REXIFY`, a
+  step run again replacing its line, renders before the build. `bash landing/build.sh`
+  makes the same page again from anywhere.
+- `review.js` reviews what a person sees: the first screen at real screen shapes
+  (`--screens`; the hero's product shot must start on it, and on a panels page be no taller
+  than the window below the pinned nav), both modes of a page with a switch, motion (a
+  poster for every video, no empty first frame; a jump at the start or at the loop's seam is
+  noted, with ffmpeg) and weight (first-load megabytes against `--budget`, and nothing
+  hidden fetched). A broken picture counts where it is shown, and lazy pictures are loaded
+  before they are checked.
 - `review.js` writes to `review/` beside the page when `--out-dir` is not given, not to the
   folder it is run from.
 - `scripts/single_file.py`: folds a built page into one HTML file (CSS inlined, images and
@@ -89,6 +106,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   platforms and grid, set in the muted colour; the headline lint counts both parts.
 
 ### Fixed
+
+- The three-pane panels hero is held to the window below the nav (80px, not 64px), so a
+  720px laptop no longer hides its bottom under the nav; found by the new first-screen check.
+- A light hero still (and its dark twin on a light page) is lazy-loaded, so the hidden mode's
+  picture is not fetched; found by the new weight check.
 
 - Intro tiles of different shapes (a 16:9 loop beside a 16:10 terminal) fill their frames
   instead of leaving a strip under the shorter one.
