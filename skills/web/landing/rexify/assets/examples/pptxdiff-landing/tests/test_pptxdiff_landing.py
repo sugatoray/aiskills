@@ -7,6 +7,7 @@ Run from the repository root:
     python3 -m unittest discover -s skills/web/landing/rexify/assets/examples/pptxdiff-landing/tests
     PPTXDIFF_REPO=../pptxdiff REXIFY_EXAMPLE_BUILD=1 python3 -m unittest discover -s ...  # with a rebuild
 """
+import base64
 import json
 import os
 import re
@@ -127,6 +128,49 @@ class AngledShotTest(unittest.TestCase):
         self.assertIn("video/pairs-light.mp4", r.stdout.split())
 
 
+GLIDE_JS = """
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1600, height: 700 } });
+  await p.goto('file://' + process.argv[1]);
+  const at = (t) => p.evaluate((t) => { window.setT(t); return getComputedStyle(document.getElementById('cam')).transform; }, t);
+  const L = await p.evaluate(() => window.LOOP_SECONDS);
+  const locked = await p.evaluate(() => getComputedStyle(document.getElementById('cam')).transform);
+  const out = { L, locked, start: await at(0), first: await at(1), mid: await at(L - 1), end: await at(L), after: await at(L + 5) };
+  console.log(JSON.stringify(out)); await b.close(); })().catch(e => { console.error(e); process.exit(1); });
+"""
+
+
+def numbers(matrix):
+    return [float(x) for x in re.findall(r"-?[\d.]+(?:e-?\d+)?", matrix)]
+
+
+def moved(a, b):
+    return max(abs(x - y) for x, y in zip(numbers(a), numbers(b)))
+
+
+@unittest.skipUnless(HAS_PLAYWRIGHT, "needs Node, Playwright and Chromium")
+class GlideTest(unittest.TestCase):
+    """The angle mockup's camera glides in on a curve and settles on the locked pose."""
+
+    @classmethod
+    def setUpClass(cls):
+        r = run("node", "-e", GLIDE_JS, os.path.join(SRC, "mockups", "angle.html"))
+        assert r.returncode == 0, r.stderr
+        cls.s = json.loads(r.stdout)
+
+    def test_it_is_a_slow_glide(self):
+        self.assertGreaterEqual(self.s["L"], 6)
+
+    def test_it_ends_on_the_locked_pose_and_stays(self):
+        self.assertLess(moved(self.s["end"], self.s["locked"]), 1e-3)
+        self.assertLess(moved(self.s["after"], self.s["locked"]), 1e-3)
+
+    def test_it_starts_away_and_slows_down(self):
+        self.assertGreater(moved(self.s["start"], self.s["end"]), 50)
+        # more ground covered in the first second than in the last one
+        self.assertGreater(moved(self.s["start"], self.s["first"]), 5 * moved(self.s["mid"], self.s["end"]))
+
+
 class CaptureTest(unittest.TestCase):
     def test_dry_run_lists_the_app_shots(self):
         r = run("node", CAPTURE, "--out-dir", ".", "--dry-run")
@@ -190,6 +234,18 @@ class PageTest(unittest.TestCase):
 
     def test_it_stays_small(self):
         self.assertLess(os.path.getsize(PAGE), 3 * 1024 * 1024)
+
+    @unittest.skipUnless(HAS_FFMPEG, "needs ffmpeg")
+    def test_the_full_width_loop_holds_the_glide_and_the_approvals(self):
+        section = re.search(r'<section class="fullbleed".*?</section>', self.page, re.S).group(0)
+        data = re.search(r'data:video/mp4;base64,([A-Za-z0-9+/=]+)', section).group(1)
+        with tempfile.TemporaryDirectory() as d:
+            mp4 = os.path.join(d, "pairs.mp4")
+            with open(mp4, "wb") as f:
+                f.write(base64.b64decode(data))
+            r = run("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4)
+        # the glide (over 6 s), then the first still and four approvals (1.7 s each)
+        self.assertGreater(float(r.stdout), 6 + 5 * 1.7)
 
     def test_it_is_left_out_of_the_npm_package(self):
         with open(os.path.join(SKILL, ".skillsignore"), encoding="utf-8") as f:

@@ -1,10 +1,14 @@
 <!doctype html>
 <!-- A real screenshot seen at a low angle, like rexify's macro shot: the picture lies flat on
-     a plane under a locked camera, sharp in a fixed band of focus and soft beyond it. The
-     picture is the product itself (capture.js photographs pptxdiff), so nothing here is drawn.
+     a plane, sharp in a fixed band of focus and soft beyond it. The camera comes in high from
+     the south-west along a curved ground track, like a satellite passing over the earth,
+     turning and dropping as it goes, and slows to a stop on the locked pose. The picture is
+     the product itself (capture.js photographs pptxdiff), so nothing here is drawn.
 
      window.setShot(url) lays a picture on the plane (its height follows the picture's shape)
-     and resolves once it has loaded; capture.js calls it once per frame of the loop.
+     and resolves once it has loaded. window.setT(t), t in [0, LOOP_SECONDS], puts the camera
+     where it is at time t; from LOOP_SECONDS on it holds the locked pose, where capture.js
+     photographs the slide pairs being approved.
      --mode light (render.js) or the "light" class on <html> gives the light surroundings. -->
 <html lang="en">
 <head>
@@ -18,7 +22,8 @@
   html, body { width: 100%; height: 100%; }
   body { background: radial-gradient(80% 90% at 50% 60%, var(--glow) 0%, var(--bg) 70%); overflow: hidden; }
 
-  /* the locked camera: low across the plane, turned so the statuses and buttons come near */
+  /* the locked pose (setT moves the camera into it): low across the plane, turned so the
+     statuses and buttons come near */
   .stage { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 20%; }
   .cam { position: absolute; left: 50%; top: 50%; width: 1500px; height: 1160px;
          margin: -580px 0 0 -750px; transform-style: preserve-3d;
@@ -55,9 +60,28 @@
       cam.style.height = `${h}px`;
       cam.style.marginTop = `${-Math.round(h / 2)}px`;
     };
-    // a still clock for render.js: the motion is in the pictures capture.js lays here
-    window.LOOP_SECONDS = 1;
-    window.setT = () => {};
+    // the glide: seconds from the first frame to the locked pose
+    window.LOOP_SECONDS = 6.5;
+    const ease = (u) => 1 - Math.pow(1 - u, 4);   // fast overhead, a long slow settle
+    const mix = (a, b, u) => a + (b - a) * u;
+    // the ground track, in the plane's pixels: where the camera is relative to the locked pose.
+    // A quadratic curve from the south-west that heads north first and bends east, as an
+    // orbit's track bends across a map.
+    const P0 = [-620, 520], P1 = [-640, -60], P2 = [0, 0];
+    const track = (u) => [0, 1].map((k) =>
+      (1 - u) * (1 - u) * P0[k] + 2 * (1 - u) * u * P1[k] + u * u * P2[k]);
+    window.setT = (t) => {
+      const u = ease(Math.min(1, Math.max(0, t / window.LOOP_SECONDS)));
+      const [cx, cy] = track(u);
+      const z = mix(-420, 120, u);        // altitude: high, then down to the locked height
+      const tilt = mix(38, 52, u);        // looking more straight down from up high
+      const heading = mix(34, 14, u);     // the heading turns along the curve
+      const bank = mix(7, 0, u);          // a slight roll that levels out
+      document.getElementById("cam").style.transform =
+        `translate3d(-260px, -40px, ${z}px) rotateX(${tilt}deg) rotateY(${bank}deg) ` +
+        `rotateZ(${heading}deg) scale(1.18) translate(${-cx}px, ${-cy}px)`;
+    };
+    window.setT(window.LOOP_SECONDS);
   </script>
 </body>
 </html>

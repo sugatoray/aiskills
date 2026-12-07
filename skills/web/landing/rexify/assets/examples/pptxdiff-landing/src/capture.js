@@ -13,8 +13,9 @@
 //                                               each highlighting its element on both slides
 //   img/diffs.png, img/diffs-light.png          the top of the differences list
 //   img/pairs.png, img/pairs-light.png          the all-pairs view at a low angle (ANGLE.html,
-//   video/pairs.mp4, video/pairs-light.mp4      the camera), slides approved one by one in the
-//                                               real app; the still is the loop's first frame
+//   video/pairs.mp4, video/pairs-light.mp4      the camera): the camera glides in and settles,
+//                                               then slides are approved one by one in the real
+//                                               app; the still is the settled, unapproved view
 //
 // Needs Node with Playwright and Chromium, and ffmpeg for the videos. --dry-run lists the
 // files and stops.
@@ -35,6 +36,9 @@ const FADE = 0.35;  // seconds between them
 const ROWS = [0, 3, 4, 5, 8];
 const APPROVALS = 4;  // slide pairs approved in turn in the all-pairs loop, top to bottom
 const NARROW = 820;   // the all-pairs view's window width: narrower rows, the same text size
+const FPS = 30;       // the glide's frame rate
+const LAST = 2.4;     // seconds the last approval is held before the loop fades out
+const BACK = 0.8;     // seconds of the cross-fade from the last approval back to the glide's start
 
 function parseArgs(argv) {
   const o = { repo: null, outDir: null, angle: null, dry: false };
@@ -138,7 +142,8 @@ async function capture(page, land, sfx, work) {
 }
 
 // The all-pairs view, collapsed, in a narrower window: one still before any decision, then
-// one after each slide pair is approved, every one laid on the angle mockup's plane.
+// one after each slide pair is approved, every one laid on the angle mockup's plane. The
+// camera glides in over the first still before it settles.
 async function angled(browser, root, angle, land, sfx, work) {
   const page = await open(browser, root, NARROW);
   if (!sfx) {
@@ -170,11 +175,20 @@ async function angled(browser, root, angle, land, sfx, work) {
   }
   await page.context().close();
 
-  // the camera: each still on the plane, photographed whole
+  // the camera: first the glide over the unapproved view, then each still at the locked pose
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 700 }, deviceScaleFactor: SCALE });
   const cam = await ctx.newPage();
   await cam.goto("file://" + path.resolve(angle));
   if (sfx) await cam.evaluate(() => document.documentElement.classList.add("light"));
+  await cam.evaluate((url) => window.setShot(url), "file://" + flat[0]);
+  const seconds = await cam.evaluate(() => window.LOOP_SECONDS);
+  const glideDir = path.join(work, `glide${sfx}`);
+  fs.mkdirSync(glideDir, { recursive: true });
+  for (let i = 0; i <= Math.round(seconds * FPS); i++) {
+    await cam.evaluate((t) => window.setT(t), i / FPS);
+    await cam.screenshot({ path: path.join(glideDir, `${String(i).padStart(4, "0")}.png`) });
+  }
+  await cam.evaluate((t) => window.setT(t), seconds);
   const frames = [];
   for (const [i, f] of flat.entries()) {
     await cam.evaluate((url) => window.setShot(url), "file://" + f);
@@ -186,8 +200,34 @@ async function angled(browser, root, angle, land, sfx, work) {
   // the still is the loop's first frame, at the video's own size
   execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", frames[0], "-vf", "scale=1600:-2:flags=lanczos",
     path.join(land, `img/pairs${sfx}.png`)]);
-  frames.push(frames[0]);
-  loop(frames, path.join(land, `video/pairs${sfx}.mp4`));
+  glide(glideDir, frames, path.join(land, `video/pairs${sfx}.mp4`));
+}
+
+// The glide, then the stills cross-faded in turn, the last one held and then cross-faded back
+// into the glide's first frame, so the loop starts over without a jump or an empty frame.
+function glide(glideDir, stills, out) {
+  const clip = path.join(glideDir, "glide.mp4");
+  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-framerate", String(FPS), "-i", path.join(glideDir, "%04d.png"),
+    "-vf", "scale=1600:-2:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-crf", "16", clip]);
+  const glideSeconds = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clip]));
+  const inputs = stills.concat([path.join(glideDir, "0000.png")]);
+  const args = ["-loglevel", "error", "-y", "-i", clip];
+  inputs.forEach((f, i) => {
+    const held = i === stills.length - 1 ? LAST + BACK : i === stills.length ? BACK : HOLD + FADE;
+    args.push("-loop", "1", "-t", String(held), "-i", f);
+  });
+  let chain = "[1:v]", graph = "";
+  for (let i = 1; i < inputs.length; i++) {
+    const back = i === inputs.length - 1;
+    const offset = back ? HOLD * (i - 1) + LAST : HOLD * i;
+    graph += `${chain}[${i + 1}:v]xfade=transition=fade:duration=${back ? BACK : FADE}:offset=${offset.toFixed(2)}[x${i}];`;
+    chain = `[x${i}]`;
+  }
+  graph += `${chain}scale=1600:-2:flags=lanczos,fps=${FPS},format=yuv420p[w];[0:v]fps=${FPS},format=yuv420p[g];` +
+    "[g][w]concat=n=2:v=1,format=yuv420p[v]";
+  execFileSync("ffmpeg", args.concat(["-filter_complex", graph, "-map", "[v]",
+    "-c:v", "libx264", "-crf", "28", "-preset", "slow", "-movflags", "+faststart", "-an", out]));
+  return glideSeconds;
 }
 
 // Join stills into a loop that cross-fades from each to the next and ends on its first.
