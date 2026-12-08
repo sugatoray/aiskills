@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- A real screenshot seen at a low angle, like rexify's macro shot: the picture lies flat on
+     a plane, sharp in a band of focus and soft beyond it. The picture is the product itself
+     (capture.js photographs pptxdiff), so nothing here is drawn; this file is the camera.
+
+     One pass, which opens and closes on the settled view (the poster):
+       work   the camera settled, creeping down the list after the reviewer; the focus pulls
+              to each slide pair just before its Approve is pressed, faster each time
+       exit   the camera carries on north-east and climbs away; a dip to the background
+       glide  it comes back in high from the south-west along a curved ground track, like a
+              satellite passing over the earth, and slows to a stop on the settled view
+
+     window.setShot(url) lays a picture on the plane and resolves once it has loaded.
+     window.setRows([y, ...]) gives the Approve rows' heights as fractions of the picture.
+     window.shotAt(t) is which picture to show at t: 0 none approved, 1..4 after each approval.
+     window.setT(t), t in [0, LOOP_SECONDS), moves the camera, the focus and the veil.
+     --mode light (render.js) or the "light" class on <html> gives the light surroundings. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="1600x700">
+<title>angle mockup</title>
+<style>
+  :root { --bg: #14110f; --glow: #241d19; --plane-line: rgba(236,240,232,.10); }
+  :root.light { --bg: #e9e5da; --glow: #fbfaf5; --plane-line: rgba(20,24,20,.12); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: radial-gradient(80% 90% at 50% 60%, var(--glow) 0%, var(--bg) 70%); overflow: hidden; }
+
+  /* the locked pose (setT moves the camera into it): low across the plane, turned so the
+     statuses and buttons come near */
+  .stage { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 20%; }
+  .cam { position: absolute; left: 50%; top: 50%; width: 1500px; height: 1160px;
+         margin: -580px 0 0 -750px; transform-style: preserve-3d;
+         transform: translate3d(-260px, -40px, 120px) rotateX(52deg) rotateZ(14deg) scale(1.18); }
+  .plane { position: absolute; inset: 0; border-radius: 28px; overflow: hidden;
+           border: 1px solid var(--plane-line); background: var(--bg); }
+  .plane img { display: block; width: 100%; height: 100%; }
+  .soft { filter: blur(7px) brightness(.8); }
+  .light .soft { filter: blur(7px) brightness(1.02); }
+  /* the fixed focus band, across the plane's depth */
+  /* the band of focus, centred on --f down the picture; setT pulls it from pair to pair */
+  .cam { --f: 36%; }
+  .sharp { --band: linear-gradient(to bottom, transparent calc(var(--f) - 26%), #000 calc(var(--f) - 13%),
+                                   #000 calc(var(--f) + 14%), transparent calc(var(--f) + 28%));
+           -webkit-mask-image: var(--band); mask-image: var(--band); }
+  /* the dip to the background that hides the reset between passes */
+  .veil { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }
+  .sheen { position: absolute; inset: 0; pointer-events: none; border-radius: 28px;
+           background: radial-gradient(45% 35% at 38% 55%, rgba(255,255,255,.05), transparent 70%); }
+  .light .sheen { background: radial-gradient(45% 35% at 38% 55%, rgba(255,255,255,.45), transparent 70%); }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="cam" id="cam">
+      <div class="plane soft" aria-hidden="true"><img alt=""></div>
+      <div class="plane sharp"><img alt=""></div>
+      <div class="sheen"></div>
+    </div>
+  </div>
+  <div class="veil"></div>
+  <script>
+    window.setShot = async function (url) {
+      const imgs = [...document.querySelectorAll(".plane img")];
+      await Promise.all(imgs.map((img) => new Promise((ok, fail) => {
+        img.onload = ok; img.onerror = () => fail(new Error(`could not load ${url}`)); img.src = url;
+      })));
+      const cam = document.getElementById("cam");
+      const h = Math.round(1500 * imgs[0].naturalHeight / imgs[0].naturalWidth);
+      cam.style.height = `${h}px`;
+      cam.style.marginTop = `${-Math.round(h / 2)}px`;
+    };
+    // the pass, in seconds
+    const WORK = 5.4, EXIT = 1.6, DARK = 0.3, GLIDE = 6.5;
+    window.GLIDE_SECONDS = GLIDE;
+    window.LOOP_SECONDS = WORK + EXIT + DARK + GLIDE;
+    // each pair approved in turn, a little faster each time, then a beat on all four approved
+    const APPROVE_AT = [0.8, 2.2, 3.3, 4.2];
+    let rows = [0.27, 0.42, 0.57, 0.72];
+    window.setRows = (r) => { rows = r.slice(0, APPROVE_AT.length); window.setT(0); };
+
+    const clamp = (u) => Math.min(1, Math.max(0, u));
+    const mix = (a, b, u) => a + (b - a) * u;
+    const smooth = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+    const easeOut = (u) => 1 - Math.pow(1 - clamp(u), 4);   // fast overhead, a long slow settle
+    const easeIn = (u) => Math.pow(clamp(u), 3);             // leaving: slow, then away
+
+    window.shotAt = (t) => {
+      if (t >= WORK + EXIT) return 0;                        // behind the veil: none approved
+      return APPROVE_AT.filter((a) => t >= a).length;
+    };
+
+    // the focus: on the first pair, then pulled to each next pair after the one before is approved
+    function focus(t) {
+      let f = rows[0];
+      for (let k = 1; k < rows.length; k++) {
+        const end = APPROVE_AT[k] - 0.15;
+        f = mix(f, rows[k], smooth((t - (end - 0.45)) / 0.45));
+      }
+      return f;
+    }
+
+    const LOCKED = { cx: 0, cy: 0, z: 120, tilt: 52, heading: 14, bank: 0 };
+    // the glide's ground track, in the plane's pixels: where the camera is relative to the
+    // settled view. A curve from the south-west that heads north first and bends east.
+    const P0 = [-620, 520], P1 = [-640, -60];
+    function glide(u) {
+      const v = 1 - u;
+      return { cx: v * v * P0[0] + 2 * v * u * P1[0], cy: v * v * P0[1] + 2 * v * u * P1[1],
+               z: mix(-420, LOCKED.z, u), tilt: mix(38, LOCKED.tilt, u),
+               heading: mix(34, LOCKED.heading, u), bank: mix(7, 0, u) };
+    }
+    // while the pairs are approved: creep down the list after the focus, and in a little
+    function work(t) {
+      const h = document.getElementById("cam").offsetHeight;
+      const u = clamp(t / WORK);
+      return { ...LOCKED, cy: 0.55 * (focus(t) - rows[0]) * h, cx: 40 * smooth(u), z: LOCKED.z + 30 * smooth(u) };
+    }
+
+    window.setT = (t) => {
+      const T = window.LOOP_SECONDS;
+      t = ((t % T) + T) % T;
+      let p, veil = 0;
+      if (t < WORK) p = work(t);
+      else if (t < WORK + EXIT) {
+        // carry on north-east and climb away, the way the pass was going
+        const u = (t - WORK) / EXIT, e = easeIn(u), w = work(WORK);
+        // short enough that two blended frames still read as blur, not as a double image
+        p = { cx: w.cx + 320 * e, cy: w.cy - 260 * e, z: w.z - 240 * e,
+              tilt: w.tilt - 6 * e, heading: w.heading - 5 * e, bank: -3 * e };
+        veil = smooth((u - 0.3) / 0.6);
+      } else if (t < WORK + EXIT + DARK) { p = glide(0); veil = 1; }
+      else {
+        const s = t - WORK - EXIT - DARK;
+        p = glide(easeOut(s / GLIDE));
+        veil = 1 - smooth(s / 0.7);
+      }
+      const cam = document.getElementById("cam");
+      cam.style.transform =
+        `translate3d(-260px, -40px, ${p.z}px) rotateX(${p.tilt}deg) rotateY(${p.bank}deg) ` +
+        `rotateZ(${p.heading}deg) scale(1.18) translate(${-p.cx}px, ${-p.cy}px)`;
+      cam.style.setProperty("--f", `${(100 * (t < WORK + EXIT ? focus(Math.min(t, WORK)) : rows[0])).toFixed(2)}%`);
+      document.querySelector(".veil").style.opacity = String(veil);
+    };
+    window.setT(0);
+  </script>
+</body>
+</html>

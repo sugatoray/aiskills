@@ -1,0 +1,10 @@
+<section class="showcase" data-section="showcase">
+  {{#showcase.items}}<div class="showcase__item">
+    <div class="showcase__text">
+      <h2>{{title}}</h2>
+      {{#body}}<p>{{body}}</p>{{/body}}
+    </div>
+    {{#image}}<figure class="frame"><img data-shot{{#text_px}} data-text="{{text_px}}"{{/text_px}}{{#design_width}} data-width="{{design_width}}"{{/design_width}} src="{{src}}" alt="{{alt}}" loading="lazy"></figure>{{/image}}
+  </div>{{/showcase.items}}
+  {{#showcase.capsule}}<figure class="capsule"><img src="{{src}}" alt="{{alt}}" loading="lazy"></figure>{{/showcase.capsule}}
+</section>

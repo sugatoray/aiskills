@@ -1,0 +1,8 @@
+<section class="cta" data-section="cta">
+  {{#cta.icon}}<img class="cta__icon" src="{{src}}" alt="{{alt}}" width="96" height="96">{{/cta.icon}}
+  <h2>{{cta.title}}</h2>
+  <div class="buttons">
+    <a class="btn btn--primary" href="{{cta.primary.href}}">{{cta.primary.label}}</a>
+    {{#cta.secondary}}<a class="btn btn--ghost" href="{{href}}">{{label}}</a>{{/cta.secondary}}
+  </div>
+</section>

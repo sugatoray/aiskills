@@ -1,0 +1,45 @@
+<section class="block intro" data-section="intro">
+  <div class="block__head">
+    <h2>{{intro.title}}{{#intro.title_dim}} <span class="dim">{{intro.title_dim}}</span>{{/intro.title_dim}}</h2>
+    {{#intro.body}}<p>{{intro.body}}</p>{{/intro.body}}
+  </div>
+  {{#intro.relay}}<div class="media-row media-row--relay" data-relay>{{#intro.relay_first}}<figure class="frame"><video data-shot{{#text_px}} data-text="{{text_px}}"{{/text_px}}{{#design_width}} data-width="{{design_width}}"{{/design_width}} src="{{video}}" poster="{{src}}" muted playsinline preload="auto" aria-label="{{alt}}"></video></figure>{{/intro.relay_first}}<ol class="relay" aria-label="Steps">{{#intro.relay_steps}}<li data-step><span class="relay__n">{{n}}</span><span class="relay__label">{{step}}</span><i class="relay__bar" aria-hidden="true"></i></li>{{/intro.relay_steps}}</ol>{{#intro.relay_rest}}<figure class="frame"><video data-shot{{#text_px}} data-text="{{text_px}}"{{/text_px}}{{#design_width}} data-width="{{design_width}}"{{/design_width}} src="{{video}}" poster="{{src}}" muted playsinline preload="auto" aria-label="{{alt}}"></video></figure>{{/intro.relay_rest}}</div>
+  <script>
+  /* the relay: the two loops take turns, one moving at a time; the step playing is lit and
+     fills as it plays, and the resting tile shows its still. Nothing plays with reduced motion. */
+  (function () {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll("[data-relay]").forEach(function (row) {
+      var vids = [].slice.call(row.querySelectorAll("video"));
+      var tiles = row.querySelectorAll(".frame"), steps = row.querySelectorAll("[data-step]");
+      var i = 0, started = false;
+      function mark() {
+        for (var k = 0; k < vids.length; k++) {
+          tiles[k].toggleAttribute("data-active", k === i);
+          steps[k].toggleAttribute("data-active", k === i);
+          if (k !== i) steps[k].style.setProperty("--progress", "0");
+        }
+      }
+      function go() { var p = vids[i].play(); if (p && p.catch) p.catch(function () {}); }
+      function play() { mark(); try { vids[i].currentTime = 0; } catch (e) {} go(); }
+      vids.forEach(function (v, k) {
+        v.addEventListener("ended", function () {
+          if (k !== i) return;
+          v.load();                       // back to its poster: the finished still
+          i = (i + 1) % vids.length;
+          play();
+        });
+        v.addEventListener("timeupdate", function () {
+          if (k === i && v.duration) steps[k].style.setProperty("--progress", (v.currentTime / v.duration).toFixed(3));
+        });
+      });
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) { vids[i].pause(); return; }
+          if (!started) { started = true; play(); } else { go(); }
+        });
+      }, { threshold: 0.35 }).observe(row);
+    });
+  })();
+  </script>{{/intro.relay}}{{^intro.relay}}<div class="media-row">{{#intro.media}}<figure class="frame">{{#video}}<video src="{{video}}" poster="{{src}}" autoplay muted loop playsinline aria-label="{{alt}}"></video>{{/video}}{{^video}}<img src="{{src}}" alt="{{alt}}" loading="lazy">{{/video}}</figure>{{/intro.media}}</div>{{/intro.relay}}
+</section>

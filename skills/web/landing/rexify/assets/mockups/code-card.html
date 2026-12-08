@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- rexify mockup: a code sample on a card, for an API or config file.
+     Replace the data-fill code with a real example from the project (cite its file in
+     copy.json). Colour spans: .k keyword, .s string, .c comment, .n number. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="1400x900">
+<title>code card mockup</title>
+<style>
+  :root {
+    --bg: #0f110f; --panel: #1b1f1b; --panel-2: #232823; --line: rgba(236,240,232,.10);
+    --text: #eceee8; --muted: #9aa198; --accent: #8bd5a0; --accent-ink: #0b130d;
+    --font-sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --glass-fill: rgba(255,255,255,.06); --glass-line: rgba(255,255,255,.14);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: linear-gradient(160deg, #1d2a21 0%, var(--bg) 55%);
+         display: grid; place-items: center; font-family: var(--font-sans); color: var(--text); }
+  .card { width: 72%; border-radius: 18px; background: var(--panel); border: 1px solid var(--line);
+          box-shadow: 0 40px 100px rgba(0,0,0,.5); overflow: hidden; }
+  .tab { padding: 14px 22px; font: 14px var(--font-mono); color: var(--muted);
+         border-bottom: 1px solid var(--line); background: var(--panel-2); }
+  pre { padding: 30px 34px; font: 21px/1.65 var(--font-mono); white-space: pre; }
+  .k { color: #c7a6f2; } .s { color: var(--accent); } .c { color: #6b7269; } .n { color: #f2c66d; }
+
+  /* --mode light (render.js): the same shot in light colours, from these :root.light tokens */
+  :root.light { --bg: #e8eae6; --panel: #fbfbfa; --panel-2: #eff0ed; --line: rgba(20,24,20,.12);
+    --text: #1a1e1a; --muted: #5c635b; --accent: #1f7a4a; }
+  .light body { background: linear-gradient(160deg, #ffffff 0%, var(--bg) 55%); }
+  .light .card { box-shadow: 0 30px 80px rgba(20,24,20,.16); }
+  .light .k { color: #7a3fc4; } .light .c { color: #858b83; } .light .n { color: #9a6200; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="tab" data-fill="file-name">example.js</div>
+<pre data-fill="code"><span class="c">// a sample from the project, quoted as is</span>
+<span class="k">import</span> { open } <span class="k">from</span> <span class="s">"sample-lib"</span>;
+
+<span class="k">const</span> handle = <span class="k">await</span> open(<span class="s">"./data"</span>, { depth: <span class="n">2</span> });
+<span class="k">for await</span> (<span class="k">const</span> item <span class="k">of</span> handle) {
+  console.log(item.name);
+}</pre>
+  </div>
+</body>
+</html>

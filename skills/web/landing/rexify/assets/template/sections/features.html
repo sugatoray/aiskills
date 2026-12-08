@@ -1,0 +1,13 @@
+<section class="block features" data-section="features">
+  <div class="block__head">
+    <h2>{{features.title}}{{#features.title_dim}} <span class="dim">{{features.title_dim}}</span>{{/features.title_dim}}</h2>
+    {{#features.lead}}<p>{{features.lead}}</p>{{/features.lead}}
+  </div>
+  <div class="two-up">
+    {{#features.items}}<article class="card">
+      <h3>{{title}}</h3>
+      <p>{{body}}</p>
+    </article>{{/features.items}}
+  </div>
+  {{#features.link}}<p class="more"><a href="{{href}}">{{label}} <span aria-hidden="true">&rarr;</span></a></p>{{/features.link}}
+</section>

@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- rexify mockup: a desktop app window on a soft backdrop.
+     Replace every element marked data-fill with the project's own content (app name,
+     sidebar items, main pane). For a twin of a real app, match its layout here, then
+     check it with scripts/compare.js against a real screenshot. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="1600x1000">
+<title>window mockup</title>
+<style>
+  :root {
+    --bg: #0f110f; --panel: #1b1f1b; --panel-2: #232823; --line: rgba(236,240,232,.10);
+    --text: #eceee8; --muted: #9aa198; --accent: #8bd5a0; --accent-ink: #0b130d;
+    --font-sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --shadow-window: 0 40px 120px rgba(0,0,0,.55), 0 8px 24px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body {
+    background: radial-gradient(120% 90% at 30% 10%, #2a3a2e 0%, var(--bg) 60%);
+    display: grid; place-items: center; font-family: var(--font-sans); color: var(--text);
+  }
+  .window {
+    width: 78%; height: 76%; background: var(--panel); border-radius: 14px;
+    border: 1px solid var(--line); box-shadow: var(--shadow-window); overflow: hidden;
+    display: grid; grid-template-rows: 44px 1fr;
+  }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--panel-2);
+         border-bottom: 1px solid var(--line); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #4a514a; }
+  .bar .title { margin: 0 auto; font-size: 14px; color: var(--muted); padding-right: 52px; }
+  .body { display: grid; grid-template-columns: 240px 1fr; min-height: 0; }
+  .side { border-right: 1px solid var(--line); padding: 18px 12px; display: grid; gap: 4px; align-content: start; }
+  .side div { padding: 8px 12px; border-radius: 8px; font-size: 15px; color: var(--muted); }
+  .side .on { background: rgba(139,213,160,.14); color: var(--text); }
+  .main { padding: 32px 36px; display: grid; gap: 18px; align-content: start; }
+  .main h1 { font-size: 26px; letter-spacing: -.02em; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 14px 16px;
+         border: 1px solid var(--line); border-radius: 10px; font-size: 15px; }
+  .row span:last-child { font-family: var(--font-mono); color: var(--accent); }
+</style>
+</head>
+<body>
+  <div class="window">
+    <div class="bar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title" data-fill="app-name">Example App</span>
+    </div>
+    <div class="body">
+      <nav class="side" data-fill="sidebar">
+        <div class="on">Overview</div><div>Projects</div><div>Activity</div><div>Settings</div>
+      </nav>
+      <main class="main" data-fill="main-pane">
+        <h1>Overview</h1>
+        <div class="row"><span>first-sample-item</span><span>ready</span></div>
+        <div class="row"><span>second-sample-item</span><span>3 changes</span></div>
+        <div class="row"><span>third-sample-item</span><span>ready</span></div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

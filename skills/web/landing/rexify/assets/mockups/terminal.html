@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- rexify mockup: a terminal window that types a command and prints its output.
+     It runs on a virtual clock: window.setT(t) draws the frame for t seconds, with no
+     timers or CSS animation, so `render.js --loop` can capture every frame exactly.
+     Replace the data-fill parts: the prompt, the commands (from facts.json, never
+     invented) and their output. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="1280x800">
+<title>terminal mockup</title>
+<style>
+  :root {
+    --bg: #0f110f; --panel: #141714; --panel-2: #1d211d; --line: rgba(236,240,232,.10);
+    --text: #eceee8; --muted: #9aa198; --accent: #8bd5a0;
+    --font-sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --shadow-window: 0 40px 120px rgba(0,0,0,.55), 0 8px 24px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: radial-gradient(110% 90% at 70% 0%, #26332a 0%, var(--bg) 62%);
+         display: grid; place-items: center; font-family: var(--font-sans); }
+  .term { width: 80%; height: 74%; background: var(--panel); border: 1px solid var(--line);
+          border-radius: 14px; box-shadow: var(--shadow-window); overflow: hidden;
+          display: grid; grid-template-rows: 40px 1fr; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 0 14px; background: var(--panel-2);
+         border-bottom: 1px solid var(--line); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #4a514a; }
+  .bar .title { margin: 0 auto; padding-right: 52px; font-size: 13px; color: var(--muted); }
+  pre { padding: 26px 30px; font: 20px/1.6 var(--font-mono); color: var(--text); white-space: pre-wrap; }
+  .prompt { color: var(--accent); }
+  .out { color: var(--muted); }
+  .cursor { display: inline-block; width: .6em; height: 1.15em; vertical-align: text-bottom;
+            background: var(--text); }
+  .cursor.off { visibility: hidden; }
+
+  /* --mode light (render.js): the same shot in light colours, from these :root.light tokens */
+  :root.light { --bg: #e8eae6; --panel: #fbfbfa; --panel-2: #eff0ed; --line: rgba(20,24,20,.12);
+    --text: #1a1e1a; --muted: #5c635b; --accent: #1f7a4a;
+    --shadow-window: 0 30px 80px rgba(20,24,20,.18), 0 6px 18px rgba(20,24,20,.08); }
+  .light body { background: radial-gradient(110% 90% at 70% 0%, #ffffff 0%, var(--bg) 62%); }
+  .light .dot { background: #cfd2cc; }
+</style>
+</head>
+<body>
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title" data-fill="title">~/sample-project</span></div>
+    <pre id="screen"></pre>
+  </div>
+  <script>
+    // data-fill: the script. Each step types `cmd` then prints `out` lines.
+    const PROMPT = "$ ";
+    const SCRIPT = [
+      { cmd: "sample-cli --help", out: ["usage: sample-cli [options] <path>", ""] },
+      { cmd: "sample-cli ./data", out: ["read 3 files", "done"] },
+    ];
+    const TYPE = 0.06;   // seconds per character
+    const PAUSE = 0.5;   // seconds after a command before its output
+    const HOLD = 0.8;    // seconds after the output before the next command
+    const BLINK = 0.53;  // cursor half-period
+
+    const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+    // One full pass of the script, plus a rest at the end; t wraps so a loop repeats cleanly.
+    const CYCLE = SCRIPT.reduce((sum, s) => sum + s.cmd.length * TYPE + PAUSE + HOLD, 0) + 2 * HOLD;
+
+    // Pure function of t: same t, same frame.
+    window.setT = function (t) {
+      t = ((t % CYCLE) + CYCLE) % CYCLE;
+      let html = "";
+      let clock = 0;
+      let typing = false;
+      for (const step of SCRIPT) {
+        const typed = Math.max(0, Math.min(step.cmd.length, Math.floor((t - clock) / TYPE)));
+        if (t < clock) break;
+        html += `<span class="prompt">${PROMPT}</span>` + esc(step.cmd.slice(0, typed));
+        const typedEnd = clock + step.cmd.length * TYPE;
+        if (t < typedEnd + PAUSE) { typing = t < typedEnd; html += "<CURSOR>"; clock = Infinity; break; }
+        html += "\n" + step.out.map((l) => `<span class="out">${esc(l)}</span>`).join("\n") + "\n";
+        clock = typedEnd + PAUSE + HOLD;
+      }
+      if (clock !== Infinity) html += `<span class="prompt">${PROMPT}</span><CURSOR>`;
+      const on = typing || Math.floor(t / BLINK) % 2 === 0;
+      html = html.replace("<CURSOR>", `<span class="cursor${on ? "" : " off"}"></span>`);
+      document.getElementById("screen").innerHTML = html;
+    };
+    window.setT(0);
+  </script>
+</body>
+</html>

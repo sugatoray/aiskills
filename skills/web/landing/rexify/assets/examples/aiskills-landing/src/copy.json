@@ -1,0 +1,234 @@
+{
+  "name": "aiskills",
+  "tagline": "Agent skills for every coding agent.",
+  "nav": {
+    "links": [
+      {
+        "label": "Docs",
+        "href": "https://sugatoray.github.io/aiskills/"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/sugatoray/aiskills"
+      }
+    ],
+    "button": {
+      "label": "Install",
+      "href": "#install"
+    },
+    "logo": {
+      "src": "img/icon.webp",
+      "alt": ""
+    }
+  },
+  "hero": {
+    "headline": "Every agent skill.",
+    "lead": "Curated agent skills for Claude Code, Codex, Cursor and more, in one npm package.",
+    "primary": {
+      "label": "Install",
+      "href": "#install"
+    },
+    "secondary": {
+      "label": "Read the docs",
+      "href": "https://sugatoray.github.io/aiskills/"
+    },
+    "platforms": [
+      {
+        "label": "npm"
+      },
+      {
+        "label": "pnpm"
+      },
+      {
+        "label": "bun"
+      }
+    ],
+    "backdrop": {
+      "src": "img/wallpaper.webp",
+      "alt": "",
+      "light": "img/wallpaper-light.webp"
+    },
+    "image": {
+      "src": "img/flow.png",
+      "video": "video/flow.mp4",
+      "alt": "ais install -s 'scrolls-*' -a claude-code,codex: the package saves to one folder, nine scrolls skills are selected, and Claude Code and Codex register them",
+      "text_px": 15,
+      "design_width": 1600,
+      "light": "img/flow-light.png",
+      "light_video": "video/flow-light.mp4"
+    },
+    "headline_dim": "One install.",
+    "icon": {
+      "src": "img/icon.webp",
+      "alt": "aiskills icon"
+    }
+  },
+  "features": {
+    "title": "Install only what you need.",
+    "items": [
+      {
+        "title": "Groups",
+        "body": "Install a whole group of skills, such as scrolls or stata, with -G.",
+        "source": "README.md"
+      },
+      {
+        "title": "Skills",
+        "body": "Name skills one by one with -s, or match them with a glob such as 'scrolls-*'.",
+        "source": "README.md"
+      },
+      {
+        "title": "Agents",
+        "body": "Limit the install to some agents with -a, for example claude-code,codex.",
+        "source": "README.md"
+      }
+    ],
+    "link": {
+      "label": "See every command",
+      "href": "https://sugatoray.github.io/aiskills/"
+    },
+    "title_dim": "Three filters."
+  },
+  "walkthrough": {
+    "id": "install",
+    "title": "From npm",
+    "lead": "The package installs ais, the short name for aiskills. ais install saves the skills to one folder, then registers them with your agents.",
+    "steps": [
+      {
+        "title": "Install the command",
+        "code": "npm install -g @sugatoray-ai/aiskills",
+        "source": "package.json"
+      },
+      {
+        "title": "Save and register the skills",
+        "code": "ais install",
+        "source": "README.md"
+      },
+      {
+        "title": "Stay current",
+        "code": "ais upgrade",
+        "source": "README.md"
+      }
+    ],
+    "links": [
+      {
+        "label": "Docs",
+        "href": "https://sugatoray.github.io/aiskills/"
+      },
+      {
+        "label": "Changelog",
+        "href": "https://github.com/sugatoray/aiskills/blob/master/src/packages/aiskills/CHANGELOG.md"
+      }
+    ],
+    "title_dim": "to your agents.",
+    "media": {
+      "src": "img/terminal-done.png",
+      "video": "video/terminal.mp4",
+      "text_px": 20,
+      "design_width": 1040,
+      "alt": "A terminal installing aiskills, listing its skill groups and installing the scrolls skills for Claude Code and Codex",
+      "light": "img/terminal-light.png",
+      "light_video": "video/terminal-light.mp4"
+    }
+  },
+  "callout": {
+    "lead": "No install step, no surprises.",
+    "body": "npm install only adds the commands. It makes no network calls, writes nothing to your home folder and changes no agent until you run install.",
+    "link": {
+      "label": "Read the README",
+      "href": "https://github.com/sugatoray/aiskills/tree/master/src/packages/aiskills"
+    },
+    "image": {
+      "src": "img/code.png",
+      "alt": "Install examples from the aiskills README",
+      "text_px": 18,
+      "light": "img/code-light.png"
+    }
+  },
+  "grid": {
+    "title": "The details.",
+    "highlights": [
+      {
+        "title": "Semantic Versioning",
+        "body": "From 1.0.0, breaking changes only come in a new major version.",
+        "source": "README.md"
+      },
+      {
+        "title": "Preview first",
+        "body": "Add -n to see what would be installed, and the commands, before anything runs.",
+        "source": "README.md"
+      }
+    ],
+    "items": [
+      {
+        "title": "Three commands",
+        "body": "aiskills, ais for short, and aix.",
+        "source": "package.json"
+      },
+      {
+        "title": "Flat or nested",
+        "body": "One folder per skill, or the repo's own layout.",
+        "source": "README.md"
+      },
+      {
+        "title": "Per project",
+        "body": "Install into the current project with --project.",
+        "source": "README.md"
+      },
+      {
+        "title": "External skills",
+        "body": "aix hands skills that aren't bundled to npx skills.",
+        "source": "README.md"
+      },
+      {
+        "title": "Offline info",
+        "body": "ais info shows versions, folders and settings.",
+        "source": "README.md"
+      },
+      {
+        "title": "Apache-2.0",
+        "body": "Use and change it freely.",
+        "source": "package.json"
+      }
+    ],
+    "title_dim": "Small and predictable."
+  },
+  "cta": {
+    "title": "Give your agents skills",
+    "icon": {
+      "src": "img/icon.webp",
+      "alt": "aiskills icon"
+    }
+  },
+  "footer": {
+    "maker": "Sugato Ray",
+    "copyright": "\u00a9 2026 Sugato Ray",
+    "links": [
+      {
+        "label": "npm",
+        "href": "https://www.npmjs.com/package/@sugatoray-ai/aiskills"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/sugatoray/aiskills"
+      },
+      {
+        "label": "Docs",
+        "href": "https://sugatoray.github.io/aiskills/"
+      }
+    ]
+  },
+  "fullbleed": {
+    "image": {
+      "src": "img/macro.png",
+      "alt": "An illustration: skill groups saved to one folder, then registered with Claude Code and Codex",
+      "video": "video/macro.mp4",
+      "design_width": 1600,
+      "text_px": 26,
+      "light": "img/macro-light.png",
+      "light_video": "video/macro-light.mp4"
+    }
+  },
+  "theme": {
+    "accent": "#5eb4ff"
+  }
+}

@@ -1,6 +1,6 @@
 # Bundled skills
 
-Every skill in this version of the package (20 skills in 10 groups), with what it does and how to install it.
+Every skill in this version of the package (21 skills in 11 groups), with what it does and how to install it.
 
 Install them all with `aiskills install`, or pick by group (`-G`), by name (`-s`) or by [pattern](../reference/patterns.md). `aiskills groups` shows the same grouping for the version you have installed.
 
@@ -93,6 +93,14 @@ Alias `image-styles`. Install the group with `aiskills install -G image-styles`.
 | --- | --- | --- |
 | [`artwallbg`](artwallbg.md) | 1.0.1 | Create a vivid illustrated image of a subject in front of a huge spray-painted wall. |
 | [`commentdrop`](commentdrop.md) | 1.0.1 | Add simulated social-media comment overlays to a still image in the floating comment-drop style used in video editing. |
+
+## landing-skills
+
+Alias `landing`. Install the group with `aiskills install -G landing`.
+
+| Skill | Version | What it does |
+| --- | --- | --- |
+| [`rexify`](rexify.md) | 0.1.0 | Build a polished, single-page product landing page for a software project from its own source code: a dark, image-led launch page with a big headline,… |
 
 This section is generated from the skills' own `SKILL.md` files by `npm run docs:skills`.
 

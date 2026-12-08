@@ -1,0 +1,243 @@
+<!doctype html>
+<!-- rexify mockup: one command, told as a story. The command types itself at a prompt and
+     its parts are bracketed; the package appears and saves to one folder; the items the
+     pattern matches fill the folder one by one; lines draw out to the targets and each one
+     turns "registered". It holds, then clears back to the empty prompt.
+
+     Replace the data-fill parts with the project's own command and facts, all from its
+     README: the three data-part spans of the command (what is installed, the pattern that
+     picks, the targets), the package's name, the folder it saves to, the items the pattern
+     matches (real names) and the targets (one per name in the command). The colour of each
+     part's bracket is the colour of the node it becomes.
+
+     It runs on a virtual clock: window.setT(t) draws the moment t seconds in, and
+     window.LOOP_SECONDS is one seamless loop, so `render.js --loop` records it exactly and
+     `--at` takes a still (hold it at about 0.7 of the loop for a poster). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="rexify:size" content="1600x900">
+<title>flow mockup</title>
+<style>
+  :root {
+    --bg: #07080b; --node: #12151b; --node-2: #1a1e26; --line: rgba(255,255,255,.09);
+    --text: #ecedf0; --muted: #8b909a; --faint: #5b606a; --ok: #7ee0a8;
+    --c1: #9fd3ff; --c2: #a7a3ff; --c3: #5eb4ff; --accent: #5eb4ff; --accent-2: #6f6bff;
+    --sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: radial-gradient(60% 70% at 50% 55%, #10141c, var(--bg) 75%); color: var(--text);
+         font-family: var(--sans); overflow: hidden; }
+  #flow { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; margin: -450px 0 0 -800px; }
+
+  /* the prompt */
+  .cmd { position: absolute; left: 110px; top: 110px; font: 36px/1 var(--mono); letter-spacing: -.01em;
+         white-space: pre; display: flex; align-items: baseline; }
+  .prompt { color: var(--faint); margin-right: 22px; }
+  .caret { display: inline-block; width: 3px; height: 38px; margin-left: 4px; background: var(--accent);
+           transform: translateY(6px); }
+  [data-part] { position: relative; }
+  [data-part="package"] { color: #fff; }
+  [data-part="pick"] { color: var(--c2); }
+  [data-part="targets"] { color: var(--c3); }
+  [data-part]::after { content: ""; position: absolute; left: 0; right: 0; top: 50px; height: 12px;
+                       border: 2px solid var(--b, transparent); border-top: 0; border-radius: 0 0 9px 9px;
+                       opacity: var(--bk, 0); }
+  [data-part="package"]::after { --b: var(--c1); }
+  [data-part="pick"]::after { --b: var(--c2); }
+  [data-part="targets"]::after { --b: var(--c3); }
+
+  /* the nodes the parts become, in a row that sizes to them */
+  .stage { position: absolute; left: 110px; right: 100px; top: 250px; bottom: 50px;
+           display: flex; align-items: center; justify-content: space-between; }
+  .node { position: relative; border-radius: 22px; background: var(--node); border: 1px solid var(--line);
+          box-shadow: 0 30px 60px -30px #000, inset 0 1px 0 rgba(255,255,255,.04); }
+  .pkg { flex: none; width: 270px; height: 220px; padding: 32px;
+         display: flex; flex-direction: column; justify-content: space-between; border-color: color-mix(in srgb, var(--c1) 30%, transparent); }
+  .tile { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center;
+          background: linear-gradient(150deg, #9fd3ff, var(--accent) 40%, var(--accent-2));
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.5); font: 700 28px var(--sans); color: #fff; }
+  .pkg b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -.01em; }
+  .pkg span { display: block; font: 16px var(--mono); color: var(--muted); margin-top: 6px; }
+
+  .folder { flex: none; width: 540px; padding: 30px 34px 34px;
+            border-color: color-mix(in srgb, var(--c2) 30%, transparent); }
+  .folder header { display: flex; align-items: baseline; justify-content: space-between; }
+  .folder small { font: 15px var(--mono); color: var(--faint); }
+  .folder .count { font: 15px var(--mono); color: var(--c2); }
+  .folder .path { font: 19px var(--mono); color: #dcd9ff; margin: 10px 0 22px; white-space: nowrap; }
+  .items { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+  .items li { font: 17px var(--mono); color: var(--text); height: 40px; display: flex; align-items: center; gap: 12px;
+              padding: 0 12px; border-radius: 10px; background: var(--node-2); white-space: nowrap; overflow: hidden; }
+  .items li::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c2); flex: none; }
+
+  .targets { flex: none; width: 330px; display: flex; flex-direction: column; gap: 28px; }
+  .target { height: 96px; padding: 0 24px; display: flex; align-items: center; gap: 16px;
+            border-color: color-mix(in srgb, var(--c3) 30%, transparent); white-space: nowrap; }
+  .target div { min-width: 0; }
+  .target i { width: 44px; height: 44px; border-radius: 12px; background: var(--node-2); display: grid; place-items: center;
+              font: 600 17px var(--mono); font-style: normal; color: var(--muted); flex: none; }
+  .target b { display: block; font-size: 23px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+  .target em { display: block; height: 20px; margin-top: 4px; font: normal 15px var(--mono); color: var(--ok); }
+  .target[data-state="registered"] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ok) 45%, transparent), 0 30px 60px -30px #000; }
+
+  svg { position: absolute; inset: 0; width: 1600px; height: 900px; overflow: visible; pointer-events: none; }
+  svg path { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+  .cap { position: absolute; font: 15px var(--mono); color: var(--faint); }
+
+  /* --mode light (render.js): the same shot in light colours, from these :root.light tokens */
+  :root.light { --bg: #eceef2; --node: #ffffff; --node-2: #f1f2f5; --line: rgba(15,20,30,.12);
+    --text: #141821; --muted: #59606d; --faint: #868c97; --ok: #18824c;
+    --c1: #1f6fc4; --c2: #5a52db; --c3: #1f78d1; --accent: #1f78d1; --accent-2: #5a52db; }
+  .light body { background: radial-gradient(60% 70% at 50% 55%, #ffffff, var(--bg) 75%); }
+  .light [data-part="package"] { color: var(--text); }
+  .light .folder .path { color: #3a33b0; }
+  .light .node { box-shadow: 0 30px 60px -30px rgba(15,20,30,.30), inset 0 1px 0 #fff; }
+  .light .target[data-state="registered"] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ok) 45%, transparent),
+    0 30px 60px -30px rgba(15,20,30,.30); }
+</style>
+</head>
+<body>
+  <div id="flow">
+    <svg aria-hidden="true"><path id="save" stroke="var(--c2)"/><g id="reg" stroke="var(--c3)"></g></svg>
+
+    <div class="cmd" data-fill="command"><span class="prompt">$</span><span data-typed><span data-part="package">sample add</span> <span data-part="pick">-s 'lint-*'</span> <span data-part="targets">-t editor,ci</span></span><i class="caret"></i></div>
+
+    <div class="stage">
+    <div class="node pkg" data-fill="package"><div class="tile">S</div><div><b>sample</b><span>one package</span></div></div>
+    <div class="cap" id="cap-save">saves</div>
+
+    <div class="node folder" data-fill="folder">
+      <header><small>one folder</small><span class="count" data-unit="plugins"></span></header>
+      <div class="path">~/.sample/plugins/</div>
+      <ul class="items" data-fill="items">
+        <li>lint-css</li><li>lint-js</li><li>lint-md</li><li>lint-sql</li><li>lint-yaml</li>
+      </ul>
+    </div>
+    <div class="cap" id="cap-reg">registers</div>
+
+    <div class="targets" data-fill="targets">
+      <div class="node target"><i>E</i><div><b>Editor</b><em data-status></em></div></div>
+      <div class="node target"><i>CI</i><div><b>CI</b><em data-status></em></div></div>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    window.LOOP_SECONDS = 12;
+    const L = window.LOOP_SECONDS;
+    const $ = (s) => document.querySelector(s);
+    const root = $("#flow");
+    const typed = $("[data-typed]");
+    const parts = [...typed.querySelectorAll("[data-part]")].map((el) => ({ el, text: el.textContent }));
+    const full = parts.map((p) => p.text).join(" ");
+    $("[data-fill='command']").dataset.command = full;
+    // rebuild the typed line: each part, then a separator that only shows once it is reached
+    typed.textContent = "";
+    parts.forEach((p, i) => {
+      typed.appendChild(p.el);
+      if (i < parts.length - 1) { p.sep = document.createElement("span"); typed.appendChild(p.sep); }
+    });
+    const pkg = $("[data-fill='package']"), folder = $("[data-fill='folder']");
+    const items = [...document.querySelectorAll("[data-fill='items'] > *")];
+    const targets = [...document.querySelectorAll("[data-fill='targets'] > *")];
+    const count = folder.querySelector(".count");
+    const caret = $(".caret");
+
+    // the timeline, in seconds
+    const T = {};
+    T.type0 = 0.6; T.type1 = 2.6;                  // the command types itself
+    T.bracket = 2.8;                               // its parts are bracketed
+    T.pkg = 3.3;                                   // the package appears
+    T.save = 3.8;                                  // and saves to the folder
+    T.items = 4.4;
+    T.step = Math.min(0.3, 2.4 / items.length);    // the folder fills, one item at a time
+    T.full = T.items + items.length * T.step + 0.2;
+    T.lines = T.full + 0.3;                        // lines out to the targets
+    T.reg = T.lines + 0.6;                         // each target registers in turn
+    T.out0 = 10.6; T.out1 = 11.4;                  // hold, then clear back to the prompt
+    // the loop opens on the finished picture, 1.5s before it clears: render.js --loop starts
+    // here, so the poster and the first frame agree and the hero never opens on an empty stage
+    window.LOOP_START = T.out0 - 1.5;
+
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+    const ramp = (t, a, d) => ease(clamp((t - a) / d));
+    const mod = (t) => { const m = t % L; return m < 0 ? m + L : m; };
+
+    // connectors, measured once from the laid-out nodes
+    const box = (el) => { const r = el.getBoundingClientRect(), o = root.getBoundingClientRect();
+      return { l: r.left - o.left, t: r.top - o.top, r: r.right - o.left, b: r.bottom - o.top,
+               cy: (r.top + r.bottom) / 2 - o.top }; };
+    const P = box(pkg), F = box(folder);
+    const save = $("#save");
+    save.setAttribute("d", `M${P.r} ${P.cy} L${F.l} ${P.cy}`);
+    const capSave = $("#cap-save"), capReg = $("#cap-reg");
+    root.append(capSave, capReg);   // placed in the flow's coordinates, outside the row
+    capSave.style.left = `${P.r + 26}px`; capSave.style.top = `${P.cy - 30}px`;
+    // the lines leave the folder straight for half the gap, under their label, then fan out
+    const STUB = (box(targets[0]).l - F.r) / 2;
+    capReg.style.left = `${F.r + 6}px`; capReg.style.top = `${F.cy - 30}px`;
+    const reg = $("#reg");
+    const regPaths = targets.map((tg) => {
+      const B = box(tg), x0 = F.r + STUB, mx = (x0 + B.l) / 2;
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", `M${F.r} ${F.cy} L${x0} ${F.cy} C${mx} ${F.cy} ${mx} ${B.cy} ${B.l} ${B.cy}`);
+      reg.appendChild(p);
+      return p;
+    });
+    const draw = (path, k) => { const n = path.getTotalLength();
+      path.style.strokeDasharray = `${n.toFixed(1)}`; path.style.strokeDashoffset = `${(n * (1 - k)).toFixed(1)}`; };
+    const show = (el, k, rise = 14) => { el.style.opacity = k.toFixed(3);
+      el.style.transform = `translateY(${(rise * (1 - k)).toFixed(2)}px)`; };
+
+    // Pure function of t: same t, same frame.
+    window.setT = function (t) {
+      t = mod(t);
+      const out = 1 - ramp(t, T.out0, T.out1 - T.out0);       // everything fades out together
+      const cleared = t >= T.out1;
+
+      // the command: letters typed, then cleared once it has faded
+      const n = cleared ? 0 : Math.round(full.length * clamp((t - T.type0) / (T.type1 - T.type0)));
+      let left = n;
+      parts.forEach((p, i) => {
+        const k = Math.max(0, Math.min(p.text.length, left));
+        p.el.textContent = p.text.slice(0, k);
+        left -= p.text.length;
+        if (p.sep) { p.sep.textContent = left > 0 ? " " : ""; left -= 1; }
+        p.el.style.setProperty("--bk", (ramp(t, T.bracket + i * 0.12, 0.4) * out).toFixed(3));
+      });
+      typed.style.opacity = cleared ? "1" : out.toFixed(3);
+      caret.style.opacity = Math.floor(t * 2) % 2 === 0 ? "1" : "0";   // blinks twice a second; L is whole
+
+      show(pkg, ramp(t, T.pkg, 0.5) * out);
+      show(folder, ramp(t, T.save, 0.45) * out);
+      draw(save, ramp(t, T.save, 0.6));
+      save.style.opacity = out.toFixed(3);
+      capSave.style.opacity = (ramp(t, T.save + 0.3, 0.4) * out).toFixed(3);
+
+      let shown = 0;
+      items.forEach((it, i) => {
+        const k = ramp(t, T.items + i * T.step, 0.2) * out;
+        if (k > 0.5) shown++;
+        show(it, k, 8);
+      });
+      count.textContent = shown ? `${shown} ${count.dataset.unit}` : "";
+
+      capReg.style.opacity = (ramp(t, T.lines, 0.4) * out).toFixed(3);
+      targets.forEach((tg, i) => {
+        const a = T.lines + i * 0.12;
+        draw(regPaths[i], ramp(t, a, 0.6));
+        regPaths[i].style.opacity = out.toFixed(3);
+        show(tg, ramp(t, a + 0.2, 0.45) * out);
+        const on = t >= T.reg + i * 0.4 && out > 0.5;
+        tg.dataset.state = on ? "registered" : "";
+        tg.querySelector("[data-status]").textContent = on ? "✓ registered" : "";
+      });
+    };
+    window.setT(0);
+  </script>
+</body>
+</html>
