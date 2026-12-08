@@ -94,17 +94,15 @@ class SourcesTest(unittest.TestCase):
         self.assertIn("--repo", r.stderr)
 
     def test_no_claim_of_an_unpublished_install(self):
-        # the headless CLI is not published, and Homebrew has no tap yet: only the formula
-        # install works (pptxdiff's README and docs-site/docs/homebrew.md)
+        # the headless CLI is not published (pptxdiff's README)
         text = json.dumps(copy())
         self.assertNotIn("pptxdiff-cli", text)
         self.assertNotIn("pip install", text)
-        self.assertNotIn("brew tap", text)
-        self.assertNotRegex(text, r"brew install (?!--formula)")
 
 
-HOMEBREW = ("brew install --formula https://raw.githubusercontent.com/sugatoray/pptxdiff/HEAD/"
-            "src/packages/pptxdiff-brew/Formula/pptxdiff.rb")
+# the tap, sugatoray/homebrew-pptxdiff, is published: the two-line install pptxdiff's
+# Homebrew docs give for it
+HOMEBREW = "brew tap sugatoray/pptxdiff\nbrew install pptxdiff"
 VSCODE = "https://marketplace.visualstudio.com/items?itemName=sugatoray.pptxdiff-vscode"
 
 
@@ -115,7 +113,8 @@ class InstallTest(unittest.TestCase):
         steps = copy()["walkthrough"]["steps"]
         codes = [x["code"] for x in steps]
         self.assertEqual(codes, ["npx pptxdiff", "npm install -g pptxdiff", HOMEBREW, "pptxdiff: Open Diff Tool"])
-        self.assertEqual(steps[2]["source"], "src/pptxdiff/docs-site/docs/homebrew.md")
+        self.assertEqual(steps[2]["source"], "src/packages/pptxdiff-brew/README.md")
+        self.assertNotIn("--formula", json.dumps(copy()))
         self.assertEqual(steps[3]["source"], "src/pptxdiff/docs-site/docs/vscode-extension.md")
         self.assertIn("VS Code", steps[3]["title"])
         # opening the file from a clone is not one of the ways the page offers
@@ -130,12 +129,12 @@ class InstallTest(unittest.TestCase):
         hrefs = {x["label"]: x.get("href") for x in copy()["hero"]["platforms"]}
         self.assertEqual(hrefs["VS Code"], VSCODE)
         self.assertEqual(hrefs["npm"], "https://www.npmjs.com/package/pptxdiff")
-        self.assertEqual(hrefs["Homebrew"], "https://sugatoray.github.io/pptxdiff/homebrew/")
+        self.assertEqual(hrefs["Homebrew"], "https://github.com/sugatoray/homebrew-pptxdiff")
 
     @unittest.skipUnless(HAS_REPO, "set PPTXDIFF_REPO to a pptxdiff checkout")
     def test_the_commands_are_the_docs_own(self):
         docs = os.path.join(PPTXDIFF, "src", "pptxdiff", "docs-site", "docs")
-        with open(os.path.join(docs, "homebrew.md"), encoding="utf-8") as f:
+        with open(os.path.join(PPTXDIFF, "src", "packages", "pptxdiff-brew", "README.md"), encoding="utf-8") as f:
             self.assertIn(HOMEBREW, f.read())
         with open(os.path.join(docs, "vscode-extension.md"), encoding="utf-8") as f:
             text = f.read()

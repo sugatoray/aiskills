@@ -653,7 +653,7 @@ html body.panels--light .shot--light { display: block; }
       <a class="btn btn--primary" href="#start">Try it</a>
       <a class="btn btn--ghost" href="https://sugatoray.github.io/pptxdiff/">Read the docs</a>
     </div>
-    <ul class="platform-row" aria-label="Platforms"><li><a href="https://www.npmjs.com/package/pptxdiff">npm</a></li><li><a href="https://sugatoray.github.io/pptxdiff/homebrew/">Homebrew</a></li><li><a href="https://marketplace.visualstudio.com/items?itemName=sugatoray.pptxdiff-vscode">VS Code</a></li></ul>
+    <ul class="platform-row" aria-label="Platforms"><li><a href="https://www.npmjs.com/package/pptxdiff">npm</a></li><li><a href="https://github.com/sugatoray/homebrew-pptxdiff">Homebrew</a></li><li><a href="https://marketplace.visualstudio.com/items?itemName=sugatoray.pptxdiff-vscode">VS Code</a></li></ul>
     </div>
   </div>
   <figure class="pane pane--stage">
@@ -696,8 +696,9 @@ html body.panels--light .shot--light { display: block; }
       <p class="step__title">Or install the command</p>
       <pre class="code"><code>npm install -g pptxdiff</code></pre>
     </li><li class="step">
-      <p class="step__title">Or with Homebrew (no tap yet)</p>
-      <pre class="code"><code>brew install --formula https://raw.githubusercontent.com/sugatoray/pptxdiff/HEAD/src/packages/pptxdiff-brew/Formula/pptxdiff.rb</code></pre>
+      <p class="step__title">Or with Homebrew</p>
+      <pre class="code"><code>brew tap sugatoray/pptxdiff
+brew install pptxdiff</code></pre>
     </li><li class="step">
       <p class="step__title">Or in VS Code, with the extension</p>
       <pre class="code"><code>pptxdiff: Open Diff Tool</code></pre>

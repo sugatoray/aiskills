@@ -40,7 +40,7 @@
       },
       {
         "label": "Homebrew",
-        "href": "https://sugatoray.github.io/pptxdiff/homebrew/"
+        "href": "https://github.com/sugatoray/homebrew-pptxdiff"
       },
       {
         "label": "VS Code",
@@ -108,9 +108,9 @@
         "source": "package.json"
       },
       {
-        "title": "Or with Homebrew (no tap yet)",
-        "code": "brew install --formula https://raw.githubusercontent.com/sugatoray/pptxdiff/HEAD/src/packages/pptxdiff-brew/Formula/pptxdiff.rb",
-        "source": "src/pptxdiff/docs-site/docs/homebrew.md"
+        "title": "Or with Homebrew",
+        "code": "brew tap sugatoray/pptxdiff\nbrew install pptxdiff",
+        "source": "src/packages/pptxdiff-brew/README.md"
       },
       {
         "title": "Or in VS Code, with the extension",
