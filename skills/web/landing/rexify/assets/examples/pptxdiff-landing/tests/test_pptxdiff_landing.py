@@ -106,6 +106,15 @@ HOMEBREW = "brew tap sugatoray/pptxdiff\nbrew install pptxdiff"
 VSCODE = "https://marketplace.visualstudio.com/items?itemName=sugatoray.pptxdiff-vscode"
 
 
+class MaturityTest(unittest.TestCase):
+    """Batch mode is experimental and three-way merge is in beta: the page says so where it names them."""
+
+    def test_the_highlights_carry_their_status(self):
+        titles = [x["title"] for x in copy()["grid"]["highlights"]]
+        self.assertIn("Batch mode (experimental)", titles)
+        self.assertIn("Three-way merge (beta)", titles)
+
+
 class InstallTest(unittest.TestCase):
     """Every way pptxdiff installs is on the page: npm, Homebrew, the VS Code extension, the file."""
 

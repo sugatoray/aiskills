@@ -171,13 +171,13 @@
     "title_dim": "All in one file.",
     "highlights": [
       {
-        "title": "Batch mode",
+        "title": "Batch mode (experimental)",
         "body": "Compare many deck pairs at once, matched by upload order or file name.",
         "source": "README.md"
       },
       {
-        "title": "Three-way merge",
-        "body": "Keep the before, the after or your own text for each change, then export a merged deck (beta).",
+        "title": "Three-way merge (beta)",
+        "body": "Keep the before, the after or your own text for each change, then export a merged deck.",
         "source": "README.md"
       }
     ],
