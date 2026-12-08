@@ -35,10 +35,16 @@
     },
     "platforms": [
       {
-        "label": "npm"
+        "label": "npm",
+        "href": "https://www.npmjs.com/package/pptxdiff"
       },
       {
-        "label": "VS Code"
+        "label": "Homebrew",
+        "href": "https://sugatoray.github.io/pptxdiff/homebrew/"
+      },
+      {
+        "label": "VS Code",
+        "href": "https://marketplace.visualstudio.com/items?itemName=sugatoray.pptxdiff-vscode"
       }
     ],
     "backdrop": {
@@ -89,7 +95,7 @@
     "id": "start",
     "title": "Try it now",
     "title_dim": "with the sample deck.",
-    "lead": "npx pptxdiff starts a local server and opens the app in your browser. A sample deck is built in, so you can try every feature before you load your own.",
+    "lead": "npx pptxdiff starts a local server and opens the app in your browser. A sample deck is built in, so you can try every feature before you load your own. In VS Code, install the PptxDiff extension and run its command from the Command Palette.",
     "steps": [
       {
         "title": "Run it, no install",
@@ -102,15 +108,24 @@
         "source": "package.json"
       },
       {
-        "title": "Or open the file",
-        "code": "open src/pptxdiff/index.html",
-        "source": "README.md"
+        "title": "Or with Homebrew (no tap yet)",
+        "code": "brew install --formula https://raw.githubusercontent.com/sugatoray/pptxdiff/HEAD/src/packages/pptxdiff-brew/Formula/pptxdiff.rb",
+        "source": "src/pptxdiff/docs-site/docs/homebrew.md"
+      },
+      {
+        "title": "Or in VS Code, with the extension",
+        "code": "pptxdiff: Open Diff Tool",
+        "source": "src/pptxdiff/docs-site/docs/vscode-extension.md"
       }
     ],
     "links": [
       {
         "label": "Docs",
         "href": "https://sugatoray.github.io/pptxdiff/getting-started/"
+      },
+      {
+        "label": "VS Code Marketplace",
+        "href": "https://marketplace.visualstudio.com/items?itemName=sugatoray.pptxdiff-vscode"
       },
       {
         "label": "Changelog",

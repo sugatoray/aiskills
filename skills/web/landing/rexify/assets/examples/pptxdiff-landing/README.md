@@ -23,7 +23,7 @@ switch. Those choices are the interview's answers, kept in `src/answers.json`.
 | Path | What it is |
 | --- | --- |
 | `pptxdiff-landing.html` | The page, its CSS, images and videos in one file (about 2.5 MB). Left out of the npm package. |
-| `src/copy.json` | The copy, every claim citing a file in the pptxdiff repository. |
+| `src/copy.json` | The copy, every claim citing a file in the pptxdiff repository. Its walkthrough installs with npm, Homebrew (the formula install that works before a tap exists) or the VS Code extension, each from pptxdiff's own docs. |
 | `src/answers.json` | The interview: who the page is for, dark first, a switch, panels, no phone picture, loops, one file. |
 | `src/capture.js` | Opens the real app from a pptxdiff checkout and photographs the slide pair (with its loop), the differences list and the all-pairs view, in light and dark, and lays the all-pairs stills on the angled plane, one pass of its camera, for the full-width loop. |
 | `src/mockups/` | The two wallpapers, the code card with the README's getting-started commands, and `angle.html`, the low camera that the all-pairs stills are laid under, with the camera's pass: its moves, focus pulls and timing. |
